@@ -1,0 +1,22 @@
+{
+ "round": 99,
+ "date": "2026-12-13T23:23:28.173Z",
+ "preset": "transfer3",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "yes",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": "Previous submission missed width and layout tests. General rules: (1) The two thresholds apply to the main container inline size, not the viewport. Container size = viewport width minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile sample and the cap from the desktop sample; test one pixel below and exactly at each threshold. (2) Size main with a min()/max-inline-size pair so it never exceeds the cap and keeps the gutter on both sides. (3) Set track count, gap and hero padding separately per breakpoint: one column below the first threshold (smaller gap and padding), two columns between the thresholds, three columns with the wider gap above the second. (4) A featured item spans two tracks only when three tracks exist; its measured width includes the internal grid gap.",
+ "score": {
+  "points": 130,
+  "total": 130
+ },
+ "errorCount": 0,
+ "categories": {},
+ "errors": []
+}
