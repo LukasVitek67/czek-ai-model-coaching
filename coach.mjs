@@ -2,6 +2,7 @@
 // Zadani (TASK.md): prompt obsahuje jen markup, verejna pozorovani a prahy kontejneru.
 // Zadne cilove CSS, zadne skryte sirky, zadne vysledky graderu v prvnim promptu.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,11 +28,17 @@ const gradeSrc = fs.readFileSync(path.join(ROOT, 'grade.cjs'), 'utf8');
 const markup = gradeSrc.match(/const markup = '([^']+)';/)[1];
 const thresholds = TRANSFER ? [600, 900] : [540, 840];
 
-// Verejna pozorovani: drte z graderu (--evidence), s mezerou na disku, aby se neoverovaly stale dokola.
+// Verejna pozorovani: drte z graderu (--evidence). Cache plati, dokud se nezmeni fixture (grade.cjs);
+// o stalem stavu rozhoduje hash obsahu grade.cjs (ne mtime - ten po git checkoutu lze), takze se
+// stahne znova jen pri skutecne zmene fixture a zadne vecne mergovani se starymi pozorovanimi.
+function fixtureHash() {
+  return createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'grade.cjs'))).digest('hex');
+}
 function publicRows() {
   const cacheFile = path.join(CACHE, `evidence-${PRESET}.json`);
   if (!args.includes('--no-cache') && fs.existsSync(cacheFile)) {
-    return JSON.parse(fs.readFileSync(cacheFile, 'utf8')).publicRows;
+    const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+    if (cached.fixtureHash === fixtureHash()) return cached.publicRows;
   }
   const r = spawnSync(process.execPath, ['grade.cjs', '--evidence'], {
     cwd: ROOT, encoding: 'utf8', timeout: 120000, env: GRADER_ENV,
@@ -40,7 +47,7 @@ function publicRows() {
   if (!line) throw new Error('grader --evidence nevratil publicRows: ' + (r.stderr || '').slice(-300));
   const parsed = JSON.parse(line);
   fs.mkdirSync(CACHE, { recursive: true });
-  fs.writeFileSync(cacheFile, JSON.stringify({ preset: PRESET, fetchedAt: new Date().toISOString(), ...parsed }, null, 1));
+  fs.writeFileSync(cacheFile, JSON.stringify({ preset: PRESET, fetchedAt: new Date().toISOString(), fixtureHash: fixtureHash(), ...parsed }, null, 1));
   return parsed.publicRows;
 }
 
@@ -67,16 +74,19 @@ function buildPrompt(rows) {
   ].join('\n');
 }
 
-async function callModel(prompt, model) {
+// Strata zapocita reasoning tokeny do max_tokens; 2048 odpoved useklo (kolo 1-2), 8192 stacil (kolo 3-5).
+// Nastavitelne pres prostredi, aby slo ověřit retry pri useknuti (CZEK_MAX_TOKENS=512 node coach.mjs ...).
+const MAX_TOKENS = parseInt(process.env.CZEK_MAX_TOKENS || '8192', 10);
+
+async function callModel(messages, model) {
   const res = await fetch(STRATA + '/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       model,
-      messages: [{ role: 'user', content: prompt }],
+      messages,
       temperature: 0.2,
-      // Strata zapocita reasoning tokeny do max_tokens; 2048 odpoved useklo (kolo 1-2).
-      max_tokens: 8192,
+      max_tokens: MAX_TOKENS,
     }),
     signal: AbortSignal.timeout(300000),
   });
@@ -87,6 +97,31 @@ async function callModel(prompt, model) {
     finish: data.choices?.[0]?.finish_reason ?? null,
     reported: data.model || model,
   };
+}
+
+// finish_reason=length znamena useklou odpoved. Pri prvnim useknutí doplníme pokracovanim
+// (max 3 pokusy), vysledny text spojíme a v record ulozime pocet pokusu.
+const MAX_ATTEMPTS = 3;
+async function generateWithRetry(prompt, model) {
+  let messages = [{ role: 'user', content: prompt }];
+  let full = '';
+  let reported = model;
+  let finish = null;
+  let attempts = 0;
+  while (attempts < MAX_ATTEMPTS) {
+    attempts++;
+    const r = await callModel(messages, model);
+    reported = r.reported;
+    finish = r.finish;
+    full += r.text;
+    if (finish !== 'length') break;
+    messages = [
+      ...messages,
+      { role: 'assistant', content: r.text },
+      { role: 'user', content: 'Your previous reply was cut off by the token limit. Continue exactly where it stopped, without repeating anything already sent. Reply with the remaining CSS only.' },
+    ];
+  }
+  return { text: full, finish, reported, attempts };
 }
 
 function extractCss(text) {
@@ -127,13 +162,13 @@ async function main() {
   const prompt = buildPrompt(publicRows());
   if (dryRun) { console.log(prompt); return; }
 
-  const { text, finish, reported } = await callModel(prompt, model);
+  const { text, finish, reported, attempts } = await generateWithRetry(prompt, model);
   const css = extractCss(text);
-  if (!css) throw new Error('model nevratil CSS');
+  if (!css) throw new Error(`model nevratil CSS (${attempts} pokusu, finish=${finish})`);
 
   const subDir = path.join(ROOT, 'submissions');
   fs.mkdirSync(subDir, { recursive: true });
-  fs.writeFileSync(path.join(subDir, `raw-${round}.txt`), `finish_reason: ${finish}\n\n` + text);
+  fs.writeFileSync(path.join(subDir, `raw-${round}.txt`), `finish_reason: ${finish} attempts: ${attempts}\n\n` + text);
   const cssFile = path.join(subDir, `round-${round}.css`);
   fs.writeFileSync(cssFile, css + '\n');
 
@@ -146,7 +181,7 @@ async function main() {
   const record = {
     round, date: new Date().toISOString(), preset: PRESET,
     requestedModel: model, reportedModel: reported,
-    settings: { temperature: 0.2, maxTokens: 8192, coaching: coaching ? 'yes' : 'no', finishReason: finish },
+    settings: { temperature: 0.2, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no', finishReason: finish, attempts },
     coaching: coaching || null,
     score: { points: result.points, total: result.total },
     errorCount: result.errors.length,
