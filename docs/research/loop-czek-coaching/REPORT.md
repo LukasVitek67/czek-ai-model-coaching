@@ -1,10 +1,10 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 4)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 5)
 
 ## Co se v této iteraci změnilo
-1. **Dokončena TASK §2.4 – `BEST.md` v repozitáři** (open focus soudce 3 iterace v pořadí): nově `updateBest()` v `coach.mjs` čte záznamy kol z cache `docs/research/loop-czek-coaching/` (protože `results/` je v `.gitignore`), vybere **per preset nejlepší skóre** (remízu vyhrává novější kolo = poslední ověření) a zapíše `BEST.md` s vloženým neupraveným CSS + metadaty (model, finish_reason, attempts, coaching, zdroj). Vyřešen tie round 3/5: nejlepší normal = kolo 91 (130/130), nejlepší transfer = kolo 5 (130/130).
-2. **Ověření měřením (před → po):** záznamy uváděly 130/130 pro obě best; přegrádování suspectů potvrdilo **round-91.css (normal) = 130/130, 0 chyb** a **round-5.css (transfer) = 130/130, 0 chyb**. Vložené CSS bloky v `BEST.md` jsou verifikovaně identické se `submissions/round-91.css` / `round-5.css`.
-3. **ZjištěnáPast:** transfer CSS přegrádovaného bez `CZEK_COURSE_TRANSFER=1` dopadne na **80/130** (měří se proti jiné fixture) – do `BEST.md` je appendnutá varovná poznámka, jak best CSS správně grádnovat.
-4. **Automatizace:** každé další kolo v `coach.mjs` aktualizuje `BEST.md` automaticky; flag `--refresh-best` doplní/regeneruje BEST.md bez volání modelu (takto nastaveno tentokrát). `node test/smoke.js` po změně skriptů prochází (`OK smoke: 390,750,1280`).
+1. **Dokončen open focus soudce (iterace 3–4): změřeno normal preset S coachingem.** Nové kolo 92 běželo s obecnými pravidly z kola 5 (breakpointy na inline-size kontejneru, odvození gutteru z pozorování, konzistence na hranách), `max_tokens=8192`, teplota 0.2. Výsledek: **130/130, finish_reason=stop, attempts=1, 0 chyb** – rule pipeline je ověřena na čerstvém měření, ne jen na starém baseline.
+2. **Nezávislost měření:** `submissions/round-92.css` se bajtově liší od `round-91.css` (nová odpověď modelu), takže 130/130 není opakování starého souboru, ale nové potvrzení.
+3. **BEST.md** se aktualizoval automaticky `updateBest()` (remízu 130 vyhrává novější kolo → nejlepší normal je nyní kolo 92, transfer zůstává kolo 5, oba 130/130). Vložené CSS pochází z neupravené odpovědi modelu.
+4. **Smoke test** (`node test/smoke.js`) prochází po změně (`OK smoke: 390,750,1280`). Kontrola diffu na klíče/tokeny prázdná (smyčka používá jen lokální Strata).
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium)
 | kolo | preset | coaching | max_tokens | skóre |
@@ -15,17 +15,17 @@
 | 4 | transfer | ne | 8192 | 91/130 |
 | 5 | transfer | ano (obecná pravidla) | 8192 | **130/130** – finish=stop, 0 chyb |
 | 90 | normal | ne | 2048 (test retru) | 95/130 – pokus 1 usekl, pokus 2 dotočil (attempts=2) |
-| 91 | normal | ne | 8192 | **130/130** – happy path po úpravách (attempts=1) |
-| 92* | — | — | — | *iterace 4 neměřila nové kolo modelu; měřila přegrádování best souborů: 130/130 + 130/130* |
+| 91 | normal | ne | 8192 | **130/130** – happy path (attempts=1) |
+| 92 | normal | ano (pravidla z kola 5) | 8192 | **130/130** – finish=stop, attempts=1, 0 chyb |
 
-Nejlepší CSS zůstává 130/130; regrese se zahazují dle README. TASK §2.4 (BEST.md v repozitáři) je uzavřena.
+Nejlepší CSS zůstává 130/130 pro obě presety; regrese se zahazují dle README. TASK §2.4 (BEST.md v repozitáři) je uzavřena od iterace 4.
 
 ## Commity
-`990c9e9` (feat: BEST.md v repozitáři – nejlepší CSS per preset, TASK 2.4) na `loop/czek-coaching`; dříve `1c21433` (retry + cache hash) a `39736af` (kolo 91). Strom čistý; grep kontrola klíčů v diffu prázdná (smyčka používá jen lokální Strata, `private/` nic neobsahuje).
+`8d32031` (test(coach): kolo 92 – normal preset s coachingem 130/130, ověření rule pipeline) na `loop/czek-coaching`; dříve `990c9e9` (BEST.md v repozitáři), `1c21433` (retry + cache hash) a `39736af` (kolo 91). Strom čistý; grep kontrola klíčů v diffu prázdná.
 
 ## Co je otevřené příště
-- **Změřit normal preset S coachingem** (baseline 130/130 existuje z kol 3/91; coached kolo by ověřilo rule pipeline na čerstvém měření, regresi zahodit dle README).
-- Persist retry evidence pro okrajový případ 512 tokenů (prázdný obsah) – commited záznam, nebo smoke assertion na pole `attempts`/`finishReason` v round records.
-- Volitelně: další čerstvá fixture, když normal/transfer dosáhly 130.
+- **Persistovat důkazy okrajových případů:** smoke assertion na pole `attempts`/`finishReason` v round records (nebo commited záznam pro 512-token empty-content případ, kde retry nepomáhá – reasoning sežere vše).
+- **Třetí čerstvá fixture:** nová varianta `CZEK_COURSE_TRANSFER=1` a měření na ní, aby se pravidla ověřila mimo dosavadní fixture (normal i transfer už mají 130/130).
+- Volitelně: měření s vyšší teplotou / více vzorků pro ověření stability 130/130.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující Windows se v repozitáři nejsou.
