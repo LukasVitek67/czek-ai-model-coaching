@@ -11,8 +11,9 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const STRATA = process.env.CZEK_STRATA_URL || 'http://127.0.0.1:47831/v1';
 const GRADER_ENV = { ...process.env, ELECTRON_DISABLE_SANDBOX: '1' };
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
-const TRANSFER = process.env.CZEK_COURSE_TRANSFER === '1';
-const PRESET = TRANSFER ? 'transfer' : 'normal';
+// Fixture varianty: '0' normal, '1' transfer, '2' transfer2 (třetí čerstvá fixture, jiné prahy/šířky).
+const VARIANT = process.env.CZEK_COURSE_TRANSFER || '0';
+const PRESET = VARIANT === '1' ? 'transfer' : VARIANT === '2' ? 'transfer2' : 'normal';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -26,7 +27,7 @@ const dryRun = args.includes('--dry-run');
 // Markup a prahy ctreme ze zdroje grade.cjs (jeden zdroj pravdy, nic netvrdime navic).
 const gradeSrc = fs.readFileSync(path.join(ROOT, 'grade.cjs'), 'utf8');
 const markup = gradeSrc.match(/const markup = '([^']+)';/)[1];
-const thresholds = TRANSFER ? [600, 900] : [540, 840];
+const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] : [540, 840];
 
 // Verejna pozorovani: drte z graderu (--evidence). Cache plati, dokud se nezmeni fixture (grade.cjs);
 // o stalem stavu rozhoduje hash obsahu grade.cjs (ne mtime - ten po git checkoutu lze), takze se
@@ -159,7 +160,7 @@ function updateBest() {
   let md = '# BEST.md – nejlepší CSS per preset\n\n' +
     'Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů; skóre se ručně neupravuje).\n' +
     'Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.\n' +
-    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1` (jinak se měří proti jiné fixture).\n';
+    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1` a transfer2 s `CZEK_COURSE_TRANSFER=2` (jinak se měří proti jiné fixture).\n';
   for (const preset of Object.keys(best).sort()) {
     const { round, rec } = best[preset];
     const css = fs.readFileSync(path.join(ROOT, 'submissions', `round-${round}.css`), 'utf8').trim();

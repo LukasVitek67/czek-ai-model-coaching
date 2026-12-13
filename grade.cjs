@@ -38,17 +38,28 @@ let codexReconstruction = `
   @container (inline-size >= 540px) { .projects { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
   @container (inline-size >= 840px) { .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px } .featured { grid-column-end: span 2 } }
 `;
-const transfer = process.env.CZEK_COURSE_TRANSFER === '1';
-const thresholds = transfer ? [600, 900] : [540, 840];
-const visible = transfer ? [420, 810, 1330] : [390, 750, 1280];
-const hidden = transfer
+// Tři fixture: '0' normal, '1' transfer (jiné prahy/gutter/cap/barvy), '2' transfer2 – třetí
+// čerstvá varianta (jiné prahy 480/760, gutter 40, cap 1040, jiné barvy a skryté šířky),
+// aby se pravidla ověřila i mimo dosavadní fixture.
+const variant = process.env.CZEK_COURSE_TRANSFER || '0';
+const transfer = variant === '1';
+const thresholds = variant === '1' ? [600, 900] : variant === '2' ? [480, 760] : [540, 840];
+const visible = variant === '1' ? [420, 810, 1330] : variant === '2' ? [360, 700, 1400] : [390, 750, 1280];
+const hidden = variant === '1'
   ? [320, 670, 671, 672, 970, 971, 972, 1235, 1236, 1530]
-  : [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
-if (transfer) {
-  const alter = (css) => css.replace('1120px', '1180px').replace('100% - 48px', '100% - 56px')
-    .replaceAll('540px', '600px').replaceAll('840px', '900px')
-    .replace('218, 234, 224', '216, 226, 249').replace('#daeae0', '#d8e2f9')
-    .replace('255, 222, 155', '244, 211, 224').replace('#ffde9b', '#f4d3e0');
+  : variant === '2'
+    ? [320, 519, 520, 521, 799, 800, 801, 1079, 1120, 1600]
+    : [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
+if (variant !== '0') {
+  const alter = variant === '1'
+    ? (css) => css.replace('1120px', '1180px').replace('100% - 48px', '100% - 56px')
+        .replaceAll('540px', '600px').replaceAll('840px', '900px')
+        .replace('218, 234, 224', '216, 226, 249').replace('#daeae0', '#d8e2f9')
+        .replace('255, 222, 155', '244, 211, 224').replace('#ffde9b', '#f4d3e0')
+    : (css) => css.replace('1120px', '1040px').replace('100% - 48px', '100% - 40px')
+        .replaceAll('540px', '480px').replaceAll('840px', '760px')
+        .replace('218, 234, 224', '226, 224, 245').replace('#daeae0', '#e2e0f5')
+        .replace('255, 222, 155', '255, 214, 170').replace('#ffde9b', '#ffd6aa');
   reference = alter(reference);
   codexReconstruction = alter(codexReconstruction);
 }
