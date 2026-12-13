@@ -1,0 +1,12 @@
+{
+  "name": "czek-ai-model-coaching",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node grade.cjs"
+  },
+  "devDependencies": {
+    "electron": "43.8.7"
+  }
+}
