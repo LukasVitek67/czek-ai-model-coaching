@@ -1,0 +1,48 @@
+# Coaching rules – transfer3 (versionované znění)
+
+Pravidla se v kole předávají přes `node coach.mjs --coaching "<text>"`. Text je obecný
+(žádná skrytá šířka, žádná hodnota z referenčního CSS); konkrétní čísla (71 px, 1000 px)
+model odvozuje z veřejných pozorování.
+
+## v1 (kola 99, 102, 104)
+
+> Previous submission missed width and layout tests. General rules: (1) The two thresholds
+> apply to the main container inline size, not the viewport. Container size = viewport width
+> minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile
+> sample and the cap from the desktop sample; test one pixel below and exactly at each
+> threshold. (2) Size main with a min()/max-inline-size pair so it never exceeds the cap and
+> keeps the gutter on both sides. (3) Set track count, gap and hero padding separately per
+> breakpoint: one column below the first threshold (smaller gap and padding), two columns
+> between the thresholds, three columns with the wider gap above the second. (4) A featured
+> item spans two tracks only when three tracks exist; its measured width includes the
+> internal grid gap.
+
+Výsledek (t=0.2): 130, 99, 130 → 2/3 perfect, průměr 119,67. Porážka 102: `min(100% - 71px,
+1000px)` místo `100vw - 71px` (31 width chyb, −15 px na každé šířce).
+
+## v2 = v1 + pravidlo viewport vs. procenta (kola 105–111, iterace 10)
+
+Přidán bod (2): gutter se počítá proti viewportu, ne proti procentům rodiče – scrollbar bere
+~15 px a procenta z containing blocku se počítají bez scrollbaru, takže kontejner je o ~15 px
+širší na každé šířce. Main width má být viewport-based délka typu `min(100vw - <gutter>px,
+<cap>)`.
+
+> Previous submission missed width and layout tests. General rules: (1) The two thresholds
+> apply to the main container inline size, not the viewport. Container size = viewport width
+> minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile
+> sample and the cap from the desktop sample; test one pixel below and exactly at each
+> threshold. (2) Measure the gutter against the viewport, not against percentages of the
+> parent: a vertical scrollbar costs roughly 15 px, and percentage widths of a containing
+> block are computed without the scrollbar, which makes the container about 15 px wider at
+> every viewport. Build the main width from a viewport-based length such as min(100vw -
+> <gutter>px, <cap>). (3) Set track count, gap and hero padding separately per breakpoint:
+> one column below the first threshold (smaller gap and padding), two columns between the
+> thresholds, three columns with the wider gap above the second. (4) A featured item spans
+> two tracks only when three tracks exist; its measured width includes the internal grid
+> gap.
+
+Výsledek (t=0.2, kola 105–111): 130, 121, 130, 130, 130, 130, 130 → **6/7 perfect, průměr
+128,71** (v1: 2/3, 119,67). Všech 7 kol použilo `min(100vw - 71px, 1000px)` a **0 width chyb
+ve všech 7 kolách** (v1 porážka 102 měla 31 width chyb). Jediná porážka (106, 121/130) je
+nový, jiný failure mode: chybí
+2-track stav mezi prahy (layout-only chyby na 1035–1037), nikoliv scrollbar chyba.
