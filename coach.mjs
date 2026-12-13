@@ -187,10 +187,23 @@ const CATEGORIES = {
 async function main() {
   let round = parseInt(opt('--round', '0'), 10);
   if (!round) {
+    // Cislo kola je max ze vsech zdroju (submissions round-N.css i raw-N.txt + cache recordy),
+    // jinak by neuspesne kolo bez CSS (score=null) nechalo cislo a dalsi kolo by ho prepsalo.
+    const nums = new Set();
     const dir = path.join(ROOT, 'submissions');
-    round = fs.existsSync(dir)
-      ? Math.max(0, ...fs.readdirSync(dir).map((f) => parseInt((f.match(/^round-(\d+)\.css$/) || [])[1] || 0))) + 1
-      : 1;
+    if (fs.existsSync(dir)) {
+      for (const f of fs.readdirSync(dir)) {
+        const m = f.match(/^round-(\d+)\.css$/) || f.match(/^raw-(\d+)\.txt$/);
+        if (m) nums.add(parseInt(m[1], 10));
+      }
+    }
+    if (fs.existsSync(CACHE)) {
+      for (const f of fs.readdirSync(CACHE)) {
+        const m = f.match(/^round-(\d+)\.json$/);
+        if (m) nums.add(parseInt(m[1], 10));
+      }
+    }
+    round = nums.size ? Math.max(...nums) + 1 : 1;
   }
   // Zpětné doplnění BEST.md bez volání modelu (např. po startu smyčky z existujících kol).
   if (args.includes('--refresh-best')) { updateBest(); return; }
@@ -204,29 +217,40 @@ async function main() {
 
   const { text, finish, reported, attempts } = await generateWithRetry(prompt, model);
   const css = extractCss(text);
-  if (!css) throw new Error(`model nevratil CSS (${attempts} pokusu, finish=${finish})`);
 
   const subDir = path.join(ROOT, 'submissions');
   fs.mkdirSync(subDir, { recursive: true });
   fs.writeFileSync(path.join(subDir, `raw-${round}.txt`), `finish_reason: ${finish} attempts: ${attempts}\n\n` + text);
-  const cssFile = path.join(subDir, `round-${round}.css`);
-  fs.writeFileSync(cssFile, css + '\n');
 
-  const result = grade(cssFile);
+  // Neuspesne kolo (prazdna odpoved, napr. 512 tokenu - reasoning seze vse) se TAKÉ zapisuje
+  // do recordu (score=null), ať je okrajovy primer dohledatelny; updateBest() ho prechodi.
+  let result = null;
+  let error = null;
+  const cssFile = path.join(subDir, `round-${round}.css`);
+  if (!css) {
+    error = `model nevratil CSS (${attempts} pokusu, finish=${finish}, maxTokens=${MAX_TOKENS})`;
+  } else {
+    fs.writeFileSync(cssFile, css + '\n');
+    result = grade(cssFile);
+  }
+
   const categories = {};
-  for (const e of result.errors) {
-    const c = CATEGORIES[e.key] || 'other';
-    categories[c] = (categories[c] || 0) + 1;
+  if (result) {
+    for (const e of result.errors) {
+      const c = CATEGORIES[e.key] || 'other';
+      categories[c] = (categories[c] || 0) + 1;
+    }
   }
   const record = {
     round, date: new Date().toISOString(), preset: PRESET,
     requestedModel: model, reportedModel: reported,
     settings: { temperature: 0.2, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no', finishReason: finish, attempts },
     coaching: coaching || null,
-    score: { points: result.points, total: result.total },
-    errorCount: result.errors.length,
+    score: result ? { points: result.points, total: result.total } : null,
+    errorCount: result ? result.errors.length : null,
     categories,
-    errors: result.errors,
+    errors: result ? result.errors : [],
+    ...(error ? { failure: error } : {}),
   };
   const resDir = path.join(ROOT, 'results');
   fs.mkdirSync(resDir, { recursive: true });
@@ -234,6 +258,11 @@ async function main() {
   fs.mkdirSync(CACHE, { recursive: true });
   fs.writeFileSync(path.join(CACHE, `round-${round}.json`), JSON.stringify(record, null, 1));
   updateBest();
+  if (error) {
+    console.error(`round ${round}: ${error} (record ulozen, score=null)`);
+    process.exitCode = 1;
+    return;
+  }
   console.log(`round ${round}: ${result.points}/${result.total} kategorie ${JSON.stringify(categories)}`);
   console.log('chyby: ' + (result.errors.length ? result.errors.map((e) => `${e.width}:${e.key}(${e.actual}/${e.expected})`).join(' ') : 'zadne'));
 }

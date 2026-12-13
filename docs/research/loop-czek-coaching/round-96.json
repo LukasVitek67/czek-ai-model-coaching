@@ -1,0 +1,20 @@
+{
+ "round": 96,
+ "date": "2026-12-13T23:15:48.956Z",
+ "preset": "normal",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 512,
+  "coaching": "no",
+  "finishReason": "length",
+  "attempts": 3
+ },
+ "coaching": null,
+ "score": null,
+ "errorCount": null,
+ "categories": {},
+ "errors": [],
+ "failure": "model nevratil CSS (3 pokusu, finish=length, maxTokens=512)"
+}

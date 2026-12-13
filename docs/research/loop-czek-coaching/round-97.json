@@ -1,0 +1,116 @@
+{
+ "round": 97,
+ "date": "2026-12-13T23:16:56.721Z",
+ "preset": "transfer",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": null,
+ "score": {
+  "points": 115,
+  "total": 130
+ },
+ "errorCount": 15,
+ "categories": {
+  "width": 9,
+  "layout": 6
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 249,
+   "actual": 305
+  },
+  {
+   "width": 670,
+   "key": "mainWidth",
+   "expected": 599,
+   "actual": 655
+  },
+  {
+   "width": 671,
+   "key": "mainWidth",
+   "expected": 600,
+   "actual": 656
+  },
+  {
+   "width": 672,
+   "key": "mainWidth",
+   "expected": 601,
+   "actual": 657
+  },
+  {
+   "width": 970,
+   "key": "mainWidth",
+   "expected": 899,
+   "actual": 955
+  },
+  {
+   "width": 971,
+   "key": "mainWidth",
+   "expected": 900,
+   "actual": 956
+  },
+  {
+   "width": 972,
+   "key": "mainWidth",
+   "expected": 901,
+   "actual": 957
+  },
+  {
+   "width": 1235,
+   "key": "mainWidth",
+   "expected": 1164,
+   "actual": 1180
+  },
+  {
+   "width": 1235,
+   "key": "featureWidth",
+   "expected": 768,
+   "actual": 741
+  },
+  {
+   "width": 1235,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 359
+  },
+  {
+   "width": 1236,
+   "key": "mainWidth",
+   "expected": 1165,
+   "actual": 1180
+  },
+  {
+   "width": 1236,
+   "key": "featureWidth",
+   "expected": 769,
+   "actual": 741
+  },
+  {
+   "width": 1236,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 359
+  },
+  {
+   "width": 1530,
+   "key": "featureWidth",
+   "expected": 779,
+   "actual": 741
+  },
+  {
+   "width": 1530,
+   "key": "cardWidth",
+   "expected": 377,
+   "actual": 359
+  }
+ ]
+}
