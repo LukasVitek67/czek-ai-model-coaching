@@ -138,6 +138,42 @@ function grade(cssFile) {
   return JSON.parse(line);
 }
 
+// BEST.md (TASK 2.4): per preset držíme nejlepší CSS (nejvyšší skóre, ne poslední).
+// Remízu vyhrává novější kolo (poslední ověření aktuálním graderem). Záznamy bereme z cache
+// docs/research/loop-czek-coaching/, protože results/ je v .gitignore; CSS vkládáme z submissions/
+// (nesmí být ručně upravené - je to dosud neupravená odpověď modelu).
+function updateBest() {
+  const recDir = path.join(CACHE);
+  const best = {};
+  for (const f of fs.readdirSync(recDir)) {
+    const m = f.match(/^round-(\d+)\.json$/);
+    if (!m) continue;
+    const r = JSON.parse(fs.readFileSync(path.join(recDir, f), 'utf8'));
+    if (!r.score || !r.preset || !fs.existsSync(path.join(ROOT, 'submissions', `round-${parseInt(m[1], 10)}.css`))) continue;
+    const cur = best[r.preset];
+    const better = !cur
+      || r.score.points > cur.rec.score.points
+      || (r.score.points === cur.rec.score.points && (r.date || '') > (cur.rec.date || ''));
+    if (better) best[r.preset] = { round: parseInt(m[1], 10), rec: r };
+  }
+  let md = '# BEST.md – nejlepší CSS per preset\n\n' +
+    'Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů; skóre se ručně neupravuje).\n' +
+    'Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.\n' +
+    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1` (jinak se měří proti jiné fixture).\n';
+  for (const preset of Object.keys(best).sort()) {
+    const { round, rec } = best[preset];
+    const css = fs.readFileSync(path.join(ROOT, 'submissions', `round-${round}.css`), 'utf8').trim();
+    md += `\n## preset: ${preset}\n\n` +
+      `- Skóre: **${rec.score.points}/${rec.score.total}** (kolo ${round}, ${String(rec.date || '').slice(0, 10)})\n` +
+      `- Model: ${rec.reportedModel || rec.requestedModel || '?'}, finish=${rec.settings?.finishReason ?? '?'}, ` +
+      `attempts=${rec.settings?.attempts ?? 1}, coaching=${rec.settings?.coaching ?? '?'}\n` +
+      `- Zdroj: \`submissions/round-${round}.css\` (neupravená odpověď modelu)\n\n` +
+      '```css\n' + css + '\n```\n';
+  }
+  fs.writeFileSync(path.join(ROOT, 'BEST.md'), md);
+  console.log('BEST.md: ' + Object.entries(best).map(([p, b]) => `${p}=${b.rec.score.points}/${b.rec.score.total} (kolo ${b.round})`).join(', '));
+}
+
 const CATEGORIES = {
   mainWidth: 'width',
   heroTracks: 'layout', heroGap: 'layout', heroPadding: 'layout',
@@ -155,6 +191,9 @@ async function main() {
       ? Math.max(0, ...fs.readdirSync(dir).map((f) => parseInt((f.match(/^round-(\d+)\.css$/) || [])[1] || 0))) + 1
       : 1;
   }
+  // Zpětné doplnění BEST.md bez volání modelu (např. po startu smyčky z existujících kol).
+  if (args.includes('--refresh-best')) { updateBest(); return; }
+
   const models = await (await fetch(STRATA + '/models')).json();
   const model = modelArg || models.data?.[0]?.id;
   if (!model) throw new Error('zaden model na ' + STRATA);
@@ -193,6 +232,7 @@ async function main() {
   fs.writeFileSync(path.join(resDir, `round-${round}.json`), JSON.stringify(record, null, 1));
   fs.mkdirSync(CACHE, { recursive: true });
   fs.writeFileSync(path.join(CACHE, `round-${round}.json`), JSON.stringify(record, null, 1));
+  updateBest();
   console.log(`round ${round}: ${result.points}/${result.total} kategorie ${JSON.stringify(categories)}`);
   console.log('chyby: ' + (result.errors.length ? result.errors.map((e) => `${e.width}:${e.key}(${e.actual}/${e.expected})`).join(' ') : 'zadne'));
 }
