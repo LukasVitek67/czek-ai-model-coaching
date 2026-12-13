@@ -1,0 +1,259 @@
+{
+ "round": 4,
+ "date": "2026-12-13T22:46:01.961Z",
+ "preset": "transfer",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop"
+ },
+ "coaching": null,
+ "score": {
+  "points": 91,
+  "total": 130
+ },
+ "errorCount": 39,
+ "categories": {
+  "width": 9,
+  "layout": 30
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 249,
+   "actual": 234
+  },
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 249,
+   "actual": 234
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 249,
+   "actual": 234
+  },
+  {
+   "width": 670,
+   "key": "mainWidth",
+   "expected": 599,
+   "actual": 584
+  },
+  {
+   "width": 670,
+   "key": "featureWidth",
+   "expected": 599,
+   "actual": 584
+  },
+  {
+   "width": 670,
+   "key": "cardWidth",
+   "expected": 599,
+   "actual": 584
+  },
+  {
+   "width": 671,
+   "key": "mainWidth",
+   "expected": 600,
+   "actual": 585
+  },
+  {
+   "width": 671,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 671,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 671,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 671,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 671,
+   "key": "featureWidth",
+   "expected": 292,
+   "actual": 585
+  },
+  {
+   "width": 671,
+   "key": "cardWidth",
+   "expected": 292,
+   "actual": 585
+  },
+  {
+   "width": 672,
+   "key": "mainWidth",
+   "expected": 601,
+   "actual": 586
+  },
+  {
+   "width": 672,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 672,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 672,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 672,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 672,
+   "key": "featureWidth",
+   "expected": 293,
+   "actual": 586
+  },
+  {
+   "width": 672,
+   "key": "cardWidth",
+   "expected": 293,
+   "actual": 586
+  },
+  {
+   "width": 970,
+   "key": "mainWidth",
+   "expected": 899,
+   "actual": 884
+  },
+  {
+   "width": 970,
+   "key": "featureWidth",
+   "expected": 442,
+   "actual": 434
+  },
+  {
+   "width": 970,
+   "key": "cardWidth",
+   "expected": 442,
+   "actual": 434
+  },
+  {
+   "width": 971,
+   "key": "mainWidth",
+   "expected": 900,
+   "actual": 885
+  },
+  {
+   "width": 971,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 2
+  },
+  {
+   "width": 971,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 971,
+   "key": "featureWidth",
+   "expected": 592,
+   "actual": 435
+  },
+  {
+   "width": 971,
+   "key": "cardWidth",
+   "expected": 284,
+   "actual": 435
+  },
+  {
+   "width": 972,
+   "key": "mainWidth",
+   "expected": 901,
+   "actual": 886
+  },
+  {
+   "width": 972,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 2
+  },
+  {
+   "width": 972,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 972,
+   "key": "featureWidth",
+   "expected": 593,
+   "actual": 435
+  },
+  {
+   "width": 972,
+   "key": "cardWidth",
+   "expected": 284,
+   "actual": 435
+  },
+  {
+   "width": 1235,
+   "key": "mainWidth",
+   "expected": 1164,
+   "actual": 1149
+  },
+  {
+   "width": 1235,
+   "key": "featureWidth",
+   "expected": 768,
+   "actual": 758
+  },
+  {
+   "width": 1235,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 367
+  },
+  {
+   "width": 1236,
+   "key": "mainWidth",
+   "expected": 1165,
+   "actual": 1150
+  },
+  {
+   "width": 1236,
+   "key": "featureWidth",
+   "expected": 769,
+   "actual": 759
+  },
+  {
+   "width": 1236,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 367
+  }
+ ]
+}

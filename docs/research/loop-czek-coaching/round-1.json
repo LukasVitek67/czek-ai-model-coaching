@@ -1,0 +1,488 @@
+{
+ "round": 1,
+ "date": "2026-12-13T22:39:19.963Z",
+ "preset": "normal",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 2048,
+  "coaching": "no"
+ },
+ "coaching": null,
+ "score": {
+  "points": 53,
+  "total": 130
+ },
+ "errorCount": 77,
+ "categories": {
+  "width": 9,
+  "layout": 47,
+  "color": 20,
+  "overflow": 1
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 257,
+   "actual": 241
+  },
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 257,
+   "actual": 437
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 257,
+   "actual": 437
+  },
+  {
+   "width": 320,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 320,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 320,
+   "key": "pageOverflow",
+   "expected": false,
+   "actual": true
+  },
+  {
+   "width": 587,
+   "key": "mainWidth",
+   "expected": 524,
+   "actual": 508
+  },
+  {
+   "width": 587,
+   "key": "featureWidth",
+   "expected": 524,
+   "actual": 508
+  },
+  {
+   "width": 587,
+   "key": "cardWidth",
+   "expected": 524,
+   "actual": 508
+  },
+  {
+   "width": 587,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 587,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 588,
+   "key": "mainWidth",
+   "expected": 525,
+   "actual": 509
+  },
+  {
+   "width": 588,
+   "key": "featureWidth",
+   "expected": 525,
+   "actual": 509
+  },
+  {
+   "width": 588,
+   "key": "cardWidth",
+   "expected": 525,
+   "actual": 509
+  },
+  {
+   "width": 588,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 588,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 589,
+   "key": "mainWidth",
+   "expected": 526,
+   "actual": 510
+  },
+  {
+   "width": 589,
+   "key": "featureWidth",
+   "expected": 526,
+   "actual": 510
+  },
+  {
+   "width": 589,
+   "key": "cardWidth",
+   "expected": 526,
+   "actual": 510
+  },
+  {
+   "width": 589,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 589,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 887,
+   "key": "mainWidth",
+   "expected": 824,
+   "actual": 808
+  },
+  {
+   "width": 887,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 887,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 887,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 887,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 887,
+   "key": "featureWidth",
+   "expected": 404,
+   "actual": 808
+  },
+  {
+   "width": 887,
+   "key": "cardWidth",
+   "expected": 404,
+   "actual": 808
+  },
+  {
+   "width": 887,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 887,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 888,
+   "key": "mainWidth",
+   "expected": 825,
+   "actual": 809
+  },
+  {
+   "width": 888,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 888,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 888,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 888,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 888,
+   "key": "featureWidth",
+   "expected": 405,
+   "actual": 809
+  },
+  {
+   "width": 888,
+   "key": "cardWidth",
+   "expected": 405,
+   "actual": 809
+  },
+  {
+   "width": 888,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 888,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 889,
+   "key": "mainWidth",
+   "expected": 826,
+   "actual": 810
+  },
+  {
+   "width": 889,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 889,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 889,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 889,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 889,
+   "key": "featureWidth",
+   "expected": 405,
+   "actual": 810
+  },
+  {
+   "width": 889,
+   "key": "cardWidth",
+   "expected": 405,
+   "actual": 810
+  },
+  {
+   "width": 889,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 889,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1167,
+   "key": "mainWidth",
+   "expected": 1104,
+   "actual": 1088
+  },
+  {
+   "width": 1167,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1167,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 1167,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 1167,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1167,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1167,
+   "key": "featureWidth",
+   "expected": 728,
+   "actual": 1088
+  },
+  {
+   "width": 1167,
+   "key": "cardWidth",
+   "expected": 352,
+   "actual": 1088
+  },
+  {
+   "width": 1167,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1167,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1168,
+   "key": "mainWidth",
+   "expected": 1105,
+   "actual": 1089
+  },
+  {
+   "width": 1168,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1168,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 1168,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 1168,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1168,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1168,
+   "key": "featureWidth",
+   "expected": 729,
+   "actual": 1089
+  },
+  {
+   "width": 1168,
+   "key": "cardWidth",
+   "expected": 352,
+   "actual": 1089
+  },
+  {
+   "width": 1168,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1168,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1510,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1510,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "12px"
+  },
+  {
+   "width": 1510,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "24px"
+  },
+  {
+   "width": 1510,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1510,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1510,
+   "key": "featureWidth",
+   "expected": 739,
+   "actual": 1120
+  },
+  {
+   "width": 1510,
+   "key": "cardWidth",
+   "expected": 357,
+   "actual": 1120
+  },
+  {
+   "width": 1510,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1510,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  }
+ ]
+}

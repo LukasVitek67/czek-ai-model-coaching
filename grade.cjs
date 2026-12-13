@@ -68,6 +68,8 @@ if (!process.versions.electron) {
   try {
     const env = { ...process.env, CZEK_RECON_PROFILE: tmp };
     delete env.ELECTRON_RUN_AS_NODE;
+    // Na Linuxu bez root nemame SUID chrome-sandbox; grader i tak blokuje external requests.
+    if (process.platform === 'linux') env.ELECTRON_DISABLE_SANDBOX = '1';
     const result = spawnSync(require('electron'), [__filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: 25000 });
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;
