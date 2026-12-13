@@ -78,6 +78,8 @@ function buildPrompt(rows) {
 // Strata zapocita reasoning tokeny do max_tokens; 2048 odpoved useklo (kolo 1-2), 8192 stacil (kolo 3-5).
 // Nastavitelne pres prostredi, aby slo ověřit retry pri useknuti (CZEK_MAX_TOKENS=512 node coach.mjs ...).
 const MAX_TOKENS = parseInt(process.env.CZEK_MAX_TOKENS || '8192', 10);
+// Teplota pres prostredi (CZEK_TEMPERATURE) - pro stability study (opakované vzorky pri ruzné téplotě).
+const TEMPERATURE = parseFloat(process.env.CZEK_TEMPERATURE || '0.2');
 
 async function callModel(messages, model) {
   const res = await fetch(STRATA + '/chat/completions', {
@@ -86,7 +88,7 @@ async function callModel(messages, model) {
     body: JSON.stringify({
       model,
       messages,
-      temperature: 0.2,
+      temperature: TEMPERATURE,
       max_tokens: MAX_TOKENS,
     }),
     signal: AbortSignal.timeout(300000),
@@ -244,7 +246,7 @@ async function main() {
   const record = {
     round, date: new Date().toISOString(), preset: PRESET,
     requestedModel: model, reportedModel: reported,
-    settings: { temperature: 0.2, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no', finishReason: finish, attempts },
+    settings: { temperature: TEMPERATURE, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no', finishReason: finish, attempts },
     coaching: coaching || null,
     score: result ? { points: result.points, total: result.total } : null,
     errorCount: result ? result.errors.length : null,

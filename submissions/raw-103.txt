@@ -1,0 +1,113 @@
+finish_reason: stop attempts: 1
+
+```css
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #16302b;
+  background: #fbfaf7;
+}
+
+main {
+  inline-size: min(1000px, 100vw - 71px);
+  max-inline-size: 100%;
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: shell;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 1rem + 2.5vw, 2.6rem);
+  line-height: 1.1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.hero a {
+  justify-self: start;
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #16302b;
+  color: #fcdcb4;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgb(208, 232, 222);
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.card.featured {
+  background: rgb(252, 220, 180);
+}
+
+a:focus,
+a:focus-visible,
+.card:focus,
+.card:focus-visible {
+  outline: 3px solid #16302b;
+  outline-offset: 3px;
+}
+
+@container shell (min-width: 520px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container shell (min-width: 980px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```

@@ -343,79 +343,120 @@ main {
 
 ## preset: transfer3
 
-- Skóre: **130/130** (kolo 99, 2026-12-13)
+- Skóre: **130/130** (kolo 104, 2026-12-13)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-99.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-104.css` (neupravená odpověď modelu)
 
 ```css
-:root {
-  --cap: 1000px;
-  --gutter: 71px;
-  --hero-gap: 12px;
-  --hero-pad: 24px;
-  --proj-gap: 16px;
-  --feature: rgb(252, 220, 180);
-  --card: rgb(208, 232, 222);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-* { box-sizing: border-box; }
+:root {
+  --ink: #16241f;
+  --muted: #4c625a;
+  --feature: rgb(252, 220, 180);
+  --card: rgb(208, 232, 222);
+  --accent: #0f5c4a;
+  --gutter: 71px;
+  --cap: 1000px;
+}
 
-html, body { margin: 0; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
 
 body {
-  font-family: system-ui, sans-serif;
-  background: #fff;
-  color: #1a1a1a;
+  margin: 0;
+  min-block-size: 100vh;
+  background: #f6f3ee;
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  line-height: 1.5;
 }
 
 main {
-  inline-size: min(var(--cap), 100vw - var(--gutter));
+  inline-size: min(var(--cap), max(0px, 100vw - var(--gutter)));
   margin-inline: auto;
+  padding-block: 32px 64px;
   container-type: inline-size;
   container-name: page;
 }
 
 .hero {
   display: grid;
-  gap: var(--hero-gap);
-  padding: var(--hero-pad);
-  background: #f4f1ea;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #eef4f1 100%);
+  border: 1px solid rgba(22, 36, 31, 0.08);
 }
 
 .hero h1 {
   margin: 0;
-  font-size: 2rem;
+  font-size: clamp(1.75rem, 1.2rem + 2.4cqw, 3rem);
   line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .hero a {
-  color: inherit;
+  justify-self: start;
+  align-self: center;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
   font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-.hero a:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
+.hero a:hover {
+  background: #0b4638;
 }
 
 .projects {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--proj-gap);
-  margin-block-start: var(--proj-gap);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-block-start: 24px;
+  scroll-margin-block-start: 24px;
 }
 
 .card {
+  display: flex;
+  align-items: flex-end;
+  min-inline-size: 0;
   aspect-ratio: 4 / 3;
+  padding: 20px;
+  border-radius: 16px;
   background: var(--card);
-  padding: 16px;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
   word-break: break-word;
-  min-inline-size: 0;
 }
 
 .card.featured {
   background: var(--feature);
+}
+
+a:focus,
+a:focus-visible,
+.card:focus,
+.card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
 @container page (min-width: 520px) {
@@ -425,8 +466,13 @@ main {
     padding: 48px;
   }
 
+  .hero a {
+    justify-self: end;
+  }
+
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
