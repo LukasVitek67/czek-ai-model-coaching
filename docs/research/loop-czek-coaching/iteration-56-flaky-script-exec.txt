@@ -1,0 +1,50 @@
+# Iterace 56 – forensika flaky „Script failed to execute" (finding D z iterace 55) + TMPDIR ověření
+# Datum: 2026-12-14. Branch: loop/czek-coaching. Živá kola: 0 (jen lokální Electron testy). Skóre se nemění (130/130 od iterace 32).
+
+## Zadání
+Judge 55 bod 3: (a) prozkoumat flaky „Script failed to execute" z rendereru (~1/4 běhů v iteraci 55,
+root cause neznámá, „po změně fixture se neobjevil" – finding D), (b) ověřit test v sandboxu s writable TMPDIR.
+
+## Metodika
+1. Současná fixture (<button>, test/hover-capability.js): 20 sekvenčních běhů + 40 běhů při 4× paralelní
+   zátěži (10 kol × 4 souběžně). Sledováno: exit code, výskyty „Script failed to execute".
+2. Kontrolovaná experimentální varianta: identický test, jediná změna fixture – <button> nahrazen
+   <a href="#x"> (reprodukuje fixture z iterace 55 před fixem findingu C). Reprodukováno přes:
+   sed -e 's|<button type="button" ...>Explore projects</button>|<a href="#x" ...>Explore projects</a>|'
+   + selector button→a + querySelector('button')→querySelector('a'). 30 běhů, plné logy uložené.
+3. TMPDIR: test spuštěn s TMPDIR=<writable adresář> a s TMPDIR=/dev/null (nebožné jako adresář).
+4. Regresní brána: celá suite z test/core-tests.json (9 testů) sekvenčně.
+
+## Naměřené výsledky
+- <button> fixture (současný stav): 60/60 exit 0 (20 sekvenčně + 40 paralelně), ZERO výskytů
+  „Script failed to execute", zero in-page chyb. Test je za současných podmínek stabilní.
+- <a href="#x"> fixture (experiment): 25/30 FAIL (83 %), 5/30 PASS. Všechny failury konzistentně ve
+  fázi measure#4 (= released, 4. měření po CDP mouseReleased) s in-page diagnostikou:
+  {"error":"no anchor","hasFrame":true,"docState":"complete"} – iframe má dokument ve stavu complete,
+  ale je PRÁZDNÝ (bez anchoru). Tj. klik na <a href="#x"> v srcdoc iframe v Electron 43.8.7/ozone headless
+  commitne nový prázdný dokument místo same-document fragment navigace; úspěšnost kliku (tedy i failury)
+  je timing-závislá → proto „flake" (první trial v iteraci 55 selhal 6/6 ve released fázi, tady 83 %).
+- „Script failed to execute" itself: 0 výskytů ze 90 běhů (60 button + 30 anchor) v této iteraci.
+  Root-cause hypotéza (neplně reprodukovatelna): závod mezi navigation commitem iframe (spuštěným klikem
+  na <a>) a executeJavaScript voláním – context/document swap rendereru občas selže executeJavaScript.
+  Konsistentní s pozorováním iterace 55: chyba se objevila pouze v éře <a> fixture (~1/4 běhů) a
+  po přechodu na <button> (žádná navigace) se neobjevila. Retry wrapper (3× × 150 ms) v testu zůstává
+  jako safety net i pro tento případ.
+- TMPDIR fallback (konvence iterace 38): TMPDIR=<writable> → exit 0 (pak TMPDIR); TMPDIR=/dev/null →
+  exit 0 přes fallback .tmp-czek/. Ověřeno exit code obou běhů.
+- Suite 9/9 PASS: smoke 19 s, smoke-negative 1 s, grader-fallback 1 s, css-validation 0 s,
+  evidence-cache 0 s, prompt-hygiene 1 s, coach-cli 0 s, mutation-audit 19 s, hover-capability 1 s.
+
+## Závěry
+1. Finding D je spjatý s <a href> fixture: klik na anchor v srcdoc iframe commitne prázdný dokument
+   (finding C) a navigation-commit závodí s executeJavaScript. S <button> fixture (současný stav)
+   žádná navigace → 60/60 stabilní i pod 4× paralelní zátěží. Žádná změna kódu není potřeba.
+2. Doporučení pro budoucí fixtury s interakcí: v srcdoc fixturech nepoužívat <a href> (naviguje na
+   prázdný dokument); pokud už ano, měřit až po explicitním počkání na navigation settle a počítat
+   s občasným „Script failed to execute" z rendereru (retry 3× × 150 ms to pokryje).
+3. Benchmark se nemění: 130/130 od iterace 32; grade.cjs nedotčen (fixtureHash 6c051481… platí).
+
+## Pokus o reprodukcii (pro příští iterace)
+- Flake „Script failed to execute" se v této iteraci nepodařilo přímo zachytit (0/90). Pokud by se
+  znovu objevil, zachytit kterou fázi + error code a porovnat timing s CDP mouse eventy; možná
+  reprodukovatelný i při větší zátěži GPU/procesů než 4× parallel.
