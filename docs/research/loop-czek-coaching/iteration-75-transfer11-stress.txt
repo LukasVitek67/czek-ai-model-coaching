@@ -1,0 +1,46 @@
+Iterace 75 – FINIŠNÍ STRESS BATCH NA TRANSFER11 PŘI T=1.5 (judge 74 bod 1: první exposed
+geometrie, ne opakovací batch na starých fixturách). Batch: 8 živých kol 403–410, preset
+transfer11 (gutter 80 → efektivně 95, prahy 580/920, cap 1010 = T2+90), pravidla v11,
+t=1.5 (CZEK_TEMPERATURE=1.5), maxTokens 8192. API: lokální Strata qwen4-35b-a3b-ud-iq4_xs.
+Žádná externí API, žádná změna skriptů (čistě měření). Datum kol dle round JSON:
+2026-12-14T12:23:57Z–12:26:13Z (UTC).
+
+POUKAZ PROČ: transfer11 byl prefabrikován v iteraci 74 a běžel jen při t=0.2/0.7 (kola
+401/402). Stress t=1.5 na zcela nové geometrii (gutter 80, cap T2+90) testuje, zda pravidla
+v11 generalizují i na nepoužitý geometrický režim za highest-stress teploty.
+
+1) BATCH (před -> po): 8/8 perfect 130/130; gradeOutputHash 6426ea60… == baseline ve všech
+   8 JSON; errorCount 0; kategorie {} ve všech. finishReason=stop ve všech 8.
+   - attempts=1 u 7/8 kol; kolo 406: attempts=2, validationRetries=1 — validátor (iterace 21)
+     při t=1.5 Chytil glitch na prvním pokusu, nechal regenerovat a finální submise je
+     130/130. Poprvé v stress batchích (iter 67/68: všechny stop/1/0vr) → u t=1.5 validátor
+     reálně zasáhl (1 pokus z 8 = 12,5 %), ale finální výsledek zůstal perfect. Glitch
+     prvního pokusu není samostatně dochovaný (raw-406.txt přepsán regenerací) — open item.
+   - Mód „featured aspect-ratio: auto" (třída 395): 0×/8 — grep `aspect-ratio: *auto` v
+     submissions/round-403..410.css nevrátil nic; 0× cardRatio chyba. Kumulativně transfer10
+     zůstává 1×/6 (prah pro klauzulu ≥2/6 nedosažen).
+   - 2-track mód (třída 284/365): 0×. focusOutline mód (třída 359): 0×. paren mód (třída
+     348): 0×. Žádný nový failure mód.
+
+2) KUMULATIVNÍ STATISTIKA transfer11 (v11): 10/10 perfect — t=0.7: 401, t=0.2: 402,
+   t=1.5: 403–410 (8/8). Miss-rate 0 % na všech teplotách; horní mez miss-rate při 0/8
+   (rule of three 3/8 → ~37,5 %, slabé n — berme jako korelát, stejná konvence jako iter 67/68).
+
+3) ZÁVĚR: pravidla v11 generalizují na úplně novou geometrii (gutter 80/cap T2+90) i při
+   stressové teplotě 1,5 — 0 recidiv všech tří známých failure módů, 0× aspect-ratio mód,
+   1× zachycený a automaticky opravený glitch (validátor). Cílená klauzule nepotřebná.
+   Loop zůstává formálně uzavřen na 130/130 (od iterace 32). Dle judge 74 bod 1: dále
+   NEW ADDICE FIXTUR nedělávat; loop ponechán v údržbovém režimu (formální stop/PR je mimo
+   pravomoc smyčky).
+
+4) SUITE PO BATCHU (žádná změna skriptů, jen +8 submisí/round JSON): 9/9 exit 0.
+   smoke: 325 rec (dřív 317, +8), css validace 320 clean (+8) + glitche 4/4 + 0 FP,
+   coverage 12/12 (transfer11=410), known-failures 239/258/284/359 OK, fixtury 130/130.
+   PASS: smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene,
+   coach-cli, mutation-audit, hover-capability. BEST.md (repo) auto-aktualizován:
+   transfer11 best = kolo 406 (tie-break novější).
+
+5) ARTEFAKTY: results/round-403..410.json (gitignored) + cache
+   docs/research/loop-czek-coaching/round-403..410.json; submissions/round-403..410.css +
+   raw-403..410.txt. Živá kola: 8. Externí API: 0. Klíče: nespotřebovány (jen lokální
+   Strata; private/keys.json nečteno).
