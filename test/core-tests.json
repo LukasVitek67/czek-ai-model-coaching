@@ -6,6 +6,7 @@
     "test/css-validation.js",
     "test/evidence-cache.js",
     "test/prompt-hygiene.js",
-    "test/coach-cli.js"
+    "test/coach-cli.js",
+    "test/mutation-audit.js"
   ]
 }

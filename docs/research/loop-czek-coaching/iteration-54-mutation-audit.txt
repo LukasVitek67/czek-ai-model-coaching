@@ -1,0 +1,38 @@
+Iterace 54 – mutační audit všech 13 graderových assertion (open item judge 51 bod 3, dokončení přehledu z iterace 52)
+Datum: 2026-12-14. Stav před: commit 55c10db + df7c283 (HEAD iterace 53), pracovní strom čistý.
+Metoda: baseline = submissions/round-334.css (130/130, fixture variant '0' normal). Každá z 13 mutací míří na právě
+jednu assertion graderu (grade.cjs, observe() keys); grader se volá node grade.cjs --grade <temp>.css (14 spawnů,
+celkem ~19 s). Cíl auditu: každá assertion musí na cílenou mutaci sahnout (key v errors); neschopnost = slepá skříň.
+
+Výsledková tabulka (baseline 130/130; skóre po mutaci; cílové errors; kaskáda vedlejších keys):
+  mainWidth      cap 1120->1119                         128/130  cílové err: 1  (kaskáda: featureWidth)
+  heroTracks     hero 2->1 track (>=540)                124/130  cílové err: 6
+  heroGap        hero gap 24->25 (>=540)                124/130  cílové err: 6
+  heroPadding    hero padding 48->47 (>=540)            124/130  cílové err: 6
+  projectTracks  projects 3->2 track (>=840)            121/130  cílové err: 3  (kaskáda: featureWidth, cardWidth)
+  projectGap     projects gap 24->25 (>=840)            124/130  cílové err: 3  (kaskáda: cardWidth, featureWidth)
+  featureWidth   featured span 2->1                     127/130  cílové err: 3
+  cardWidth      margin-right 2px na ne-feature cards   120/130  cílové err: 10
+  cardRatio      aspect-ratio 4/3 -> 3/4                120/130  cílové err: 10
+  featureColor   featured barva +1 v modré              120/130  cílové err: 10
+  cardColor      card barva +1 v zelené                 120/130  cílové err: 10
+  focusOutline   focus outline 3px -> 2px               120/130  cílové err: 10
+  pageOverflow   remove overflow-wrap: anywhere         129/130  cílové err: 1  (známý pattern kola 239)
+Závěr: 13/13 assertion discriminační – žádná slepá skříň. Kaskády (featureWidth/cardWidth u layout mutací) jsou
+očekávané a nezmenšují discriminační schopnost cílových keys.
+
+Negative control (dokazuje, že test odhalí slepou skříň): dočasně nahrazen grade.cjs verzí před iterací 51
+(git show '100790d^:grade.cjs', tj. stav před CDP Tab fixem). Mutace focusOutline 3px->2px tehdy dala 130/130
+(programový focus() nesplní :focus-visible) a test/mutation-audit.js skončil FAIL exit 1 přesně s hlášením
+„SLEPÁ SKŘÍŇ: mutace focus outline 3px -> 2px … nebyla detekována". Po obnovení grade.cjs: PASS exit 0;
+sha256(grade.cjs) = 6c0514819289531cf5f5cf65557799d731c976d3c450af19865a05d2b73913d2 == fixtureHash baseline
+iterace 51, git status grade.cjs clean. Žádná live kola, žádná API volání (jen lokální grader).
+
+Nový test test/mutation-audit.js začleněn do test/core-tests.json (7 -> 8 testů).
+Suite po změně: 8/8 exit 0 – smoke (251 rec, coverage 7/7 normal=335…transfer6=333, known-fail 239=129/130 /
+258=120/130 / 284=121/130, fixtury clause13/two-track/focus-outline-2px-mut 130/130 + mutace 2px->120/130,
+css validace 247 clean, glitche 2/2, 0 FP), smoke-negative 3/3, grader-fallback 3/3, css-validation,
+evidence-cache 7/7, prompt-hygiene 7/7, coach-cli PASS, mutation-audit PASS. Čísla identická s iterací 53.
+
+Dopad na skóre: žádný – loop je od iterace 32 uzavřen na 130/130; audit potvrdil, že všech 13 bodových assertion
+je dnes discriminační (po CDP Tab fixu z iterace 51). Nový směr podle judge 53 jen při novém failure módu.
