@@ -2,7 +2,7 @@
 
 Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů, transfer7 150 testů; skóre se ručně neupravuje).
 Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.
-Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6` a transfer7 s `=7` (jinak se měří proti jiné fixture).
+Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6`, transfer7 s `=7` a transfer8 s `=8` (jinak se měří proti jiné fixture).
 
 ## preset: normal
 
@@ -609,6 +609,110 @@ a:focus-visible {
 @container page (min-width: 880px) {
   .projects {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```
+
+## preset: transfer8
+
+- Skóre: **130/130** (kolo 339, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
+- Zdroj: `submissions/round-339.css` (neupravená odpověď modelu)
+
+```css
+main {
+  box-sizing: border-box;
+  width: min(100vw - 79px, 940px);
+  margin-inline: auto;
+  container-name: page;
+  container-type: inline-size;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 6cqi, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  justify-self: start;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgb(31, 41, 51);
+  color: rgb(255, 255, 255);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.hero a:focus,
+.hero a:focus-visible {
+  outline: 3px solid rgb(31, 41, 51);
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 12px;
+  background: rgb(224, 231, 214);
+  color: rgb(31, 41, 51);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured {
+  background: rgb(249, 224, 176);
+}
+
+@container page (min-width: 560px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
 

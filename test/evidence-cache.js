@@ -1,4 +1,4 @@
-// Test evidence cache integrity (iterace 42): všech 8 cached evidence JSON v
+// Test evidence cache integrity (iterace 42; od iterace 60 všech 9 cached evidence JSON v
 // docs/research/loop-czek-coaching/ musí (a) nést fixtureHash == sha256(grade.cjs),
 // (b) mít preset pole odpovídající názvu souboru, (c) publicRows se 3 řádky v
 // očekávaných veřejných šířkách daného presetu a se všemi pozorovacími klíči,
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 
-const PRESETS = ['normal', 'transfer', 'transfer2', 'transfer3', 'transfer4', 'transfer5', 'transfer6', 'transfer7'];
+const PRESETS = ['normal', 'transfer', 'transfer2', 'transfer3', 'transfer4', 'transfer5', 'transfer6', 'transfer7', 'transfer8'];
 
 // Veřejné (promptem sdílené) šířky per preset – tytéž hodnoty vidí model.
 const WIDTHS = {
@@ -25,6 +25,7 @@ const WIDTHS = {
   transfer5: [790, 845, 1300],
   transfer6: [420, 800, 1300],
   transfer7: [390, 800, 1300],
+  transfer8: [420, 800, 1300],
 };
 
 // Klíče navíc mimo standardních 13 (iterace 58: transfer7 meri i :hover/:active).

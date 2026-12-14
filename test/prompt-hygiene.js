@@ -1,6 +1,6 @@
 // Test prompt integrity (iterace 43): tvrdé pravidlo TASK.md §3 – prompt pro model smí
 // obsahovat jen markup, veřejná pozorování a prahy kontejnerů; ŽÁDNÉ skryté šířky
-// graderu ani cílové CSS. Test pro každých 8 presetů vygeneruje prompt přes
+// graderu ani cílové CSS. Test pro každých 9 presetů (od iterace 60) vygeneruje prompt přes
 // `coach.mjs --dry-run` (publicRows se berou z evidence cache, model se nevolá) a
 // kontroluje:
 //   (a) skryté šířky grade.cjs (per variant) se v promptu neobjeví jako samostatné
@@ -28,6 +28,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PRESETS = [
   ['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'],
   ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6'], ['7', 'transfer7'],
+  ['8', 'transfer8'],
 ];
 
 // Skryté a veřejné šířky per variant z grade.cjs (single source of truth).
@@ -141,4 +142,4 @@ for (const [name, got, want] of unitGrader) {
 }
 
 if (fail) { console.error(`prompt-hygiene: FAIL (${fail})`); process.exit(1); }
-console.log('OK prompt-hygiene: 8/8 presetů – prompt bez skrytých šířek, bez cílového CSS a bez tokenů výsledků graderu, unit kontroly OK');
+console.log(`OK prompt-hygiene: ${PRESETS.length}/${PRESETS.length} presetů – prompt bez skrytých šířek, bez cílového CSS a bez tokenů výsledků graderu, unit kontroly OK`);
