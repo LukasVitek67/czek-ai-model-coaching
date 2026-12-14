@@ -15,8 +15,9 @@ Měřeno v worktree `loop/czek-coaching` (HEAD `85ff83c` == origin, tree čistý
 
 - Driver: PID **2231853** běží od `Mon Dec 14 16:48:29 2026` (lstart > mtime fixu 16:42:19),
   v kódu `loop.mjs:519` cap `slice(0, 4_000_000)` s komentářem o starém 120 kB capu.
-- `0100/diff.txt` (zapsán 16:54:55 novým procesem): tělo diffu **7004 B je bajtově identické**
-  s `git diff 523c5df..62d083d` (porovnání python `==`, True). Header = diffstat + commit line.
+- `0100/diff.txt` (zapsán 16:54:55 novým procesem): tělo diffu **7004 znaků (7178 B) je bajtově
+  identické** s `git diff 523c5df..62d083d` (porovnání python `==`, True). Header = diffstat + commit line.
+  (Oprava jednotky dle judge 101: původní „7004 B" zaměňovalo znaky za bajty; bajtově má tělo 7178 B.)
 - Sken napříč iteracemi: v okně 119–123 kB je **jen `0092/diff.txt` (122 532 B)** = known issue
   starého capu, žádný nový useklý soubor. Největší úplné diffy 261 375 / 173 330 / 147 923 B
   (0018/0034/0065, regenerované v it. 69) jsou toutes větší než starý cap 120 000 B → pod novým
