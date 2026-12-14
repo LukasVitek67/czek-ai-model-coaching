@@ -20,7 +20,15 @@ const opt = (name, dflt) => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : dflt;
 };
-const coaching = opt('--coaching', null);
+// Ulozene nahradni pravidla (obecne, bez ciloveho CSS a skrytych sirek). v5 = vychozi od iterace 17
+// (20/20 perfect na transferu t=0.2 i 0.7, bezztrátová regrese na transfer3 3/3); znění viz
+// docs/research/loop-czek-coaching/coaching-rules-transfer3.md. --rules <název> je nahradí za --coaching <text>.
+const COACH_RULES = {
+  v5: "Previous submission missed width and layout tests. General rules: (1) The two thresholds apply to the main container inline size, not the viewport. Container size = viewport width minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile sample and the cap from the desktop sample; test one pixel below and exactly at each threshold. (2) Measure the gutter against the viewport, not against percentages of the parent: a vertical scrollbar costs roughly 15 px, and percentage widths of a containing block are computed without the scrollbar, which makes the container about 15 px wider at every viewport. Build the main width from a viewport-based length such as min(100vw - <gutter>px, <cap>). (3) Set track count, gap and hero padding separately per breakpoint: one column below the first threshold (smaller gap and padding), two columns between the thresholds, three columns with the wider gap above the second. The project grid must contain all three column states as separate steps - never skip the middle two-column state between the thresholds. (4) A featured item spans two tracks only when three tracks exist; its measured width includes the internal grid gap. (5) Size tracks with minmax(0, 1fr) instead of bare 1fr, so grid items can shrink below their min-content width; a bare 1fr lets long unbreakable content widen a track past the container and overflow the page. (6) The middle two-column state belongs to the project grid itself: in the public samples projectTracks goes 1, then 2, then 3 as the container grows, and between the two thresholds the two project cards sit side by side. Declare that step explicitly for the project grid - giving the middle state only to the hero is not enough. (7) Do not add horizontal padding or margin to the project grid: in the one-card-per-row sample cardWidth equals mainWidth, so the grid spans the full inline size of the container.",
+};
+const rulesName = opt('--rules', process.env.CZEK_COACH_RULE || null);
+if (rulesName && !COACH_RULES[rulesName]) throw new Error('nezone pravidlo: ' + rulesName + ' (mají je: ' + Object.keys(COACH_RULES).join(', ') + ')');
+const coaching = rulesName ? COACH_RULES[rulesName] : opt('--coaching', null);
 const modelArg = opt('--model', null);
 const dryRun = args.includes('--dry-run');
 
@@ -246,7 +254,7 @@ async function main() {
   const record = {
     round, date: new Date().toISOString(), preset: PRESET,
     requestedModel: model, reportedModel: reported,
-    settings: { temperature: TEMPERATURE, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no', finishReason: finish, attempts },
+    settings: { temperature: TEMPERATURE, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no', rules: rulesName || null, finishReason: finish, attempts },
     coaching: coaching || null,
     score: result ? { points: result.points, total: result.total } : null,
     errorCount: result ? result.errors.length : null,

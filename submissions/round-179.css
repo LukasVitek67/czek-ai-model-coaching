@@ -1,0 +1,14 @@
+main{width:min(100vw - 63px,1120px);margin-inline:auto;container-type:inline-size;container-name:page;overflow-x:clip}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:24px;align-items:start}
+.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card.featured{grid-column:span 2}
+@container page (min-width:540px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:48px}.projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@container page (min-width:840px){.projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:#16241d;background:#f7f5f0;line-height:1.5}
+.hero h1{margin:0;font-size:clamp(1.9rem,5cqw,3.25rem);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.hero a{justify-self:start;display:inline-flex;align-items:center;padding:14px 22px;border-radius:999px;background:#16241d;color:#ffde9b;font-weight:650;text-decoration:none}
+.hero a:focus-visible{outline:3px solid #16241d;outline-offset:3px}
+.card{min-width:0;aspect-ratio:4 / 3;display:grid;align-content:end;padding:20px;border-radius:18px;background:rgb(218,234,224);font-weight:650;overflow:hidden;overflow-wrap:anywhere;word-break:break-word}
+.card.featured{background:rgb(255,222,155)}
+.card:focus-visible{outline:3px solid #16241d;outline-offset:3px}

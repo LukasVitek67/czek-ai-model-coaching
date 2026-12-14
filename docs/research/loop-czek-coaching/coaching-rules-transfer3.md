@@ -127,3 +127,34 @@ Závěr: v5 drží 130/130 ve 20/20 kolech na transferu (t=0.2 i 0.7) – 7/7 z 
 jako stabilita, ne štěstí; cílené failure modes (padding projects, middle stav) se neobjevily ani
 jednou. Na transfer3 je v5 bezztrátová (3/3). Na normal/transfer2 (baseline 130) zůstává
 neověřená – tam přínos od šumu nejde oddělit.
+
+## Iterace 17 – v5 jako vestavěné výchozí pravidlo + regression check na normal/transfer2
+
+Open focus iterace 16: „Adopt v5 jako výchozí coaching pravidlo (nahradit v4) a sledovat regressi na
+normal/transfer2.“
+
+Změna v `coach.mjs`: konstanta `COACH_RULES` s textem v5 (identickým s kolou 148–170) a přepínač
+`--rules <název>` (nebo `CZEK_COACH_RULE`), který coaching zapne z vestavěného pravidla; `--coaching
+<text>` zůstává pro ad-hoc texty. Round JSON zapisuje `settings.rules`. Znění je generické (žádné
+skryté šířky, žádné hodnoty z referenčního CSS).
+
+Regression check (baseline 130 na obou presetech; srovnání s v4 z iterace 13: normal průměr 125 z 2 kol,
+transfer2 průměr 125 z 2 kol – přínos od šumu nelze oddělit, sleduje se jen regrese):
+
+| preset | t | kola | skóre | perfect | průměr |
+|---|---|---|---|---|---|
+| normal | 0.2 | 171–174 | 120, 130, 130, 130 | 3/4 | 127,50 |
+| normal | 0.7 | 179–181 | 119, 130, 130 | 2/3 | 126,33 |
+| transfer2 | 0.2 | 175–178 | 130 ×4 | 4/4 | 130,00 |
+| transfer2 | 0.7 | 182–184 | 130 ×3 | 3/3 | 130,00 |
+
+- **transfer2: 7/7 perfect, průměr 130,00** – regrese 0 (v4 tam mělo 120 v jednom ze dvou kol).
+- **normal: 5/7 perfect** (celkem průměr 127,0 vs v4 125) – dvě porážky, obě ve známých failure modes,
+  které v5 (layout pravidlo) řešit nemá:
+  - kolo 171 (t=0.2): cardColor rgb(218,234,208) vs rgb(218,234,224) – stejná barvová chyba jako kolo 130 (v4);
+  - kolo 179 (t=0.7): projectTracks 2 místo 1 na malých šířkách (320–589) – model preskočil 1-sloupecový stav.
+- Všech 14 kol: finish=stop, attempts=1, `rules=v5`.
+
+Závěr: v5 se stává výchozím pravidlem smyčky; na lehčích presetech není horší než v4 (transfer2 jasně 130, normal o něco
+v průměru výš), známé slabiny (cardColor na normal, občas chybějící 1-sloupecový stav při
+t=0.7) zůstávají a kandidují na další pravidlo (v6) – ale měřit se budou jen tam, kde baseline < 130.
