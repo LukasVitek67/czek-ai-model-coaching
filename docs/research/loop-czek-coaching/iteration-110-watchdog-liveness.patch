@@ -1,0 +1,20 @@
+diff --git a/tools/strata-loop/watchdog.sh b/tools/strata-loop/watchdog.sh
+index 69d8aff..acda9e5 100755
+--- a/tools/strata-loop/watchdog.sh
++++ b/tools/strata-loop/watchdog.sh
+@@ -7,6 +7,15 @@ LOOPS="${STRATA_LOOPS_DIR:-$HOME/Documents/Strata/Workspace/loops}"
+ for d in "$LOOPS"/*/; do
+   name=$(basename "$d"); u="strata-loop@$name.service"
+   [ "$(systemctl --user is-enabled "$u" 2>/dev/null)" = enabled ] || continue
++  # Liveness log (judge 109 bod 3, iter. 110): každé běh zanese stav driveru do log.jsonl, aby review mimo
++  # sandbox (izolovaný PID namespace) přímo prokázalo živost / restart procesů bez přístupu k `ps`.
++  if [ -f "$d/log.jsonl" ]; then
++    if systemctl --user is-active -q "$u"; then active=true; else active=false; fi
++    pid=$(systemctl --user show -p MainPID --value "$u" 2>/dev/null)
++    since=$(systemctl --user show -p ActiveEnterTimestamp --value "$u" 2>/dev/null)
++    printf '{"t":"%s","ev":"liveness","loop":"%s","active":%s,"pid":%s,"since":"%s"}\n' \
++      "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" "$name" "$active" "${pid:-0}" "$since" >> "$d/log.jsonl"
++  fi
+   [ -e "$d/STOP" ] && continue
+   systemctl --user is-active -q "$u" && continue
+   systemctl --user is-failed -q "$u" && systemctl --user reset-failed "$u"
