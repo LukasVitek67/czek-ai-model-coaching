@@ -1,0 +1,78 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  container: page / inline-size;
+  width: min(100vw - 55px, 1040px);
+  margin: 0;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  background: rgb(226, 224, 245);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.featured {
+  background: rgb(255, 214, 170);
+}
+
+a:focus-visible {
+  outline: 3px solid currentColor;
+}
+
+@container page (width >= 480px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (width >= 760px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .featured {
+    grid-column: span 2;
+  }
+}
