@@ -191,3 +191,19 @@ proto v6/v7 měříme na normal (kde failure modes vznikají) + regrese na trans
   v6 8/10 průměr 122,2; **v7 11/12 perfect průměr 125,25** a ani jedna porážka cíleným mode.
 - Doporučení: v7 jako výchozí pravidlo další iterace; glitche (useklý začátek, container query na
   sebe) sledovat, případně cílit pravidlem (12) „container query nesmí cílit kontejner samotný“.
+
+## Iterace 19 – v7 jako vestavěné výchozí pravidlo + potvrzovací vzorek na normal
+
+- **Změna v `coach.mjs`:** výchozí pravidlo je nyní `v7` (dřív bez coachingu, dokud se nepředá `--rules`/
+  `CZEK_COACH_RULE`). `--coaching <text>` zůstává escape hatch (na příkazové řádce hasne vestavěné pravidlo),
+  `--rules <název>` přepíná v5/v6/v7. Ověřeno dry-runem (default prompt obsahuje bod (11), `--rules v5` ne,
+  `--coaching` má přednost) a smokem (131 → 145 round records).
+- **Měření (preset normal, výchozí pravidlo bez přepínačů):** t=0.2 kola 216–222 = 130 ×7;
+  t=0.7 kola 223–229 = 130 ×7 → **14/14 perfect, průměr 130,00**, všechny finish=stop, attempts=1,
+  rules=v7 v round JSON, stejný model (requested=reported).
+- Kontext: v7 mělo v iteraci 18 na normal 11/12 perfect (průměr 125,25) se 2 glitchi modelu mimo cíl
+  pravidel (useklý začátek CSS, container query cílená na kontejner). 14/14 bez glitchi naznačuje, že
+  glitchi byly vzácné (celkem 2/32 kol v7 na všech presetech), nikoli systémová chyba pravidla.
+- BEST.md se auto-updatoval: normal best = 130/130, kolo 229 (remiza newer-wins).
+- Otevřené: pravidlo (12) cílené na glitche (container query jen na potomky; validace/useklý začátek),
+  fixture-variant coverage v smoke jedním příkazem, fallback graderu na timeout/signal.

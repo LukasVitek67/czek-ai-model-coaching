@@ -6,107 +6,21 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 212, 2026-12-14)
+- Skóre: **130/130** (kolo 229, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-212.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-229.css` (neupravená odpověď modelu)
 
 ```css
-main {
-  box-sizing: border-box;
-  width: min(100vw - 63px, 1120px);
-  margin-inline: auto;
-  container-type: inline-size;
-  container-name: page;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  overflow-x: hidden;
-}
-
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 24px;
-  align-items: center;
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: clamp(1.75rem, 6cqi, 3rem);
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.hero a {
-  justify-self: start;
-  color: #1f3a34;
-  text-decoration: none;
-  border-bottom: 2px solid currentColor;
-  padding-block: 2px;
-}
-
-.hero a:focus-visible {
-  outline: 3px solid #1f3a34;
-  outline-offset: 3px;
-}
-
-.projects {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding: 0;
-  margin: 0;
-}
-
-.card {
-  background: rgb(218, 234, 224);
-  aspect-ratio: 4 / 3;
-  min-width: 0;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.card.featured {
-  background: rgb(255, 222, 155);
-}
-
-@container page (min-width: 540px) {
-  .hero {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    padding: 48px;
-  }
-
-  .projects {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-}
-
-@container page (min-width: 840px) {
-  .projects {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .card.featured {
-    grid-column: span 2;
-  }
-}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(calc(100vw - 63px), 1120px); margin-inline: auto; container-type: inline-size; container-name: studio; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px; }
+.projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.card { aspect-ratio: 4 / 3; min-width: 0; overflow-wrap: anywhere; background: rgb(218, 234, 224); }
+.featured { background: rgb(255, 222, 155); }
+:focus-visible { outline: 3px solid #111; }
+@container studio (inline-size >= 540px) { .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 48px; } .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@container studio (inline-size >= 840px) { .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .featured { grid-column: span 2; } }
 ```
 
 ## preset: transfer
