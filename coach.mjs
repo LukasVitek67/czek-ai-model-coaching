@@ -241,19 +241,24 @@ async function callModel(messages, model) {
 // odpovedi od začátku (max 1 validation retry); citac pokusu sleduje vsechny API volani.
 const MAX_ATTEMPTS = 3;
 const MAX_VALIDATION_RETRIES = 1;
-async function generateWithRetry(prompt, model) {
+// Iterace 76 (judge 75 bod 2): validacorom rejectnute odpovedi se vraci jako `rejected`,
+// aby main() ulozil glitch data jako raw-N.attemptK.txt misto ztraty pri prepsani
+// regeneraci (kolo 406: prvni pokus s glitchem se prepsal a data ztratil).
+// callImpl je injectable jen pro test (test/attempt1-preservation.js); vychozi = callModel.
+async function generateWithRetry(prompt, model, callImpl = callModel) {
   let messages = [{ role: 'user', content: prompt }];
   let reported = model;
   let finish = null;
   let attempts = 0;
   let validationRetries = 0;
+  const rejected = [];
   for (;;) {
     let full = '';
     let tokenAttempts = 0;
     while (tokenAttempts < MAX_ATTEMPTS) {
       attempts++;
       tokenAttempts++;
-      const r = await callModel(messages, model);
+      const r = await callImpl(messages, model);
       reported = r.reported;
       finish = r.finish;
       full += r.text;
@@ -266,8 +271,9 @@ async function generateWithRetry(prompt, model) {
     }
     const problems = validateCss(extractCss(full));
     if (!problems.length || validationRetries >= MAX_VALIDATION_RETRIES) {
-      return { text: full, finish, reported, attempts, validationRetries, validationErrors: problems };
+      return { text: full, finish, reported, attempts, validationRetries, validationErrors: problems, rejected };
     }
+    rejected.push({ text: full, finish, problems });
     validationRetries++;
     messages = [
       ...messages,
@@ -280,6 +286,15 @@ async function generateWithRetry(prompt, model) {
 function extractCss(text) {
   const fence = text.match(/```(?:css)?\s*\n([\s\S]*?)```/);
   return (fence ? fence[1] : text).trim();
+}
+
+// Iterace 76: ulozi rejectnute (validacorom chyteny) odpovedi jako raw-N.attemptK.txt.
+// Header nese finish_reason a problemy validace; raw-N.txt (vysledny text) zustava nedotceny.
+function writeAttemptFiles(subDir, round, rejected) {
+  (rejected || []).forEach((r, i) => {
+    fs.writeFileSync(path.join(subDir, `raw-${round}.attempt${i + 1}.txt`),
+      `finish_reason: ${r.finish} validation_problems: ${r.problems.join('; ')}\n\n` + r.text);
+  });
 }
 
 function grade(cssFile) {
@@ -370,12 +385,16 @@ async function main() {
   const prompt = buildPrompt(publicRows());
   if (dryRun) { console.log(prompt); return; }
 
-  const { text, finish, reported, attempts, validationRetries, validationErrors } = await generateWithRetry(prompt, model);
+  const { text, finish, reported, attempts, validationRetries, validationErrors, rejected } = await generateWithRetry(prompt, model);
   const css = extractCss(text);
 
   const subDir = path.join(ROOT, 'submissions');
   fs.mkdirSync(subDir, { recursive: true });
   fs.writeFileSync(path.join(subDir, `raw-${round}.txt`), `finish_reason: ${finish} attempts: ${attempts} validationRetries: ${validationRetries}\n\n` + text);
+  // Iterace 76 (judge 75 bod 2): prvni (validacorom chyteny) pokus se zachova jako
+  // raw-N.attemptK.txt, aby glitch data neztratila prepsanim regeneraci. Scan cisel kol
+  // (regex ^raw-\d+\.txt$) attempt soubory necte, takze nic prestehuje.
+  writeAttemptFiles(subDir, round, rejected);
 
   // Neuspesne kolo (prazdna odpoved, napr. 512 tokenu - reasoning seze vse) se TAKÉ zapisuje
   // do recordu (score=null), ať je okrajovy primer dohledatelny; updateBest() ho prechodi.
@@ -427,4 +446,8 @@ async function main() {
   console.log('chyby: ' + (result.errors.length ? result.errors.map((e) => `${e.width}:${e.key}(${e.actual}/${e.expected})`).join(' ') : 'zadne'));
 }
 
-main().catch((e) => { console.error(e.message); process.exit(1); });
+// Export pro test/attempt1-preservation.js (iterace 76); main bezi jen pri primem spusteni,
+// aby import do testu nespustil zadne kolo.
+export { generateWithRetry, extractCss, writeAttemptFiles };
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (isMain) main().catch((e) => { console.error(e.message); process.exit(1); });

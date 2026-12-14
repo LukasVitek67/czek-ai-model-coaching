@@ -1,0 +1,38 @@
+Iterace 76 — zachování prvního (validátorom chybeného) pokusu jako raw-N.attemptK.txt
+(open item judge 75 bod 2; bod 1 = BEST.md soulad do NOTES). Datum: 2026-12-14.
+
+ZMĚNA (coach.mjs):
+- generateWithRetry vrací pole `rejected` — rejectnuté texty, které statická validace
+  (cssvalidate.mjs) chytla a nechala regenerovat; callImpl parametr jen pro testy.
+- Nová funkce writeAttemptFiles(subDir, round, rejected): uloží každý reject jako
+  raw-<round>.attempt<k>.txt s hlavičkou `finish_reason: … validation_problems: …`.
+- main() je volá těsně po zápisu raw-<round>.txt; výsledný raw/N.css record se nemění.
+- Import testovatelnost: export {generateWithRetry, extractCss, writeAttemptFiles} +
+  main() se spouští jen při přímém spuštění (argv[1] == coach.mjs).
+- Scan čísel kol používá regex ^raw-\d+\.txt$ (coach.mjs, smoke.js, css-validation.js) —
+  attempt soubory do scanu nevstupují, round numbering ani testy se nemění.
+
+MĚŘENÍ PŘED → PO:
+- Před: kolo 406 (iterace 75) — validátor při t=1.5 chytil glitch prvního pokusu
+  (attempts=2, validationRetries=1), finální submise 130/130, ale raw prvního pokusu
+  byl přepsán regenerací → glitch data nenávratně ztracena.
+- Po: nový test test/attempt1-preservation.js (core-tests 9 → 10), plně offline
+  (stub callModel, 0 volání Strata, 0 živých kol): 4/4 scénářů OK —
+  1) glitch+regenerace: rejected=1, text rejectu == první odpověď, vr=1, attempts=2;
+  2) platna od prvniho: rejected=0; 3) obě neplatné: retry cap, rejected=1;
+  4) writeAttemptFiles zapíše raw-406.attempt1.txt s hlavičkou a scan regex attempt
+     soubor ignoruje (false) a raw-406.txt čte (406).
+- Regrese: suite 10/10 exit 0 (smoke, smoke-negative, grader-fallback, css-validation,
+  evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability,
+  attempt1-preservation). Coach CLI guard beze změny: --help exit 0, neznámý flag exit 2.
+- Skóre benchmarku: strop 130/130 od iterace 32 nezměněn (žádné nové kolo).
+
+BEST.md SOULAD (judge 75 bod 1):
+- Repo BEST.md (auto-refresh) pro transfer11 uvádí best = kolo 410 (tie-break novější,
+  řádky 241/243: „Skóre: 130/130 (kolo 410…)“, zdroj round-410.css). Report iterace 75
+  uváděl „best = kolo 406“ — nejde o fabrikovaný výsledek, jen nepřesný detail; touto
+  poznámkou je rozpor oficiálně urovnán.
+
+STAV: živá kola 0; externí API 0; klíče nespotřebovány (private/keys.json nečteno).
+Open: raw prvního pokusu kola 406 zůstává ztracen (data před touto opravou); oprava
+platí od dalších kol s validačním retry.

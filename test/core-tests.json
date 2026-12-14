@@ -8,6 +8,7 @@
     "test/prompt-hygiene.js",
     "test/coach-cli.js",
     "test/mutation-audit.js",
-    "test/hover-capability.js"
+    "test/hover-capability.js",
+    "test/attempt1-preservation.js"
   ]
 }
