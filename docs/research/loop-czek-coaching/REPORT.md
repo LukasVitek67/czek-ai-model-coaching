@@ -1,6 +1,52 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 59)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 60 + forenzní ověření iterace 61)
 
-## Co se v této iteraci změnilo (iterace 59)
+## Ověření this iterace (iterace 61 – jen forenzní přezkum, žádná nová měření, žádné editace)
+Worker iterace 60 stihl commitnout vše včetně aktualizovaného BEST.md, ale nestihl vrátit report.
+Tato iterace ověřila stav bez nové práce:
+- `git status`: větve `loop/czek-coaching`, strom **čistý**, **1 unpushed commit** `d2bfe98`
+  (`test(loop): iteration 60 fresh transfer8 fixture (gutter 64, cap 940 inside 3-track band) + live
+  round 339 perfect 130/130`); `git log e8ee4bd..HEAD` potvrzuje právě tento jediný commit.
+- `git diff --stat e8ee4bd..HEAD`: 20 souborů, +484/−31 (BEST.md, coach.mjs, grade.cjs, 9×
+  evidence-*.json, nový iteration-60-transfer8.txt, round-339.json, submissions/raw-339.txt +
+  round-339.css, 4 testy) – přesně dle reportu iterace 60.
+- Evidence `docs/research/loop-czek-coaching/iteration-60-transfer8.txt` (51 ř.) a
+  `round-339.json` na disku souhlasí s claimy: ref **130/130**, neg. kontrola round-336.css
+  **74/130 (56 err)**, živé kolo 339 **130/130 první pokus** (attempts=1, finish=stop,
+  validationRetries=0, pravidla v10, ~29 s), gradeOutputHash `6426ea60…031e` == baseline;
+  `evidence-transfer8.json` nový (fixtureHash `7f35f5bf…`, publicRows 420/800/1300).
+- `sha256(grade.cjs)` = `7f35f5bf1b31e298…` == fixtureHash v evidence cache – integrita drží.
+- NOTES: **119 řádků, kompletní po iteraci 60** (řádek iterace 60 zapracován). Secret scan
+  evidence souborů čistý. Živá kola v iteraci 61: 0, API volání: 0.
+
+## Co se v této iteraci změnilo (iterace 60)
+1. **Čerstvá fixture '8' (transfer8) podle TASK §4 + judge 59 bod 3:** bench je od iterace 32
+   uzavřen na 130/130, proto nová varianta mimo původní fixtury. Design: **nový gutter 64 px**
+   (dosud max 56) → v rámečku s height=0 svislý scrollbar stojí +15 px, **efektivní gutter 79 px**;
+   **cap 940 = T2 (880) + 60**, takže hrana capu (viewport 1019) leží *strictne uvnitř* 3-track
+   pásma (fixture 6 měla cap == T2, fixture 5 12px pásmo – transfer8 je třetí geometrický režim);
+   prahy 560/880, viditelné vzorky [420, 800, 1300] (desktop přesně na capu → cap odvoditelný),
+   skryté šířky [320, 638, 639, 640, 958, 959, 960, 1018, 1019, 1440] – každá dvojice straddle
+   reálnou namerovanou hranu (první návrh bez scrollbar aritmetiky zahozen). alter() mění i barvy
+   (rgb(224,231,214) / rgb(249,224,176)) a cap 1120→940. Nový grader: sha256 `7f35f5bf1b31…`.
+2. **Měření (Electron headless):** referenční self-assert **130/130** (`{"codex":130,"total":130,
+   "hiddenViewports":10,"failures":[]}`); negativní kontrola `round-336.css` (CSS normal presetu)
+   na fixture 8 = **74/130, 56 chyb** (mainWidth +16 px na všech 10 šířkách, state flips 638/958,
+   barvy) → fixture tvrdě diskriminuje; **živé kolo 339** (transfer8, t=0.2, pravidla v10) =
+   **130/130 PERFECT, první pokus** (attempts=1, finish=stop, 0 validation retries, ~29 s),
+   gradeOutputHash `6426ea60…` == baseline (determinismus). Model odvodil efektivní gutter 79 px
+   a napsal `width: min(100vw - 79px, 940px)` – algebraicky ekvivalent referenčnímu
+   `min(940px, 100% - 64px)` při scrollbaru. Pravidla v10 tak obstála i mimo původní fixture.
+3. **Infrastruktura:** evidence cache refreshnutá pro všech 9 presetů (nový fixtureHash;
+   publicRows presetů 0–7 bajtově identické, jen fetchedAt/fixtureHash); nový
+   `evidence-transfer8.json` (14 klíčů/řádek bez hoverColor); smoke VARIANTS += transfer8
+   (coverage 9/9, kolo 339), smoke-negative stub round-28, evidence-cache/prompt-hygiene +=
+   transfer8 (9/9); dedicated evidence `iteration-60-transfer8.txt`. **Suite 9/9 exit 0**
+   (known-failure 239/258/284 procházejí i s novým hashem graderu).
+4. **Stav:** commit `d2bfe98` na `loop/czek-coaching`, strom čistý, **1 unpushed commit**
+   (push dělá driver). Živá kola: 1 (placené API volání 1). Secret scan čistý.
+   NOTES 119 řádků, kompletní po iteraci 60.
+
+## Co se v iteraci 59 změnilo (historie)
 1. **Evidence parity pro iteraci 58 uzavřena (open item judge 58 bod 2):** diskriminační měření
    fixture '7' (transfer7, :hover/:active) byla v iteraci 58 zaznamenána jen v NOTES.md; vznikl
    dedikovaný soubor `docs/research/loop-czek-coaching/iteration-58-transfer7-discrimination.txt`
@@ -27,14 +73,13 @@
    284=121/130, fixtury clause13/two-track/focusOutline-mut 130/130 + mutace 2px→120/130),
    smoke-negative 3/3, grader-fallback, css-validation, evidence-cache 8/8, prompt-hygiene 8/8,
    coach-cli, mutation-audit, hover-capability – vše exit 0. Čísla identická s iteracemi 57/58.
-3. **Stav:** commit `e4ed5a9` (`docs(loop): iteration 58 transfer7 discrimination evidence
-   (reproduced in iteration 59)`) na `loop/czek-coaching`, strom čistý, **1 unpushed commit**
+3. **Stav:** commit `e4ed5a9` na `loop/czek-coaching`, strom čistý, **1 unpushed commit**
    (push dělá driver; driver pushnul `8f8b35e` = accept iterace 58). Změny: pouze nový evidence
-   soubor (docs-only). `grade.cjs` nedotčen (sha256 `d59c095d2b83…` == fixtureHash evidence
-   cache). Žádná živá kola, žádná API volání (jen lokální Electron grader, ~6 spawnů).
-   NOTES 119 řádků, kompletní po iteraci 59.
+   soubor (docs-only). `grade.cjs` nedotčen. Žádná živá kola, žádná API volání.
 
 ## Historie (předchozí iterace)
+- **Iterace 59:** evidence parity iter 58 – všech 6 diskriminačních měření transfer7 zreprodukováno,
+   čísla identická s claimy `aaa6e3c`; docs-only commit `e4ed5a9`.
 - **Iterace 58:** fixture '7' transfer7 – první fixture s CDP měřením :hover/:active (15 testů na
   šířku, 150 celkem; prahy 560/880, cap 1040, rámeček 2200px); diskriminace ref 150/150, bez hover
   130/150, špinavá hover 140/150, starý grader slepý 130/130; kolo 338 = 150/150 perfect; fixture
@@ -73,12 +118,13 @@
 | 336 | live ověření trasy po iteracích 53–56 (iter 57) | v10 | 0.2 | 130/130 perfect, stop/1/0 |
 | 337 | transfer7 – fixture bug (rámeček 1400px) | v10 | 0.2 | 133/150 vinou fixture; po fixu 2200px 150/150 |
 | 338 | transfer7, CDP :hover/:active (iter 58) | v10 | 0.2 | 150/150 perfect; diskriminace ref 150/150, bez hover 130/150, špinavá hover 140/150, starý grader 130/130 (slepá skříň) |
-| **59 (tato iterace)** | **evidence parity iter 58 – reprodukce 6 měření (bez živých kol)** | **v10 (pravidla bez změny)** | – | **baseline 150/150, reference 150/150, bez hover 130/150 (20 err), špinavá hover 140/150 (10 err), starý grader + sabotáž 130/130, fixture 0 kontrola 130/130 – všechno identické s claimy iter 58; suite 9/9 exit 0** |
+| 339 | transfer8, nová fixture iter 60 (gutter 64→efektivně 79, cap 940 uvnitř 3-track pásma) | v10 | 0.2 | 130/130 perfect, první pokus, stop/1/0, hash `6426ea60…` == baseline; ref 130/130, neg. kontrola round-336.css 74/130 |
+| – | iter 59: evidence parity iter 58 (bez živých kol) | v10 | – | baseline 150/150, ref 150/150, bez hover 130/150, špinavá hover 140/150, starý grader+sabotáž 130/130; suite 9/9 |
 
 ## Commits
-`e4ed5a9` (`docs(loop): iteration 58 transfer7 discrimination evidence (reproduced in iteration 59)`)
-na `loop/czek-coaching` – lokální, push dělá driver (1 unpushed; driver pushnul `8f8b35e` = accept
-iterace 58); dříve `aaa6e3c`, `f4522b0`, `1788489`, `e477aef`, `570d78b`, `55c10db`, `0d4f763`,
+`d2bfe98` (`test(loop): iteration 60 fresh transfer8 fixture (gutter 64, cap 940 inside 3-track band) + live round 339 perfect 130/130`)
+na `loop/czek-coaching` – lokální, push dělá driver (1 unpushed; driver pushnul `e8ee4bd` = accept
+iterace 59); dříve `e4ed5a9`, `aaa6e3c`, `f4522b0`, `1788489`, `e477aef`, `570d78b`, `55c10db`, `0d4f763`,
 `100790d`, `4c64e82`, `853b2a3`, `1869eb6`, `a4ab67a`, `55b34f2`, `92a2bd8`, `e5a8ca8`, `998ed58`,
 `cdaf3d8`, `2f5efbe`, `ccd6e4c`, `9f7526a`, `2a0b641`, `dd90d2c`, `c50a2b8`, `425ba94`, `2e73e95`,
 `d7f823f`, `19b168b`, `9e78449`, `efda7df`, `8e1ddcb`, `1230b69`, `ce94fa7`, `44d0ab9`, `ba47261`,
@@ -87,25 +133,27 @@ iterace 58); dříve `aaa6e3c`, `f4522b0`, `1788489`, `e477aef`, `570d78b`, `55c
 `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je OTVŘENÉ příště
-- **Loop považovat za dokončený (judge 48/49; iterace 51–59).** Zbývá jen mimo pravomoc smyčky:
-  (a) push commitu `e4ed5a9` a formální `strata-loop stop` / PR – rozhodnutí drivera/uživatele;
+- **Loop považovat za dokončený (judge 48/49; iterace 51–60).** Zbývá jen mimo pravomoc smyčky:
+  (a) push commitu `d2bfe98` a formální `strata-loop stop` / PR – rozhodnutí drivera/uživatele;
   (b) driver-side patch report-before.md v `iterateWork` (připraven v evidenci iterace 45, znova se
   projevil v 0058) – vyžaduje restart service strata-loop@czek-coaching, mimo pravomoc smyčky
   (TASK §3); historické snapshoty 0028/0037/0044/0058 se samy neopraví.
-- **Všechny tři body judge 58 kromě driver-side jsou vyřízeny:** bod 2 (evidence file iter 58)
-  uzavřen touto iterací; body 1 a 3 patří driveru/uživateli.
+- **Judge 59 bod 3 (ověření pravidel mimo původní fixture) vyřízen iterací 60:** transfer8
+  (gutter 64/efektivně 79, cap 940 uvnitř 3-track pásma) – pravidla v10 obstála na čerstvé geometrii
+  (kolo 339 = 130/130 první pokus); body 1–2 judge 59 zůstávají driveru/uživateli.
 - **Nový směr jen pokud driver najde nový failure mód**, ten pak ošetřit deterministickou fixturou
-  (judge 49/53/56/58). Fixture s hover/active stavy (transfer7) je hotový a его diskriminace
-  doložena i v dedicated evidenci; strážné body z findingů B/C/D zabudované v grade.cjs
-  (viewport 1×1 → setSize i pri show:false; žádné `<a href>` ve srcdoc fixturách; měření až po
-  navigation settle; rámeček 2200px proti scrollbar-trapu).
-- **Kdyby se flake „Script failed to execute" znovu objevil** (iter 56: 0/90; iter 58–59: celkem
-  8+ běhů s CDP myší bez flaku): zachytit fázi + error code a porovnat timing s CDP mouse eventy.
+  (judge 49/53/56/58). Transfer7 (hover/active) i transfer8 (nová geometrie gutter/cap) jsou hotové
+  a diskriminace doložena v dedicated evidencích; strážné body z findingů B/C/D zabudované v
+  grade.cjs (viewport 1×1 → setSize i pri show:false; žádné `<a href>` ve srcdoc fixturách;
+  měření až po navigation settle; rámeček 2200px fixture 7 proti scrollbar-trapu; u fixture 8
+  naopak scrollbar aritmetika +15 px započtena do skrytých šířek).
+- **Kdyby se flake „Script failed to execute" znovu objevil** (iter 56: 0/90; iter 58–60: celkem
+  9+ běhů s CDP myší bez flaku): zachytit fázi + error code a porovnat timing s CDP mouse eventy.
 - Ponaučení iterace 53 platí: nég./diskriminační kontroly DELAJÍ ČISTĚ LOKÁLNĚ (Electron grader,
-  žádná API) – tato iterace měla 0 placených kol a 0 API volání.
+  žádná API) – iterace 60 měla 1 placené kolo (339) a zbytek lokálně; iterace 61 nic neměřila.
 - Suite **9/9** (known-failure kontroly 239/258/284, fixtury clause13/two-track/focus-outline-2px-mut,
-  CLI guard, integrita evidence cache 8/8, mutační audit, hover/active capability, smoke coverage 8/8).
-  NOTES smyčky má 119 řádků, kompletní po iteraci 59.
+  CLI guard, integrita evidence cache 9/9, mutační audit, hover/active capability, smoke coverage 9/9).
+  NOTES smyčky má 119 řádků, kompletní po iteraci 60.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless);
 testy vyžadující Windows se v repozitáři nejsou.
