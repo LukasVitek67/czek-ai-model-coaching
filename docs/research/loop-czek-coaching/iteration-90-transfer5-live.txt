@@ -1,0 +1,37 @@
+Iterace 90 — ŽIVÁ MĚŘENÍ transfer5 pod výchozím v11 (judge 89 bod 3: jedna čerstvá
+live varianta mimo pokrytých fixtur pro potvrzení generalizace).
+
+Důvod kroku: seznam judge-85 (transfer1/2/3/4/6/7) je pod v11 pokryt celý, ale transfer5
+měl jediné živé kolo teprve z pre-v11 éry (kolo 379, t=1.5). Zbylé nepokryté presety
+(transfer5/8/9/10/11) tak pod v11 živě neověřeny; tento krok pokrývá transfer5.
+
+Před stav: HEAD f3e2c72 (driver pushnul accepted 89), tree čistý, main nedotčen.
+Strata API 127.0.0.1:47831/v1/models -> 200. CZEK_* env proměnné: 0 (proměnné jen inline v příkazu).
+
+Živá kola (default budget 8192, vestavěná pravidla v11):
+- kolo 431: preset transfer5 (fixture '5'), t=0.7 -> 130/130, finish=stop, attempts=1,
+  validationRetries=0, errorCount=0, gradeOutputHash 6426ea60… == baseline, kategorie {}
+- kolo 432: preset transfer5 (fixture '5'), t=1.5 stress -> 130/130, finish=stop,
+  attempts=1, validationRetries=0, errorCount=0, gradeOutputHash 6426ea60… == baseline, kategorie {}
+
+Výsledek: 2/2 perfect, 0 nových failure modů — v11 generalizuje na transfer5 geometrii
+za standardní i vysoce teplotní (stress) podmínky; BEST.md aktualizován (transfer5 -> 432,
+per-turn best z 431/432, obě 130/130).
+
+Po stav — suite 10/10 PASS (exit 0 na všech 10 testech):
+smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene,
+coach-cli, mutation-audit, hover-capability, attempt1-preservation.
+fixtureHash sha256(grade.cjs) = f7e9c3bb52f8… == fixtureHash (12/12 presetů).
+
+6 kritérií incidentu — všechna NE (žádný incident, smyčka zůstává CLOSED):
+1) skóre 130/130 obě kola (431/432, errorCount 0);
+2) finish=stop, maxTokens=8192, attempts=1, vr=0;
+3) gradeOutputHash 6426ea60… == baseline;
+4) suite PASS (10/10), 0 nových glitchů;
+5) validátor fail-close (css-validation PASS);
+6) fixtureHash f7e9c3bb… == sha256(grade.cjs); Strata API 200; CZEK_* env: 0.
+
+Změny: evidence soubor (tento), cache round-431/432.json + raw + submissions, BEST.md
+(transfer5 -> 432). Skripty nedotčeny. Živá kola: 2; externí API: 0; klíče nespotřebovány.
+Zbývají pod v11 živě nepokryté presety: transfer8/9/10/11 (iterace 86/87 ověřily
+transfer2/3/4/6/7; transfer5 teď touto iterací).
