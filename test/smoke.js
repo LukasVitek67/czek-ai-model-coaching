@@ -4,8 +4,9 @@
 // retry pipeline - dřívější kola 1-5 před retry vznikla a mají lower schéma záměrně.)
 // Od iterace 23 běží v tom samém příkazu i CSS validace (cssvalidate.mjs): glitche 205/207
 // musí být zachyceny a submise se skóre nesmí vyvolat falešný poplach.
-// Od iterace 24 sem spada i fixture-variant coverage: vsech 5 fixture variant (reference +
+// Od iterace 24 sem spada i fixture-variant coverage: vsech fixture variant (reference +
 // codex rekonstrukce + nejlepší modelová submise presetu) se přegrádovávají v tom samém běhu.
+// Od iterace 31 sem spada i known-failure regresní kontrola kola 284 (transfer5, 121/130).
 // Od iterace 27 sem spada i known-failure regresní kontrola kola 239 (129/130, pageOverflow@320).
 const { spawnSync } = require('child_process');
 const fs = require('fs');
@@ -88,12 +89,13 @@ if (caught !== Object.keys(mustCatch).length) {
   process.exit(1);
 }
 
-// Iterace 24: fixture-variant coverage - vsech 5 fixture variant musi projit gradrem v jednom
+// Iterace 24: fixture-variant coverage - vsech fixture variant musi projit gradrem v jednom
 // prikazu. Kazda spusteni grade.cjs --grade overi reference CSS (assert uvnitr grade.cjs,
 // 130/130), vestanou codex rekonstrukci (radek {"codex":...}) a nejlepsi modelovou submise
 // daneho presetu (vyber z round records: nejvyssí skóre, remiza -> novejsi kolo).
 // Iterace 30: pridan transfer4 (varianta '4', useke 2-track pasmo 700/780) - perfect submise 280-283.
-const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4']];
+// Iterace 31: pridan transfer5 (varianta '5', 12px pasmo 770/782 + cap 800) - perfect submise 285-287.
+const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5']];
 const covered = [];
 for (const [variant, preset] of VARIANTS) {
   let bestRound = 0;
@@ -183,8 +185,33 @@ for (const [variant, preset] of VARIANTS) {
   }
 }
 
+// Iterace 31: known-failure regresní kontrola kola 284 (transfer5, 121/130) - první živý glitch
+// na extrémní fixture: model s pravidly v9 vynechal stredni 2-track stav .projects (query na 770 px
+// stylovala jen .hero), tak na sirkach 841/842/852 (container 770/771/781 - uvnitr pásma 770-782)
+// zustal 1 track. Ocekava presne 121/130 a 9 chyb techto klicu na techto sirkach.
+{
+  if (!fs.existsSync(path.join(ROOT, 'submissions', 'round-284.css'))) {
+    console.error('known-failure: submissions/round-284.css chybí'); process.exit(1);
+  }
+  const g = spawnSync(process.execPath, ['grade.cjs', '--grade', 'submissions/round-284.css'], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: '5' },
+  });
+  const scoreLine = (g.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!scoreLine) { console.error('known-failure: grader nevrátil skóre pro round-284'); process.exit(1); }
+  const score = JSON.parse(scoreLine);
+  const ok = score.points === 121 && score.total === 130 && score.errors.length === 9
+    && score.errors.every((e) => [841, 842, 852].includes(e.width)
+      && ['projectTracks', 'featureWidth', 'cardWidth'].includes(e.key)
+      && e.expected !== e.actual);
+  if (!ok) {
+    console.error(`known-failure round 284: očekáváno 121/130 s 9 chybami 841/842/852 x projectTracks/featureWidth/cardWidth, je ${score.points}/${score.total}`);
+    process.exit(1);
+  }
+}
+
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
   `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
-  `| fixture coverage ${covered.length}/5: ${covered.join(' ')}`,
+  `| fixture coverage ${covered.length}/6: ${covered.join(' ')}`,
   '| known-failure round 239: 129/130 pageOverflow@320',
-  '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130');
+  '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130',
+  '| known-failure round 284: 121/130 chybí 2-track stav .projects');

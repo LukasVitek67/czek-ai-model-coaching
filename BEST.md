@@ -2,7 +2,7 @@
 
 Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů; skóre se ručně neupravuje).
 Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.
-Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `CZEK_COURSE_TRANSFER=2` a transfer3 s `CZEK_COURSE_TRANSFER=3` (jinak se měří proti jiné fixture).
+Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4` a transfer5 s `=5` (jinak se měří proti jiné fixture).
 
 ## preset: normal
 
@@ -426,6 +426,81 @@ body {
     gap: 24px;
   }
 
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```
+
+## preset: transfer5
+
+- Skóre: **130/130** (kolo 287, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
+- Zdroj: `submissions/round-287.css` (neupravená odpověď modelu)
+
+```css
+main {
+  box-sizing: border-box;
+  width: min(calc(100vw - 71px), 800px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  background: rgb(219, 230, 245);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.card.featured {
+  background: rgb(252, 216, 168);
+}
+
+.hero a:focus-visible {
+  outline: 3px solid rgb(20, 20, 40);
+  outline-offset: 2px;
+}
+
+@container page (width >= 770px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (width >= 782px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
   .card.featured {
     grid-column: span 2;
   }

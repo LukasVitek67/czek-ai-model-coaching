@@ -30,6 +30,8 @@ for (const n of ['205', '207']) {
 fs.copyFileSync(path.join(ROOT, 'submissions', 'round-239.css'), path.join(SANDBOX, 'submissions', 'round-239.css'));
 // known-failure round 258 (iterace 29) potřebuje submissions/round-258.css a fixture clause (13)
 fs.copyFileSync(path.join(ROOT, 'submissions', 'round-258.css'), path.join(SANDBOX, 'submissions', 'round-258.css'));
+// known-failure round 284 (iterace 31, transfer5) potřebuje submissions/round-284.css
+fs.copyFileSync(path.join(ROOT, 'submissions', 'round-284.css'), path.join(SANDBOX, 'submissions', 'round-284.css'));
 fs.mkdirSync(path.join(SANDBOX, 'test', 'fixtures'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'test', 'fixtures', 'round-258-clause13-fix.css'),
   path.join(SANDBOX, 'test', 'fixtures', 'round-258-clause13-fix.css'));
@@ -39,7 +41,8 @@ const BROKEN_VALIDATOR = 'export function validateCss() { return []; }\n';
 
 // stub grade.cjs: --evidence -> 3 veřejné šířky; --grade -> codex/points z CZEK_NEG_POINTS (výcho 130).
 // Pro round-239.css vždy vrací known-failure výsledek (129/130, jediná chyba pageOverflow@320),
-// pro round-258.css known-failure barevného módu (120/130, 10x featureColor) - iterace 29.
+// pro round-258.css known-failure barevného módu (120/130, 10x featureColor) - iterace 29,
+// pro round-284.css known-failure chybějícího 2-track stavu (121/130) - iterace 31.
 // Fixture round-258-clause13-fix.css spadá do výchozí větve (130/130).
 const STUB_GRADER = `// stub pro negative test - žádný Chromium
 const args = process.argv.slice(2);
@@ -51,6 +54,16 @@ if (args[0] === '--evidence') {
 } else if ((args[args.length - 1] || '').endsWith('round-258.css')) {
   const widths = [320, 575, 576, 577, 1035, 1036, 1037, 1279, 1280, 1400];
   console.log(JSON.stringify({ points: 120, total: 130, errors: widths.map((w) => ({ width: w, key: 'featureColor', expected: 'rgb(252, 220, 180)', actual: 'rgb(208, 232, 222)' })) }));
+} else if ((args[args.length - 1] || '').endsWith('round-284.css')) {
+  const band = [[841, 377, 770], [842, 378, 771], [852, 383, 781]];
+  const errors = [];
+  for (const [w, exp, act] of band) {
+    errors.push({ width: w, key: 'projectTracks', expected: 2, actual: 1 });
+    errors.push({ width: w, key: 'featureWidth', expected: exp, actual: act });
+    errors.push({ width: w, key: 'cardWidth', expected: exp, actual: act });
+  }
+  console.log(JSON.stringify({ codex: 130, total: 130, hiddenViewports: 10, failures: [] }));
+  console.log(JSON.stringify({ points: 121, total: 130, errors }));
 } else {
   const pts = Number(process.env.CZEK_NEG_POINTS || 130);
   console.log(JSON.stringify({ codex: pts, total: 130 }));
@@ -60,14 +73,14 @@ if (args[0] === '--evidence') {
 fs.writeFileSync(path.join(SANDBOX, 'grade.cjs'), STUB_GRADER);
 
 // round records: >=5 záznamů (pravidlo smoke), žádné <90 kolo nepotřebuje raw hlavičku;
-// 20-24 jsou perfect submise všech 5 presetů pro fixture coverage (iterace 30: +transfer4)
+// 20-25 jsou perfect submise všech 6 presetů pro fixture coverage (iterace 31: +transfer5)
 function writeRound(round, preset, points) {
   fs.writeFileSync(path.join(SANDBOX, CACHE_REL, `round-${round}.json`), JSON.stringify({
     preset, score: { points, total: 130 }, settings: { attempts: 1, finishReason: 'stop', rules: 'v7' },
   }));
 }
 for (const r of [10, 11, 12, 13, 14, 15]) writeRound(r, 'normal', 130);
-[['20', 'normal'], ['21', 'transfer'], ['22', 'transfer2'], ['23', 'transfer3'], ['24', 'transfer4']].forEach(([r, p]) => {
+[['20', 'normal'], ['21', 'transfer'], ['22', 'transfer2'], ['23', 'transfer3'], ['24', 'transfer4'], ['25', 'transfer5']].forEach(([r, p]) => {
   writeRound(Number(r), p, 130);
   fs.writeFileSync(path.join(SANDBOX, 'submissions', `round-${r}.css`), 'main { color: red }\n');
 });
