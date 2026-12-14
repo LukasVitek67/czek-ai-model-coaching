@@ -207,3 +207,20 @@ proto v6/v7 měříme na normal (kde failure modes vznikají) + regrese na trans
 - BEST.md se auto-updatoval: normal best = 130/130, kolo 229 (remiza newer-wins).
 - Otevřené: pravidlo (12) cílené na glitche (container query jen na potomky; validace/useklý začátek),
   fixture-variant coverage v smoke jedním příkazem, fallback graderu na timeout/signal.
+
+## Iterace 20 – regrese vestavěného v7 na transfer/transfer3 (bez přepínačů)
+
+- **Cíl:** ověřit, že změna defaultu na v7 (iterace 19, měřeno jen na normal) nic nepokazila na
+  presetech transfer a transfer3, kde dosud běhalo v7 jen s přepínačem `--rules`.
+- **Měření (vestavěné pravidlo, `CZEK_COURSE_TRANSFER=1/3`, žádný `--rules`):**
+  - transfer: t=0.2 kola 230–233 = 130 ×4; t=0.7 kola 234–237 = 130 ×4 → **8/8 perfect, průměr 130,00**.
+  - transfer3: t=0.2 kola 238–241 = 130/129/130/130; t=0.7 kola 242–244 = 130 ×3 → **6/7 perfect**.
+  - jediná porážka: kolo 239 (t=0.2) 129/130, `pageOverflow` na 320 px (modelův overflow glitch,
+    mimo cílené failure modes pravidla; srovnatelné s glitchi kol 205/207).
+- **Souhrn:** 14/15 perfect, průměr 129,93; všechny finish=stop, attempts=1, rules=v7 v round JSON,
+  stejný model (requested=reported). Cílené chyby (gutter, cardColor, 1-sloupcový stav, threshold edges) 0×.
+- Srovnání: v5 mělo transfer 20/20; v7 s přepínačem 2/3 transfer + 3/3 transfer3 (iterace 18).
+  Vestavěné v7 tedy regresi nezavádí – rozdíl 1 bod je v limitu šumu.
+- Smoke OK (160 round records), grep diffu na klíče prázdný (jen `maxTokens`), commit 530fef6.
+- Otevřené: pravidlo (12) cílené na glitche (container query jen na potomky; validace useklého začátku CSS),
+  fixture-variant coverage v smoke jedním příkazem, fallback graderu na timeout/signal.
