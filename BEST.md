@@ -434,23 +434,28 @@ body {
 
 ## preset: transfer5
 
-- Skóre: **130/130** (kolo 287, 2026-12-14)
+- Skóre: **130/130** (kolo 293, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-287.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-293.css` (neupravená odpověď modelu)
 
 ```css
-main {
-  box-sizing: border-box;
-  width: min(calc(100vw - 71px), 800px);
-  margin-inline: auto;
-  container-type: inline-size;
-  container-name: page;
+:root {
+  --gutter: 71px;
+  --cap: 800px;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  container-type: inline-size;
+  container-name: page;
+  width: min(100vw - 71px, 800px);
+  margin-inline: auto;
 }
 
 .hero {
@@ -458,6 +463,23 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
+  background: rgb(219, 230, 245);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.hero a {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
 }
 
 .projects {
@@ -471,6 +493,7 @@ main {
 .card {
   aspect-ratio: 4 / 3;
   background: rgb(219, 230, 245);
+  padding: 12px;
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -479,28 +502,25 @@ main {
   background: rgb(252, 216, 168);
 }
 
-.hero a:focus-visible {
-  outline: 3px solid rgb(20, 20, 40);
-  outline-offset: 2px;
-}
-
-@container page (width >= 770px) {
+@container page (min-width: 770px) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
   }
+
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }
 
-@container page (width >= 782px) {
+@container page (min-width: 782px) {
   .projects {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
+
   .card.featured {
     grid-column: span 2;
   }

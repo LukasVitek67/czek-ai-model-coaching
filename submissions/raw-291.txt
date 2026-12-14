@@ -1,0 +1,91 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  width: min(100vw - 71px, 800px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  background: rgb(219, 230, 245);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4cqi, 2.5rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #1b2a3d;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid #1b4f8a;
+  outline-offset: 2px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  min-width: 0;
+  padding: 16px;
+  aspect-ratio: 4 / 3;
+  background: rgb(219, 230, 245);
+  color: #1b2a3d;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.card.featured {
+  background: rgb(252, 216, 168);
+}
+
+@container page (min-width: 770px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@container page (min-width: 782px) {
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
