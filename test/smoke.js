@@ -95,7 +95,9 @@ if (caught !== Object.keys(mustCatch).length) {
 // daneho presetu (vyber z round records: nejvyssí skóre, remiza -> novejsi kolo).
 // Iterace 30: pridan transfer4 (varianta '4', useke 2-track pasmo 700/780) - perfect submise 280-283.
 // Iterace 31: pridan transfer5 (varianta '5', 12px pasmo 770/782 + cap 800) - perfect submise 285-287.
-const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5']];
+// Iterace 36: pridan transfer6 (varianta '6', cap spliva s druhym prahem: cap == T2 == 880,
+// prahy 620/880; prechod 2->3 tracku presne na hrane capu) - perfect submise 328-333.
+const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6']];
 const covered = [];
 for (const [variant, preset] of VARIANTS) {
   let bestRound = 0;
@@ -225,7 +227,7 @@ for (const [variant, preset] of VARIANTS) {
 
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
   `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
-  `| fixture coverage ${covered.length}/6: ${covered.join(' ')}`,
+  `| fixture coverage ${covered.length}/${VARIANTS.length}: ${covered.join(' ')}`,
   '| known-failure round 239: 129/130 pageOverflow@320',
   '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130',
   '| known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130');

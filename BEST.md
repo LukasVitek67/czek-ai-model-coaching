@@ -2,7 +2,7 @@
 
 Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů; skóre se ručně neupravuje).
 Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.
-Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4` a transfer5 s `=5` (jinak se měří proti jiné fixture).
+Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5` a transfer6 s `=6` (jinak se měří proti jiné fixture).
 
 ## preset: normal
 
@@ -475,6 +475,90 @@ a:focus-visible {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```
+
+## preset: transfer6
+
+- Skóre: **130/130** (kolo 333, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
+- Zdroj: `submissions/round-333.css` (neupravená odpověď modelu)
+
+```css
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  width: min(100vw - 71px, 880px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.hero a {
+  color: inherit;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  background: rgb(223, 229, 246);
+  padding: 16px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.card.featured {
+  background: rgb(251, 213, 188);
+}
+
+a:focus-visible,
+.card:focus-visible {
+  outline: 3px solid currentColor;
+}
+
+@container page (min-width: 620px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
   .card.featured {
     grid-column: span 2;
   }

@@ -16,9 +16,11 @@ const GRADER_TIMEOUT_MS = parseInt(process.env.CZEK_GRADER_TIMEOUT_MS || '120000
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 // Fixture varianty: '0' normal, '1' transfer, '2' transfer2, '3' transfer3 (hardere prahy v container prostoru),
 // '4' transfer4 (iterace 30: useke 2-track pasmo, prahy 700/780), '5' transfer5 (iterace 31:
-// extremni novelty - 12px 2-track pasmo 770/782 + cap 800 tesne nad druhym prahem).
+// extremni novelty - 12px 2-track pasmo 770/782 + cap 800 tesne nad druhym prahem),
+// '6' transfer6 (iterace 36: cap spliva presne s druhym prahem - cap == T2 == 880, prahy 620/880;
+// prechod 2->3 tracku nastava presne na hrane capu, skryte sirky 950/951/952 testuji presnost capu).
 const VARIANT = process.env.CZEK_COURSE_TRANSFER || '0';
-const PRESET = VARIANT === '1' ? 'transfer' : VARIANT === '2' ? 'transfer2' : VARIANT === '3' ? 'transfer3' : VARIANT === '4' ? 'transfer4' : VARIANT === '5' ? 'transfer5' : 'normal';
+const PRESET = VARIANT === '1' ? 'transfer' : VARIANT === '2' ? 'transfer2' : VARIANT === '3' ? 'transfer3' : VARIANT === '4' ? 'transfer4' : VARIANT === '5' ? 'transfer5' : VARIANT === '6' ? 'transfer6' : 'normal';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -73,7 +75,7 @@ const dryRun = args.includes('--dry-run');
 // Markup a prahy ctreme ze zdroje grade.cjs (jeden zdroj pravdy, nic netvrdime navic).
 const gradeSrc = fs.readFileSync(path.join(ROOT, 'grade.cjs'), 'utf8');
 const markup = gradeSrc.match(/const markup = '([^']+)';/)[1];
-const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] : VARIANT === '3' ? [520, 980] : VARIANT === '4' ? [700, 780] : VARIANT === '5' ? [770, 782] : [540, 840];
+const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] : VARIANT === '3' ? [520, 980] : VARIANT === '4' ? [700, 780] : VARIANT === '5' ? [770, 782] : VARIANT === '6' ? [620, 880] : [540, 840];
 
 // Verejna pozorovani: drte z graderu (--evidence). Cache plati, dokud se nezmeni fixture (grade.cjs);
 // o stalem stavu rozhoduje hash obsahu grade.cjs (ne mtime - ten po git checkoutu lze), takze se
@@ -234,7 +236,7 @@ function updateBest() {
   let md = '# BEST.md – nejlepší CSS per preset\n\n' +
     'Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů; skóre se ručně neupravuje).\n' +
     'Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.\n' +
-    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4` a transfer5 s `=5` (jinak se měří proti jiné fixture).\n';
+    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5` a transfer6 s `=6` (jinak se měří proti jiné fixture).\n';
   for (const preset of Object.keys(best).sort()) {
     const { round, rec } = best[preset];
     const css = fs.readFileSync(path.join(ROOT, 'submissions', `round-${round}.css`), 'utf8').trim();

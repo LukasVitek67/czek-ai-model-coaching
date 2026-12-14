@@ -1,0 +1,76 @@
+:root {
+  --card: rgb(223, 229, 246);
+  --feature: rgb(251, 213, 188);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+main {
+  container-type: inline-size;
+  container-name: page;
+  width: min(100vw - 71px, 880px);
+  margin: 0 auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+}
+
+.hero h1 { margin: 0; font-size: clamp(1.5rem, 6cqi, 3rem); overflow-wrap: anywhere; }
+
+.hero a {
+  justify-self: start;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: rgb(31, 41, 74);
+  color: #fff;
+  text-decoration: none;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid rgb(20, 90, 200);
+  outline-offset: 2px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 20px;
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured { background: var(--feature); }
+
+@container page (min-width: 620px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .card.featured { grid-column: span 2; }
+}

@@ -48,10 +48,16 @@ let codexReconstruction = `
 // container prostoru; gutter 56+15=71, tedy hrany ve viewport 841/853) a cap 800 ležící teprve
 // 18 px nad druhým prahem (hrana capu ve viewport 871). Skryté šířky střídnou obě hrany pásma,
 // hranu capu a obsahují i 320/1440; veřejné vzorky [790, 845, 1300] ukazují všech 3 stavů.
+// '6' transfer6 (iterace 36): cap SPLÝVÁ přesně s druhým prahem (cap == T2 == 880 v container
+// prostoru, prahy 620/880; gutter 56+15=71). Přechod 2→3 tracků tak nastává přesně na hraně capu:
+// viewport 950 (container 879) jsou stále 2 traky, 951 (container 880 = cap = T2) už 3 traky a
+// dál cap. Skryté šířky střídnou hrany T1 (690/691/692) i hranu capu (950/951/952) a pokrývají
+// cap oblast (990/1200/1440); veřejné vzorky [420, 800, 1300] ukazují všech 3 stavů a desktop
+// vzorek leží přesně na capu (mainWidth 880 = cap), aby cap šel z pozorování odvodit.
 const variant = process.env.CZEK_COURSE_TRANSFER || '0';
 const transfer = variant === '1';
-const thresholds = variant === '1' ? [600, 900] : variant === '2' ? [480, 760] : variant === '3' ? [520, 980] : variant === '4' ? [700, 780] : variant === '5' ? [770, 782] : [540, 840];
-const visible = variant === '1' ? [420, 810, 1330] : variant === '2' ? [360, 700, 1400] : variant === '3' ? [360, 720, 1440] : variant === '4' ? [600, 800, 1300] : variant === '5' ? [790, 845, 1300] : [390, 750, 1280];
+const thresholds = variant === '1' ? [600, 900] : variant === '2' ? [480, 760] : variant === '3' ? [520, 980] : variant === '4' ? [700, 780] : variant === '5' ? [770, 782] : variant === '6' ? [620, 880] : [540, 840];
+const visible = variant === '1' ? [420, 810, 1330] : variant === '2' ? [360, 700, 1400] : variant === '3' ? [360, 720, 1440] : variant === '4' ? [600, 800, 1300] : variant === '5' ? [790, 845, 1300] : variant === '6' ? [420, 800, 1300] : [390, 750, 1280];
 const hidden = variant === '1'
   ? [320, 670, 671, 672, 970, 971, 972, 1235, 1236, 1530]
   : variant === '2'
@@ -62,7 +68,9 @@ const hidden = variant === '1'
         ? [320, 770, 771, 772, 850, 851, 852, 1150, 1151, 1440]
         : variant === '5'
           ? [320, 840, 841, 842, 852, 853, 854, 870, 871, 1440]
-          : [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
+          : variant === '6'
+            ? [320, 690, 691, 692, 950, 951, 952, 990, 1200, 1440]
+            : [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
 if (variant !== '0') {
   const alter = variant === '1'
     ? (css) => css.replace('1120px', '1180px').replace('100% - 48px', '100% - 56px')
@@ -84,6 +92,11 @@ if (variant !== '0') {
             .replaceAll('540px', '770px').replaceAll('840px', '782px')
             .replace('218, 234, 224', '219, 230, 245').replace('#daeae0', '#dbe6f5')
             .replace('255, 222, 155', '252, 216, 168').replace('#ffde9b', '#fcd8a8')
+      : variant === '6'
+        ? (css) => css.replace('1120px', '880px').replace('100% - 48px', '100% - 56px')
+            .replaceAll('540px', '620px').replaceAll('840px', '880px')
+            .replace('218, 234, 224', '223, 229, 246').replace('#daeae0', '#dfe5f6')
+            .replace('255, 222, 155', '251, 213, 188').replace('#ffde9b', '#fbd5bc')
       : (css) => css.replace('1120px', '1000px').replace('100% - 48px', '100% - 56px')
           .replaceAll('540px', '520px').replaceAll('840px', '980px')
           .replace('218, 234, 224', '208, 232, 222').replace('#daeae0', '#d0e8de')
