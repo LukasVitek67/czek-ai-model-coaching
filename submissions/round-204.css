@@ -1,0 +1,90 @@
+:root {
+  --card-bg: rgb(218, 234, 224);
+  --feature-bg: rgb(255, 222, 155);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  container-type: inline-size;
+  container-name: main;
+  width: min(100vw - 63px, 1120px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4cqi, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  justify-self: start;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgb(218, 234, 224);
+  color: rgb(20, 30, 26);
+  text-decoration: none;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid rgb(30, 60, 200);
+  outline-offset: 2px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--card-bg);
+  overflow-wrap: anywhere;
+}
+
+.card.featured {
+  background: var(--feature-bg);
+}
+
+@container main (min-width: 540px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container main (min-width: 840px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

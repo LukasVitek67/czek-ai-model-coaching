@@ -158,3 +158,36 @@ transfer2 průměr 125 z 2 kol – přínos od šumu nelze oddělit, sleduje se 
 Závěr: v5 se stává výchozím pravidlem smyčky; na lehčích presetech není horší než v4 (transfer2 jasně 130, normal o něco
 v průměru výš), známé slabiny (cardColor na normal, občas chybějící 1-sloupecový stav při
 t=0.7) zůstávají a kandidují na další pravidlo (v6) – ale měřit se budou jen tam, kde baseline < 130.
+
+## Iterace 18 – pravidla v6 a v7 (barvy, container queries, odvod guttere)
+
+Open focus iterace 17: „pravidlo v6 cílené na cardColor a na 1-sloupcový stav projektové mřížky“
+(porážky 171/179 na normal presetu). Měření na normal/transfer2 nelze oddělit od šumu (baseline 130),
+proto v6/v7 měříme na normal (kde failure modes vznikají) + regrese na transferu/transfer3.
+
+- **v6 = v5 + (8) exact colors** (kopírovat pozorované rgb() hodnoty doslova – grader porovnává
+  triplety; kolo 171 napsalo 218,234,208 místo pozorovaných 218,234,224), **(9) breakpointy jako
+  container queries na inline size kontejneru** (nikdy viewport media queries), **(10) 1-sloupcový
+  stav pod prvním prahem + featured v jednom traku ve 1/2-sloupcovém stavu**.
+- **v7 = v6 + (11) gutter =šířka vzorku − mainWidth vzorku, ověřit vzorec proti všem vzorkům.**
+  Cíl: porážky 190/195 z v6 (gutter 48 px místo 63 px → mainWidth +15 px na všech skrytých šířkách).
+
+| preset | t | pravidlo | kola | skóre | perfect | průměr |
+|---|---|---|---|---|---|---|
+| transfer | 0.2 | v6 | 185–187 | 130 ×3 | 3/3 | 130,00 |
+| normal | 0.2 | v6 | 188–192 | 130,130,91,130,130 | 4/5 | 122,20 |
+| normal | 0.7 | v6 | 193–197 | 130,130,91,130,130 | 4/5 | 122,20 |
+| normal | 0.2 | v7 | 198–201, 209–212 | 130 ×8 | 8/8 | 130,00 |
+| normal | 0.7 | v7 | 202–205 | 130,130,130,73 | 3/4 | 121,75 |
+| transfer | 0.2 | v7 | 206–208 | 130,77,130 | 2/3 | 112,33 |
+| transfer3 | 0.2 | v7 | 213–215 | 130 ×3 | 3/3 | 130,00 |
+
+- **Cílené failure modes v6/v7: 0×** – cardColor (v5: 1/7 na normal), chybějící 1-sloupcový stav
+  (v5: 1/7), špatný gutter (v6: 2/10 na normal; v7: 0/18 – pravidlo (11) funguje, gutter 63/71 vždy správně).
+- Zbylé 2 kolapsy v7 jsou glitchi modelu mimo cíl pravidel: kolo 205 = useklý začátek CSS (chybí
+  selektor main → width pravidlo neplatí a @container nikam nematchuje), kolo 207 = container query
+  cílí na samotný kontejner (`@container studio { main {…} }` – query matchuje jen potomky kontejneru).
+- Srovnání na normal (jediný preset s měřitelnými porážkami): v5 5/7 perfect průměr 127,0;
+  v6 8/10 průměr 122,2; **v7 11/12 perfect průměr 125,25** a ani jedna porážka cíleným mode.
+- Doporučení: v7 jako výchozí pravidlo další iterace; glitche (useklý začátek, container query na
+  sebe) sledovat, případně cílit pravidlem (12) „container query nesmí cílit kontejner samotný“.

@@ -1,0 +1,70 @@
+finish_reason: stop attempts: 1
+
+main {
+  box-sizing: border-box;
+  width: min(100vw - 71px, 1180px);
+  container-type: inline-size;
+  container-name: studio;
+  --hero-columns: 1;
+  --hero-gap: 12px;
+  --hero-padding: 24px;
+  --project-columns: 1;
+  --project-gap: 16px;
+  --feature-span: 1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(var(--hero-columns), minmax(0, 1fr));
+  gap: var(--hero-gap);
+  padding: var(--hero-padding);
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(var(--project-columns), minmax(0, 1fr));
+  gap: var(--project-gap);
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow-wrap: anywhere;
+  background: rgb(216, 226, 249);
+}
+
+.card.featured {
+  grid-column: span var(--feature-span);
+  background: rgb(244, 211, 224);
+}
+
+.hero a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+@container studio (min-width: 600px) {
+  main {
+    --hero-columns: 2;
+    --hero-gap: 24px;
+    --hero-padding: 48px;
+    --project-columns: 2;
+    --project-gap: 16px;
+  }
+}
+
+@container studio (min-width: 900px) {
+  main {
+    --project-columns: 3;
+    --project-gap: 24px;
+    --feature-span: 2;
+  }
+}
