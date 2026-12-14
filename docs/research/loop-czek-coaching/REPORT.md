@@ -23,9 +23,10 @@
 3. **Testy:** smoke **209 recordů** OK; fixture coverage **6/6** (transfer5=293); known-failure
    kontroly 239 (129/130 pageOverflow@320), 258 (120/130 featureColor), 284 (121/130)
    reprodukovány; clause-13 fixture 130/130; negative test **3/3**; grader-fallback 3/3.
-4. **Stav worktree:** commit `b4a0fbc` (`feat(loop): quantify transfer5 2-track glitch
-   frequency - 6 fresh v9 rounds perfect`) na `loop/czek-coaching`; push dělá driver
-   (state: iterace 31 accepted → v30).
+4. **Stav worktree:** commity `b4a0fbc` (`feat(loop): quantify transfer5 2-track glitch
+   frequency - 6 fresh v9 rounds perfect`) + `88abeae` (`docs(loop): iteration 32 closing
+   summary - loop formally closed`) na `loop/czek-coaching`, strom čistý; push dělá driver
+   (state: iterace 31 accepted → v30). NOTES.md 119 řádků, iterace 32 zapsána.
 
 ## Co se změnilo v iteraci 31 (předchozí report)
 1. **Extrémní novelty fixture `transfer5` (varianta `5`, dle judge feedbacku iterace 30):**
@@ -83,7 +84,8 @@ známým a pravidlem coverovaným módem. Loop je formálně uzavřen souhrnnou 
 
 ## Commits
 `b4a0fbc` (feat(loop): quantify transfer5 2-track glitch frequency - 6 fresh v9 rounds perfect) +
-docs commit (this report) na `loop/czek-coaching` – lokální, push dělá driver; dříve `f4c40be`,
+`88abeae` (docs(loop): iteration 32 closing summary - loop formally closed) na
+`loop/czek-coaching` – lokální, 2 commity před origin, push dělá driver; dříve `f4c40be`,
 `976daf2`, `9f6c499`, `b87d20e`, `83c6f0a`, `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471`
 (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`,
 `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`,
