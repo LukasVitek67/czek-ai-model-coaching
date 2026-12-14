@@ -1,0 +1,91 @@
+// Automatizovaný negative test smoke (iterace 25): dokazuje, že test/smoke.js skutečně SPADNE,
+// když validátor nebo fixture coverage regrese - dřív byla negative kontrola jen ruční
+// (poškozené CSS přes grader, iterace 24). Sandbox v .tmp-smoke-negative/ (ne /tmp - v judge
+// sandboxu bývá read-only): kopie smoke.js + stub grade.cjs (rychlé, bez Electronu) + minimale
+// fixture data. Tři scénáře:
+//   1) pozitive kontrola: pravý cssvalidate.mjs + stub 130/130  -> smoke OK (exit 0)
+//   2) regrese validátoru: cssvalidate vrací [] (glitche 205/207 nechybí) -> smoke FAIL (exit != 0)
+//   3) regrese coverage: stub hlásí 129/130                      -> smoke FAIL (exit != 0)
+// Fail must contain the failing section's message, otherwise the test would pass on an
+// unrelated crash.
+const { spawnSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const SANDBOX = path.join(ROOT, '.tmp-smoke-negative');
+const CACHE_REL = path.join('docs', 'research', 'loop-czek-coaching');
+
+fs.rmSync(SANDBOX, { recursive: true, force: true });
+fs.mkdirSync(path.join(SANDBOX, 'test'), { recursive: true });
+fs.mkdirSync(path.join(SANDBOX, 'submissions'), { recursive: true });
+fs.mkdirSync(path.join(SANDBOX, CACHE_REL), { recursive: true });
+
+// smoke.js + reálná cache glitch submisí (205 useklý začátek, 207 CQ na kontejner)
+fs.copyFileSync(path.join(ROOT, 'test', 'smoke.js'), path.join(SANDBOX, 'test', 'smoke.js'));
+for (const n of ['205', '207']) {
+  fs.copyFileSync(path.join(ROOT, 'submissions', `raw-${n}.txt`), path.join(SANDBOX, 'submissions', `raw-${n}.txt`));
+}
+// pravý validátor pro scénáře 1 a 3; poškozený validátor (vždy []) pro scénář 2
+const VALIDATOR = fs.readFileSync(path.join(ROOT, 'cssvalidate.mjs'), 'utf8');
+const BROKEN_VALIDATOR = 'export function validateCss() { return []; }\n';
+
+// stub grade.cjs: --evidence -> 3 veřejné šířky; --grade -> codex/points z CZEK_NEG_POINTS (výcho 130)
+const STUB_GRADER = `// stub pro negative test - žádný Chromium
+const args = process.argv.slice(2);
+if (args[0] === '--evidence') {
+  console.log('{"publicRows":[{"width":390,"h":600},{"width":750,"h":600},{"width":1280,"h":600}]}');
+} else {
+  const pts = Number(process.env.CZEK_NEG_POINTS || 130);
+  console.log(JSON.stringify({ codex: pts, total: 130 }));
+  console.log(JSON.stringify({ points: pts, total: 130 }));
+}
+`;
+fs.writeFileSync(path.join(SANDBOX, 'grade.cjs'), STUB_GRADER);
+
+// round records: >=5 záznamů (pravidlo smoke), žádné <90 kolo nepotřebuje raw hlavičku;
+// 20-23 jsou perfect submise všech 4 presetů pro fixture coverage
+function writeRound(round, preset, points) {
+  fs.writeFileSync(path.join(SANDBOX, CACHE_REL, `round-${round}.json`), JSON.stringify({
+    preset, score: { points, total: 130 }, settings: { attempts: 1, finishReason: 'stop', rules: 'v7' },
+  }));
+}
+for (const r of [10, 11, 12, 13, 14, 15]) writeRound(r, 'normal', 130);
+[['20', 'normal'], ['21', 'transfer'], ['22', 'transfer2'], ['23', 'transfer3']].forEach(([r, p]) => {
+  writeRound(Number(r), p, 130);
+  fs.writeFileSync(path.join(SANDBOX, 'submissions', `round-${r}.css`), 'main { color: red }\n');
+});
+
+function runSmoke({ validator, negPoints }) {
+  fs.writeFileSync(path.join(SANDBOX, 'cssvalidate.mjs'), validator);
+  const r = spawnSync(process.execPath, ['test/smoke.js'], {
+    cwd: SANDBOX, encoding: 'utf8', timeout: 60000,
+    env: { ...process.env, CZEK_NEG_POINTS: String(negPoints) },
+  });
+  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+
+const scenarios = [
+  { name: 'pozitive kontrola (pravý validátor + stub 130/130)', validator: VALIDATOR, negPoints: 130,
+    expect: 'pass', mustInclude: 'OK smoke' },
+  { name: 'regrese validátoru (validateCss vrací [], glitche 205/207 nechybí)', validator: BROKEN_VALIDATOR, negPoints: 130,
+    expect: 'fail', mustInclude: 'css validace' },
+  { name: 'regrese fixture coverage (stub hlásí 129/130)', validator: VALIDATOR, negPoints: 129,
+    expect: 'fail', mustInclude: 'fixture coverage' },
+];
+
+let passed = 0;
+for (const s of scenarios) {
+  const { status, out } = runSmoke(s);
+  const okExit = s.expect === 'pass' ? status === 0 : status !== 0;
+  const okMsg = out.includes(s.mustInclude);
+  if (okExit && okMsg) { passed++; console.log(`PASS ${s.name}: exit ${status}, zpráva obsahuje "${s.mustInclude}"`); }
+  else {
+    console.error(`FAIL ${s.name}: exit ${status} (očekáváno ${s.expect}), contains("${s.mustInclude}")=${okMsg}`);
+    console.error(out.split('\n').slice(-3).join('\n'));
+  }
+}
+
+fs.rmSync(SANDBOX, { recursive: true, force: true });
+if (passed !== scenarios.length) { console.error(`smoke-negative: ${passed}/${scenarios.length} scénářů`); process.exit(1); }
+console.log(`OK smoke-negative: ${passed}/${scenarios.length} scénářů - smoke genuine spadne na regresi validátoru i coverage`);
