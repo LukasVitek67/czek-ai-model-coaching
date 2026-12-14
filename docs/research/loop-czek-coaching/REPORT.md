@@ -1,85 +1,67 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 37)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 38)
 
-## Co se v této iteraci změnilo (iterace 37)
+## Co se v této iteraci změnilo (iterace 38)
+1. **Grader spustitelný i v reviewer sandboxu s read-only /tmp (focus judge 34/36: jejich re-run
+   `test/smoke.js` padal na EROFS v /tmp, takže numera neměli co ověřit):** `grade.cjs` v rodikovém
+   (ne-electron) větvci volal tvrdě `fs.mkdtempSync(path.join(os.tmpdir(), …))` – při nepoužitelném
+   `/tmp` (read-only sandbox, nebo simulace `TMPDIR=/dev/null`) whole grader spadl na ENOTDIR/EROFS
+   ještě před spawnem Electrona.
+2. **Změna:** nová funkce `makeTempDir(prefix)` – nejdřív zkusí `os.tmpdir()` (ctí `TMPDIR`), při
+   selhání fallback na repo-local `.tmp-czek/` (vytvoří recursive, přidáno do `.gitignore`); parent
+   pošle electron childovi `TMPDIR=<použitý base>`, aby Chromium měl taky zapiselny temp. Grading
+   logika nedotčena.
+3. **Měření před → po:**
+   - PŘED: `TMPDIR=/dev/null node grade.cjs --grade submissions/round-284.css` → crash
+     `mkdtemp '/dev/null/czek-reconstruct-XXXXXX'` (ENOTDIR), žádný výsledek.
+   - PO: stejný příkaz (s `CZEK_COURSE_TRANSFER=5`) → grader doběhne a vrátí **121/130** – přesně
+     known-failure skóre kola 284 (9 chyb: projectTracks/featureWidth/cardWidth na 841/842/852),
+     tedy fallback adresář nemění měření.
+   - `node test/smoke.js` normálně: **PASS** – 249 round records, coverage 7/7
+     (normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333),
+     validace 245 submisí clean / glitche 2/2 / 0 FP, known-failures 239 (129/130) / 258 (120/130) /
+     284 (121/130), clause13 fixture 130/130, two-track fixture 130/130.
+   - `TMPDIR=/dev/null node test/smoke.js` (simulace read-only /tmp): **PASS**, stejná čísla –
+     dřív by tady grader padl, teď celý smoke projde.
+   - `node test/smoke-negative.js`: **PASS 3/3**.
+4. **Evidence parity po změně grade.cjs:** změna obsahu souboru změnila `fixtureHash` (kontrola,
+   kterou ověřoval judge 37). Všech 7 `evidence-*.json` bylo regenerováno novým hashem
+   `f0d62ef0a52f…` (= sha256 nového `grade.cjs`) a **publicRows všech 7 presetů je bajtove
+   identických s původními** – důkaz, že změna je čistě infrastrukturální.
+5. **Stav worktree:** commit `19b168b` (`fix(grader): fall back to repo-local temp dir when
+   os.tmpdir() is unusable`) na `loop/czek-coaching`, strom čistý; push dělá driver. V diffu žádné
+   klíče (jen grade.cjs, .gitignore, 7 evidence JSON s novým hashem/fetchedAt). Změna pravidel
+   ani benchmarku – skóre se nemění (loop formálně uzavřen od iterace 32).
+6. **NOTES.md** doplněn o iteraci 38 (120 řádků, pod limitem).
+
+## Co se změnilo v iteraci 37 (předchozí report)
 1. **Evidence parity pro iteraci 36 (focus judge 36, bod 2):** nový
-   `docs/research/loop-czek-coaching/iteration-36-smoke-validation.txt` – iterace 36 nestihla
-   zapsat verbatim výstup smoke (parity s iterací 35 chyběla). Soubor vznikl **re-runem
-   `node test/smoke.js` na commitu `bcb7552`** (obsahuje commit iterace 36 `8e1ddcb`):
-   - smoke PASS: 249 round records, css validace **245 submisí clean, glitche 2/2 zachyceny, 0 FP**,
-     fixture coverage **7/7** (normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283
-     transfer5=327 transfer6=333), known-failures **239 (129/130 pageOverflow@320), 258 (120/130
-     10x featureColor), 284 (121/130 chybí 2-track stav)** reprodukovány, clause13 fixture 130/130,
-     two-track fixture 130/130.
-   - `node test/smoke-negative.js` PASS 3/3 scénářů.
-   - Navíc v iteraci 37 ověřeno: `fixtureHash` v `evidence-transfer6.json`
-     (`a83c2b5ae04f…`) se rovná `sha256` stávajícího `grade.cjs` → evidence je synchronní s kódem.
-   - Kola 328–333 přímo z round JSON: všechna transfer6, 130/130, finish=stop, attempts=1,
-     validationRetries=0, errorCount=0, pravidla v10 (t=0.7 ×4, t=0.2 ×2) – tvrzení iterace 36
-     potvrzena nezávislým během.
-2. **Bez změny kódu pravidel ani benchmarku** – čistě měřicí/evidence iterace. Skóre se nemění
-   (loop je formálně uzavřen od iterace 32); přínos je verifikovatelnost: reviewer má v docs/research
-   verbatim čísla iterace 36 bez spouštění Electrona (results/ je v .gitignore).
-3. **Stav worktree:** commit `efda7df` (`docs(loop): add iteration-36 smoke validation evidence for
-   reviewers`) na `loop/czek-coaching`, strom čistý (1 commit před origin, push dělá driver).
-   Diff bez klíčů (jen textový evidence soubor; skenováno).
-4. **NOTES.md** sloučen do iterace 36–37 (118 řádků, pod limitem 120).
+   `docs/research/loop-czek-coaching/iteration-36-smoke-validation.txt` – vznikl re-runem
+   `node test/smoke.js` na commitu `bcb7552`: smoke PASS (249 rec, 7/7, 245 clean/2-2/0 FP,
+   known-failures 239/258/284, fixtury 130/130), negative 3/3, `fixtureHash` == sha256(grade.cjs)
+   ( tehdy `a83c2b5a…`; od iterace 38 nový hash `f0d62ef0…`, publicRows identické).
+2. Bez změny kódu pravidel ani benchmarku – čistě měřicí/evidence iterace.
+3. Commit `efda7df` na `loop/czek-coaching` (dodnes lokální, push dělá driver).
 
-## Co se změnilo v iteraci 36 (předchozí report)
-1. **Nový fixture „6" transfer6 (focus judge 35, bod 1 – nový těžký preset místo dalšího vzorkování):**
-   cap splývá přesně s druhým prahem (`cap == T2 == 880` v container prostoru, prahy 620/880, gutter
-   56+15=71). Přechod 2→3 tracků tak nastává přesně na hraně capu: viewport 950 (container 879) jsou
-   ještě 2 traky, 951 (container 880 = cap = T2) už 3 traky. Skryté šířky
-   `[320, 690, 691, 692, 950, 951, 952, 990, 1200, 1440]` stříhají hrany T1 i hranu capu a pokrývají
-   cap oblast; veřejné vzorky `[420, 800, 1300]` ukazují všech 3 stavů a desktop vzorek leží přesně
-   na capu (mainWidth 880 = cap), takže cap jde z pozorování odvodit. Evidence:
-   `docs/research/loop-czek-coaching/evidence-transfer6.json` (fixtureHash a83c2b5a…).
-2. **Měření na transfer6:** reference 130/130 (assert v graderu) + codex baseline 130/130; subsequently
-   6 live kol s pravidlem v10 (kola 328–333, t=0.7 ×4, t=0.2 ×2) = **6/6 perfect, průměr 130,00**,
-   vše finish=stop, attempts=1, validationRetries=0, 0 chyb (ověřeno přímo z round JSON 328–333).
-   **Žádný nový failure mód na této geometrii** – model odvodil `100vw - 71px`, cap 880, prahy
-   620/880 i overflow-wrap i na hraně cap == T2.
-3. **Kód:** `grade.cjs` (varianta 6: prahy/viditelné/skryté šířky + codex rekonstrukce 1120→880,
-   540→620, 840→880, barvy), `coach.mjs` (preset + prahy varianty 6), `test/smoke.js` (coverage
-   7/7, transfer6 kryt perfect submisí 328–333), `test/smoke-negative.js` (+transfer6 stub), repo
-   `BEST.md` (sekce preset: transfer6 – nejlepší CSS kolo 333, 130/130, neupravená odpověď modelu).
-4. **Testy:** `node test/smoke.js` PASS – 249 round records, coverage **7/7**, validace 245 submisí
-   clean, glitche 2/2 zachyceny, 0 FP; known-failures 239 (129/130), 258 (120/130), 284 (121/130)
-   reprodukovány, clause13 fixture 130/130, two-track fixture 130/130; `node test/smoke-negative.js`
-   PASS 3/3.
-5. **Stav worktree:** commit `8e1ddcb` (`test(loop): add transfer6 fixture (cap == T2 edge geometry)
-   - 6/6 perfect live rounds, smoke coverage 7/7`) na `loop/czek-coaching`; žádná změna skriptů
-   pravidel ani benchmarku – jen fixture + testy + evidence.
+## Co se změnilo v iteraci 36
+1. **Nový fixture „6" transfer6:** cap splývá přesně s druhým prahem (`cap == T2 == 880`, prahy
+   620/880, gutter 71); skryté šířky `[320, 690, 691, 692, 950, 951, 952, 990, 1200, 1440]` stříhají
+   hrany T1 i hranu capu; veřejné vzorky `[420, 800, 1300]` ukazují všech 3 stavů.
+2. **Měření:** reference 130/130 + codex 130/130; 6 live kol s v10 (328–333, t=0.7 ×4, t=0.2 ×2) =
+   **6/6 perfect, průměr 130,00**, vše stop/1/0vr – žádný nový failure mód.
+3. Kód: grade.cjs/coach.mjs/smoke (+transfer6 stub), repo BEST.md (best CSS kolo 333, 130/130).
+4. Testy: smoke PASS (249 rec, 7/7), negative 3/3. Commit `8e1ddcb`.
 
 ## Co se změnilo v iteraci 35
-1. **Deterministický fixture reprodukcce módu kola 284 jako aktivní test (focus judge 34, bod 2):**
-   nový `test/fixtures/round-284-two-track-fix.css` = `submissions/round-284.css` + jediný diff – přidán
-   chybějící střední 2-track stav `.projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }`
-   do existující query `@container page (min-width: 770px)` (gap zůstává bazový 16px, featured
-   v 2-track stavu zůstává v jednom traku). Tím je mechanismus glitche módu 284 dokázán aktivně,
-   stejný pattern jako clause13 fixture pro barevný mód (iterace 29):
-   - **Před:** `submissions/round-284.css` → **121/130** (9 chyb: projectTracks/featureWidth/cardWidth na 841/842/852) – pasivní known-failure kontrola.
-   - **Po:** `test/fixtures/round-284-two-track-fix.css` → **130/130** (0 chyb).
-2. **Integrace do `test/smoke.js`:** known-failure blok kola 284 nyní po pasivní kontrole 121/130
-   přegrádovává fixture a vyžaduje 130/130; výstup smoke nově hlásí „two-track fixture 130/130".
-3. **Evidence pro reviewery (focus judge 34, bod 3):** nový
-   `docs/research/loop-czek-coaching/iteration-35-smoke-validation.txt` s verbatim výstupem smoke,
-   known-failure skóre 239/258/284, statistikou validace (239 submisí clean, glitche 2/2 zachyceny,
-   0 FP), fixture coverage 6/6 a měřením fixture 121 → 130 – protože `results/` je v `.gitignore`,
-   má reviewer tak co ověřit bez spouštění Electrona.
-4. **Testy:** `node test/smoke.js` PASS – 243 round records, coverage 6/6, known-failures 239/258/284
-   reprodukovány, clause13 fixture 130/130, two-track fixture 130/130;
-   `node test/smoke-negative.js` PASS 3/3.
-5. **Stav worktree:** commit `1230b69` na `loop/czek-coaching`, strom čistý; žádné klíče v diffu;
-   žádná změna skriptů pravidel ani benchmarku – jen test + evidence.
+1. **Deterministický fixture módu 284 jako aktivní test:** `test/fixtures/round-284-two-track-fix.css`
+   = round-284.css + jediný diff (chybějící 2-track stav `.projects`): **před 121/130 → po 130/130**.
+2. Integrace do smoke (known-failure blok 284 přegrádovává fixture a žádá 130/130).
+3. Evidence `iteration-35-smoke-validation.txt`. Testy: smoke PASS (243 rec, 6/6), negative 3/3.
+   Commit `1230b69`.
 
 ## Co se změnilo v iteraci 34
-1. **Zhuštění odhadu glitch rate na transfer5 (focus judge 33, bod 2):** 20 čerstvých kol s výchozím
-   pravidlem v10 při t=0.7 (kola 308–327) – všechna 130/130, průměr **130,00**, vše finish=stop,
-   attempts=1, validationRetries=0. Žádná rekurence 2-track glitche ani žádný jiný miss.
-2. **Statistika:** před v10 transfer5 12/12 perfect (horní mez miss rate ≈ 25 %); po **32/32 perfect**
-   (t=0.7 26/26, t=0.2 3/3, t=1.2 3/3), horní mez ≈ **9,4 %** (3/32). Srovnání s v9 (1 miss/10):
-   data mírně prospívají v10, ale glitch je stochastický, takže to není důkaz kauzality.
-3. Commity `ce94fa7`, `44d0ab9` (docs); smoke 243 rekordů OK.
+1. **Zhuštění odhadu glitch rate na transfer5:** 20 čerstvých kol s v10 při t=0.7 (308–327) – všechna
+   130/130, průměr 130,00. Statistika: před 12/12 (horní mez ≈ 25 %), po **32/32** (horní mez ≈ 9,4 %,
+   3/32; rule of three, ne důkaz kauzality). Commity `ce94fa7`, `44d0ab9`.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -106,28 +88,29 @@
 | 30 | transfer4 (nový – úzké pásmo 700/780) | v9 | 0.2/0.7/1.0/1.2 | 4/4 perfect; žádný nový failure mód |
 | 31 | transfer5 (nový – 12px pásmo 770/782 + cap 800) | v9 | 0.2/0.7/1.2 | 3/4 perfect (1× 121 – známý 2-track mód) |
 | 32 | transfer5 (repetition – glitch rate) | v9 | 0.2/0.7/1.2 | 6/6 perfect; transfer5 9/10 → loop formálně uzavřen |
-| 33 | transfer5 + transfer3 (regrese) | v10 (+14) | 0.2/0.7/1.2 | transfer5 12/12 perfect, průměr 130,00 (před: v9 9/10); transfer3 2/2; transfer5 celkem 21/22 |
+| 33 | transfer5 + transfer3 (regrese) | v10 (+14) | 0.2/0.7/1.2 | transfer5 12/12 perfect, průměr 130,00; transfer5 celkem 21/22 |
 | 34 | transfer5 (repetition – glitch rate) | v10 | 0.7 | 20/20 perfect, průměr 130,00; v10 transfer5 celkem 32/32, horní mez miss rate ~9,4 % |
 | 35 | transfer5 – deterministický fixture módu 284 | v10 (beze změny) | – | fixture 121 → 130/130; aktivní kontrola v smoke; evidence pro reviewery |
 | 36 | transfer6 (nový – cap == T2 == 880, hrana capu = přechod 2→3) | v10 | 0.7 ×4, 0.2 ×2 | reference + codex 130/130; 6/6 live perfect, průměr 130,00; smoke coverage 7/7, 249 rec |
-| **37 (tato iterace)** | **transfer6 – evidence parity (bez změny pravidel)** | **v10 (beze změny)** | – | **re-run smoke na bcb7552 PASS: 249 rec, 7/7, 245 clean/2-2/0 FP, known-failures 239/258/284, fixtury 130/130, negative 3/3; fixtureHash == sha256(grade.cjs)** |
+| 37 | transfer6 – evidence parity (bez změny pravidel) | v10 (beze změny) | – | re-run smoke na bcb7552 PASS: 249 rec, 7/7, 245 clean/2-2/0 FP, known-failures 239/258/284, fixtury 130/130, negative 3/3; fixtureHash == sha256(grade.cjs) |
+| **38 (tato iterace)** | **reviewer-compat graderu (bez změny pravidel/měření)** | **v10 (beze změny)** | – | **před: TMPDIR=/dev/null → crash ENOTDIR; po: round-284 121/130 known-failure, smoke PASS i s TMPDIR=/dev/null (249 rec, 7/7, 245 clean/2-2/0 FP, negative 3/3), publicRows 7 presetů bajtove identické, fixtureHash f0d62ef0… == sha256(grade.cjs)** |
 
 ## Commits
-`efda7df` (docs(loop): add iteration-36 smoke validation evidence for reviewers) na
-`loop/czek-coaching` – lokální, push dělá driver; dříve `8e1ddcb`, `1230b69`, `ce94fa7`, `44d0ab9`,
-`ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `b87d20e`, `83c6f0a`, `12acf90`, `82aff1d`,
-`594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`,
+`19b168b` (fix(grader): fall back to repo-local temp dir when os.tmpdir() is unusable) na
+`loop/czek-coaching` – lokální, push dělá driver; dříve `efda7df`, `8e1ddcb`, `1230b69`, `ce94fa7`,
+`44d0ab9`, `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `b87d20e`, `83c6f0a`, `12acf90`,
+`82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`,
 `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`,
 `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je OTVŘENÉ příště
-- Loop zůstává formálně uzavřen (iterace 32); judge 36 bod 2 (evidence parity) je touto iterací
-  splněn – chybějící `iteration-36-smoke-validation.txt` existuje a obsahuje re-runem ověřená
-  čísla. Prostor edge geometrií je pokryt (transfer4 úzké pásmo, transfer5 12px pásmo,
-  transfer6 cap == T2), další novely (preset 7+) mají mizivou přidanou hodnotu.
-- zbývá jen: (a) formální ukončení (`strata-loop stop czek-coaching` – decision drivera/uživatele),
-  nebo (b) root-cause nového živého glitche, pokud driver najde jiný mód; další vzorkování
-  transfer5/transfer6 nedoporucuji (řekl i judge 36).
+- Loop zůstává formálně uzavřen (iterace 32); od iterace 38 smoke projde i v sandboxu s read-only
+  /tmp, takže judge/reviewer mají kdekoliv co převerifikovat (dřív u nich padal na EROFS).
+- zbývá jen: (a) formální ukončení (`strata-loop stop czek-coaching` – decision drivera/uživatele)
+  a push zbývajících lokálních commitů (`efda7df`, `19b168b`); (b) root-cause nového živého
+  glitche, pokud driver najde jiný mód – další vzorkování transfer5/transfer6 nedoporucuji.
+- Drobnost do budoucna: `test/grader-fallback.js` si pořád děje sandbox přes `os.tmpdir()` bez
+  fallbacku (není v core-tests.json, pro read-only /tmp by тоже padl) – optional.
 - Known-failure kontroly 239/258/284 a fixtury clause13 + two-track zůstávají v smoke.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless);
