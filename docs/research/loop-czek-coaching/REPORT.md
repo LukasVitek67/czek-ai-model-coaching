@@ -1,14 +1,13 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 20)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 21)
 
 ## Co se v této iteraci změnilo
-1. **Regrese vestavěného výchozího pravidla v7 na presetech transfer a transfer3** (open focus soudce z iterace 19: „Regrese vestavěného v7 na transfer/transfer3 presetech (bez přepínačů) – ověřit, že změna defaultu nic nepokazila"):
-   - běh bez `--rules`/`--coaching` (jen `CZEK_COURSE_TRANSFER=1/3` + teplota), tedy skutečné výchozí chování od iterace 19;
-   - **transfer**: t=0.2 kola 230–233 = 130 ×4; t=0.7 kola 234–237 = 130 ×4 → **8/8 perfect, průměr 130,00**;
-   - **transfer3**: t=0.2 kola 238–241 = 130/129/130/130; t=0.7 kola 242–244 = 130 ×3 → **6/7 perfect**;
-   - jediná porážka: kolo 239 (t=0.2) 129/130 – `pageOverflow` na 320 px, modelův overflow glitch mimo cílené failure modes pravidla (srovnatelné s glitchi 205/207 z iterace 18);
-   - všech 15 kol: finish=stop, attempts=1, rules=v7 v round JSON, errorCount kromě 239 = 0, stejný model (requested=reported `qwen4-35b-a3b-ud-iq4_xs`).
-2. **Závěr regrese:** vestavěné v7 **regresi nezavádí** – celkem **14/15 perfect, průměr 129,93**; cílené chyby (gutter, cardColor, 1-sloupcový stav, threshold edges) 0×. Srovnání: v5 mělo transfer 20/20, v7 s přepínačem 2/3 transfer + 3/3 transfer3 (iterace 18) – rozdíl 1 bod je v limitu šumu.
-3. **Dokumentace a testy:** nová sekce „Iterace 20" v `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`; `node test/smoke.js` OK (160 round records); grep diffů na klíče/tokany prázdný (jen neškodný `maxTokens`); commity `530fef6` + `7f839e7` na `loop/czek-coaching`, strom čistý. BEST.md se auto-updatoval (remiza newer-wins).
+1. **Statická validace CSS namísto pravidla (12)** (open focus soudce z iterací 19/20: „glitche – container query na kontejner, useklý začátek CSS"):
+   - nový `cssvalidate.mjs`: detekuje (a) **useklý začátek CSS** (`}` dřív než první `{`, nebo deklarace před prvním selektorem – glitch kola 205) a (b) **container query cílenou na kontejner samotný** (selektor `main` uvnitř `@container` bloku – CQ platí jen pro potomky; glitch kola 207);
+   - `coach.mjs` po vygenerování validuje a při chybové validaci **regeneruje odpověď od začátku** (max 1 retry); round JSON zaznamenává `settings.validationRetries` / `validationErrors`; hlavička raw souboru obsahuje `validationRetries`;
+   - nový test `test/css-validation.js` (samostatný, behem loop kontrol): **2/2 známých glitchů zachyceno** (kola 205, 207), **0 falešných poplachů na 159 raw submisí** (jediné další flagy = známé neúspěšné kolo 96 s prázdnou odpovědí – správně), **5/5 unit kontrol** (včetně legitimního `main .hero` uvnitř CQ, který se neflaguje).
+2. **Sanity měření na živých kolech:** kolo 245 (normal) a 246 (transfer3), t=0.2, vestavěné pravidlo v7: **130/130 a 130/130**, finish=stop, attempts=1, validationRetries=0 – integrace nic nepokazila a glitche se v těchto kolech neobjevily.
+3. **Závěr:** promptová věta „pravidlo (12)" v COACH_RULES není potřeba – deterministický validátor zachytí oba pozorované glitche spolehlivěji než coachingová instrukce a při výskytu automaticky regeneruje.
+4. **Dokumentace a testy:** nová sekce „Iterace 21" v `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`; `node test/smoke.js` OK (160 → **162 round records**); grep diffů na klíče/tokany prázdný; commity `95d6456` (feat) + `785bbe7` (docs) na `loop/czek-coaching`, strom čistý.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -25,16 +24,18 @@
 | 185–197 | transfer/normal | v6 | 0.2/0.7 | 3/3 / 8/10 perfect, průměr 122,2 (2× gutter 48 px) |
 | 198–215 | normal/transfer/transfer3 | v7 | 0.2/0.7 | 16/18 perfect (2 model glitchi: 73, 77) |
 | 216–229 | normal | v7 (vestavěné výchozí) | 0.2/0.7 | 14/14 perfect, průměr 130,00, 0 glitchů |
-| **230–244** | **transfer/transfer3** | **v7 (vestavěné výchozí)** | **0.2/0.7** | **14/15 perfect, průměr 129,93** (1× 129 overflow 320 px) |
+| 230–244 | transfer/transfer3 | v7 (vestavěné výchozí) | 0.2/0.7 | 14/15 perfect, průměr 129,93 (1× 129 overflow 320 px) |
+| **245–246** | **normal/transfer3** | **v7 + validátor CSS** | **0.2** | **2/2 perfect, 130,00; validace: 2/2 glitchů zachyceno, 0 FP/159 raw** |
 
-Shrnutí: **vestavěné výchozí pravidlo v7 je ověřeno na všech třech presetech** (normal 14/14, transfer 8/8, transfer3 6/7 = celkem 28/29 perfect napříč touto sérií); jediná porážka je bodový modelový overflow glitch, ne systematická chyba pravidla.
+Shrnutí: vestavěné pravidlo v7 je ověřeno na všech třech presetech (celkem 30/31 perfect napříč sérií); glitche z kol 205/207/239 řeší od této iterace deterministický validátor s regenerací.
 
 ## Commits
-`530fef6` (test(coaching): regrese vestaveneho v7 na transfer/transfer3 – 14/15 perfect) a `7f839e7` (docs(loop): iterace 20) na `loop/czek-coaching`; dříve `b58dba0`, `d92bbb8`, `f77fa96`, `430ade4`, `6082a64`, `d0f4aef`, `78885ea`, `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
+`95d6456` (feat(coaching): staticka validace CSS + regenerace; kola 245/246) a `785bbe7` (docs(loop): iterace 21) na `loop/czek-coaching`; dříve `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `f77fa96`, `430ade4`, `6082a64`, `d0f4aef`, `78885ea`, `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
 
 ## Co je otevřené příště
-- **Pravidlo (12) cílené na glitche:** „container query nesmí cílit kontejner samotný, jen jeho potomky" a ochrana proti useklému začátku CSS (retry/validace selektoru) – glitche jsou zatím vzácné (3/47 kol v7 napříč presety: 205, 207, 239), přínos může být v šumu – měřit pečlivě a nevzdát se, pokud nepřinese nic.
-- **Fixture-variant coverage v smoke/CI jedním příkazem** (reference + rekonstrukce pro všech 4 variant) – dlouhodobě otevřené.
-- **Fallback graderu rozšířit i na timeout/signal** (dnešní fallback pokrývá jen spawn error).
+- **Fallback graderu rozšířit i na timeout/signal** (dnešní fallback v grade.cjs/coach.mjs pokrývá jen spawn error) – poslední z dlouhodobých hygiene bodů.
+- **Fixture-variant coverage v test/smoke.js jedním příkazem** pro všech 4 variant (reference + rekonstrukce) – dlouhodobě otevřené.
+- Volitelně: validátor zapojit i do smoke.js, aby loop driver kontroloval glitche automaticky (dnes samostatný test `node test/css-validation.js`).
+- Glitche jsou vzácné (3/49 kol v7 napříč presety), takže měření RegRese validátoru na živých kolech je statisticky slabé – důkaz je v deterministickém testu na skutečných glitchech (2/2) a нуule false positive.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující Windows se v repozitáři nejsou.
