@@ -26,15 +26,22 @@ fs.copyFileSync(path.join(ROOT, 'test', 'smoke.js'), path.join(SANDBOX, 'test', 
 for (const n of ['205', '207']) {
   fs.copyFileSync(path.join(ROOT, 'submissions', `raw-${n}.txt`), path.join(SANDBOX, 'submissions', `raw-${n}.txt`));
 }
+// known-failure regresní kontrola (iterace 27) potřebuje submissions/round-239.css
+fs.copyFileSync(path.join(ROOT, 'submissions', 'round-239.css'), path.join(SANDBOX, 'submissions', 'round-239.css'));
 // pravý validátor pro scénáře 1 a 3; poškozený validátor (vždy []) pro scénář 2
 const VALIDATOR = fs.readFileSync(path.join(ROOT, 'cssvalidate.mjs'), 'utf8');
 const BROKEN_VALIDATOR = 'export function validateCss() { return []; }\n';
 
-// stub grade.cjs: --evidence -> 3 veřejné šířky; --grade -> codex/points z CZEK_NEG_POINTS (výcho 130)
+// stub grade.cjs: --evidence -> 3 veřejné šířky; --grade -> codex/points z CZEK_NEG_POINTS (výcho 130).
+// Pro round-239.css vždy vrací known-failure výsledek (129/130, jediná chyba pageOverflow@320),
+// aby known-failure kontrola smoke v sandboxu projela.
 const STUB_GRADER = `// stub pro negative test - žádný Chromium
 const args = process.argv.slice(2);
 if (args[0] === '--evidence') {
   console.log('{"publicRows":[{"width":390,"h":600},{"width":750,"h":600},{"width":1280,"h":600}]}');
+} else if ((args[args.length - 1] || '').endsWith('round-239.css')) {
+  console.log(JSON.stringify({ codex: 130, total: 130, hiddenViewports: 10, failures: [] }));
+  console.log(JSON.stringify({ points: 129, total: 130, errors: [{ width: 320, key: 'pageOverflow', expected: false, actual: true }] }));
 } else {
   const pts = Number(process.env.CZEK_NEG_POINTS || 130);
   console.log(JSON.stringify({ codex: pts, total: 130 }));

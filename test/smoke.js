@@ -6,6 +6,7 @@
 // musí být zachyceny a submise se skóre nesmí vyvolat falešný poplach.
 // Od iterace 24 sem spada i fixture-variant coverage: vsech 4 fixture variant (reference +
 // codex rekonstrukce + nejlepší modelová submise presetu) se přegrádovávají v tom samém běhu.
+// Od iterace 27 sem spada i known-failure regresní kontrola kola 239 (129/130, pageOverflow@320).
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -124,6 +125,30 @@ for (const [variant, preset] of VARIANTS) {
   covered.push(`${preset}=${bestRound}`);
 }
 
+// Iterace 27: regresni kontrola known-failure kolu 239 (transfer3, 129/130, jedina chyba
+// pageOverflow na 320 px): dlouhe nerasitelne jmeno projektu v .card pretece i po minmax(0,1fr),
+// protoze track se scimta, ale text v nem zustane na radce (chybi overflow-wrap). Ocekava presne
+// 129/130 touto chybou - kdyz fixture/grader driftuji nebo se CSS odpravi, smoke to znameni.
+{
+  if (!fs.existsSync(path.join(ROOT, 'submissions', 'round-239.css'))) {
+    console.error('known-failure: submissions/round-239.csschybi'); process.exit(1);
+  }
+  const g = spawnSync(process.execPath, ['grade.cjs', '--grade', 'submissions/round-239.css'], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: '3' },
+  });
+  const scoreLine = (g.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!scoreLine) { console.error('known-failure: grader nevrátil skóre pro round-239'); process.exit(1); }
+  const score = JSON.parse(scoreLine);
+  const e = score.errors && score.errors[0];
+  const ok = score.points === 129 && score.total === 130 && score.errors.length === 1
+    && e && e.width === 320 && e.key === 'pageOverflow' && e.expected === false && e.actual === true;
+  if (!ok) {
+    console.error(`known-failure round 239: očekáváno 129/130 s jedinou chybou pageOverflow@320, je ${score.points}/${score.total} ${JSON.stringify(score.errors)}`);
+    process.exit(1);
+  }
+}
+
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
   `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
-  `| fixture coverage 4/4: ${covered.join(' ')}`);
+  `| fixture coverage 4/4: ${covered.join(' ')}`,
+  '| known-failure round 239: 129/130 pageOverflow@320');
