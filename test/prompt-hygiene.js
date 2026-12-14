@@ -28,7 +28,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PRESETS = [
   ['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'],
   ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6'], ['7', 'transfer7'],
-  ['8', 'transfer8'], ['9', 'transfer9'],
+  ['8', 'transfer8'], ['9', 'transfer9'], ['10', 'transfer10'],
 ];
 
 // Skryté a veřejné šířky per variant z grade.cjs (single source of truth).

@@ -1,0 +1,45 @@
+# Iterace 72 – fixture '10' transfer10 (nová geometrie dle judge 71 bod 3) + nová geometrie ověřena živými koly
+Datum: 2026-12-14 (UTC ~11:50–12:50). вет: loop/czek-coaching. Lokální model (Strata), externí API 0, klíče nespotřebovány.
+
+## Nová geometrie fixture 10 (transfer10)
+- gutter deklarovaný 0 (první použitá hodnota; dosud 40/48/56/64/72); frame height 0 → svislý scrollbar +15 px,
+  takže efektivní gutter 15 i při deklarované 0. Model ji musí odvodit z pozorování (mainWidth = viewport − 15).
+- prahy 600/860 v container prostoru (nový pár; dosud použité: 540/840, 600/900, 480/760, 520/980, 700/780, 770/782, 620/880, 560/880 ×2, 640/920).
+- cap 900 = T2 + 40 (nová hodnota vztahu capu; dosud +0/+18/+20/+60/+120/+160/+280/+300). 3-track pásmo měří jen 40 px.
+- hrany: T1 viewport 615, T2 viewport 875, cap viewport 915.
+- skryté šířky: [320, 614, 615, 616, 874, 875, 876, 914, 915, 1440] – strídají hrany T1 (container 599/600/601),
+  hrany T2 (859/860/861), hranu capu (mainWidth 899→900) a 320/1440.
+- viditelné vzorky [420, 700, 1300]: 1-track (main 405), 2-track (main 685), 3-track+cap (main 900 = cap, odvoditelný).
+- barvy: karta rgb(215,232,238) = #d7e8ee, featured rgb(247,219,232) = #f7dbe8 (hex == rgb, ponaučení iterace 70).
+
+## Self-check a aritmetika
+- `CZEK_COURSE_TRANSFER=10 node grade.cjs`: reference assert + codexReconstruction **130/130** (hiddenViewports 10).
+- evidence-transfer10: width 420 → main 405 (gutter 15), 700 → main 685, 1300 → main 900 = cap; barvy souhlasí; overflow false.
+- fixtureHash: c14a611a… → **bb92f345…**; všech 11 evidence regenerováno přes `coach.mjs --dry-run`;
+  publicRows presetů 0–9 **bajtově identické** se starými (0 drift; porovnání s /tmp/czek-ev-bak).
+
+## Živá kola (v11 pravidla, lokální model)
+- kolo **394** transfer10 t=0.2 → **130/130**, finish=stop, attempts=1, validationRetries=0, hash 6426ea60… == baseline, 0 chyb.
+- kolo **395** transfer10 t=0.7 → **125/130**, finish=stop, attempts=1, vr=0 – **NOVÝ FAILURE MÓD**:
+  model ve 3-track container query dal `.card.featured { aspect-ratio: auto }` → 5× cardRatio (auto vs 4 / 3)
+  na šířkách 875/876/914/915/1440 (všechny 3-track). Feature span byl správně (0× featureWidth) – model
+  ztratil poměr 4/3 u featured karty právě ve 3-track stavu. Kategorie {layout: 5}.
+- kolo **396** transfer10 t=0.7 → **130/130**, stop/1/0, hash 6426ea60… == baseline, 0 chyb.
+- bilance: 2/3 perfect; nový mód zatím **1× ze 2** t=0.7 vzorků (nesystematický, ale nový a sledovatelný –
+  kategorie „featured span × aspect-ratio" dosud v loopu nezaznamenaná). Doporučení pro další iteraci:
+  pravidlo/validátor proti „aspect-ratio: auto u featured ve span stavu" a pár čerstvých kol k ověření recidivy.
+
+## Testy (suite 9/9 exit 0)
+- smoke: **311 round records** (dříve 308, +3), css validace 306 submisí clean, glitche 4/4, 0 FP,
+  fixture coverage **11/11** (transfer10=396), known-failures 239/258/284/359 OK, fixtury 130/130.
+- smoke-negative (sandbox +transfer10 stub round-30), grader-fallback, css-validation, evidence-cache
+  (11/11 presetů, hash bb92f345…), prompt-hygiene (11/11 presetů), coach-cli, mutation-audit, hover-capability: PASS.
+- BEST.md auto-refresh: transfer10=130/130 (kolo 394) přibyl; ostatní presety bez změny.
+
+## Změny v repozitáři
+- grade.cjs: varianta '10' (thresholds/visible/hidden/alter + komentář). coach.mjs: PRESET/thresholds/usage/BEST poznámka.
+- test/smoke.js (VARIANTS 11), test/smoke-negative.js (stub round-30), test/evidence-cache.js (PRESETS+WIDTHS),
+  test/prompt-hygiene.js (PRESETS 11). 11× evidence-*.json (hash), evidence-transfer10.json (nový),
+  3× round-394/395/396.json, 3× submissions/raw+css, tento soubor.
+- Skóre benchmarku: strop 130/130 od iterace 32 nezměněn; transfer10 je další geometrický doklad generalizace
+  (2/3 perfect, 1 nový mód zaznamenán). Živá kola 3, externí API 0.

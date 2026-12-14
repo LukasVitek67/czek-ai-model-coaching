@@ -28,8 +28,12 @@ const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 // '9' transfer9 (iterace 70): nova geometrie - gutter 72 (efektivne 87 = 72 + 15 scrollbar),
 // prahy 640/920 v container prostoru, cap 1040 = T2 + 120 (novy vztah capu); hrany viewport
 // 727/1007, hrana capu 1127.
+// '10' transfer10 (iterace 72): nova geometrie - gutter 0 (prvni pouzita hodnota; efektivne
+// 15 = 0 + 15 scrollbar, model ho odvari z pozorovani), prahy 600/860 v container prostoru
+// (novy par), cap 900 = T2 + 40 (novy vztah capu, 3-track pasmo siroke jen 40 px); hrany
+// viewport 615/875, hrana capu 915.
 const VARIANT = process.env.CZEK_COURSE_TRANSFER || '0';
-const PRESET = VARIANT === '1' ? 'transfer' : VARIANT === '2' ? 'transfer2' : VARIANT === '3' ? 'transfer3' : VARIANT === '4' ? 'transfer4' : VARIANT === '5' ? 'transfer5' : VARIANT === '6' ? 'transfer6' : VARIANT === '7' ? 'transfer7' : VARIANT === '8' ? 'transfer8' : VARIANT === '9' ? 'transfer9' : 'normal';
+const PRESET = VARIANT === '1' ? 'transfer' : VARIANT === '2' ? 'transfer2' : VARIANT === '3' ? 'transfer3' : VARIANT === '4' ? 'transfer4' : VARIANT === '5' ? 'transfer5' : VARIANT === '6' ? 'transfer6' : VARIANT === '7' ? 'transfer7' : VARIANT === '8' ? 'transfer8' : VARIANT === '9' ? 'transfer9' : VARIANT === '10' ? 'transfer10' : 'normal';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -55,7 +59,7 @@ const USAGE = [
   '  --refresh-best      přegeneruje BEST.md z existujících kol (bez volání modelu)',
   '  --help, -h          tato nápověda (exit 0)',
   '',
-  'Prostředí: CZEK_COURSE_TRANSFER (fixture 0-9), CZEK_STRATA_URL, CZEK_COACH_RULE,',
+  'Prostředí: CZEK_COURSE_TRANSFER (fixture 0-10), CZEK_STRATA_URL, CZEK_COACH_RULE,',
   '  CZEK_GRADER_TIMEOUT_MS. Neznámý flag končí chybou (exit 2), aby omylem neběhalo placené kolo.',
 ].join('\n');
 const VALUE_FLAGS = new Set(['--coaching', '--rules', '--model', '--round']);
@@ -135,7 +139,7 @@ const dryRun = args.includes('--dry-run');
 // Markup a prahy ctreme ze zdroje grade.cjs (jeden zdroj pravdy, nic netvrdime navic).
 const gradeSrc = fs.readFileSync(path.join(ROOT, 'grade.cjs'), 'utf8');
 const markup = gradeSrc.match(/const markup = '([^']+)';/)[1];
-const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] : VARIANT === '3' ? [520, 980] : VARIANT === '4' ? [700, 780] : VARIANT === '5' ? [770, 782] : VARIANT === '6' ? [620, 880] : VARIANT === '7' ? [560, 880] : VARIANT === '8' ? [560, 880] : VARIANT === '9' ? [640, 920] : [540, 840];
+const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] : VARIANT === '3' ? [520, 980] : VARIANT === '4' ? [700, 780] : VARIANT === '5' ? [770, 782] : VARIANT === '6' ? [620, 880] : VARIANT === '7' ? [560, 880] : VARIANT === '8' ? [560, 880] : VARIANT === '9' ? [640, 920] : VARIANT === '10' ? [600, 860] : [540, 840];
 
 // Verejna pozorovani: drte z graderu (--evidence). Cache plati, dokud se nezmeni fixture (grade.cjs);
 // o stalem stavu rozhoduje hash obsahu grade.cjs (ne mtime - ten po git checkoutu lze), takze se
@@ -308,7 +312,7 @@ function updateBest() {
   let md = '# BEST.md – nejlepší CSS per preset\n\n' +
     'Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů, transfer7 150 testů; skóre se ručně neupravuje).\n' +
     'Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.\n' +
-    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6`, transfer7 s `=7`, transfer8 s `=8` a transfer9 s `=9` (jinak se měří proti jiné fixture).\n';
+    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6`, transfer7 s `=7`, transfer8 s `=8`, transfer9 s `=9` a transfer10 s `=10` (jinak se měří proti jiné fixture).\n';
   for (const preset of Object.keys(best).sort()) {
     const { round, rec } = best[preset];
     const css = fs.readFileSync(path.join(ROOT, 'submissions', `round-${round}.css`), 'utf8').trim();
