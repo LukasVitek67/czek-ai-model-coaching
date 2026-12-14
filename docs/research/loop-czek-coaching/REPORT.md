@@ -1,41 +1,38 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 34)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 35)
 
-## Co se v této iteraci změnilo (iterace 34)
+## Co se v této iteraci změnilo (iterace 35)
+1. **Deterministický fixture reprodukcce módu kola 284 jako aktivní test (focus judge 34, bod 2):**
+   nový `test/fixtures/round-284-two-track-fix.css` = `submissions/round-284.css` + jediný diff – přidán
+   chybějící střední 2-track stav `.projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }`
+   do existující query `@container page (min-width: 770px)` (gap zůstává bazový 16px, featured
+   v 2-track stavu zůstává v jednom traku). Tím je mechanismus glitche módu 284 dokázán aktivně,
+   stejný pattern jako clause13 fixture pro barevný mód (iterace 29):
+   - **Před:** `submissions/round-284.css` → **121/130** (9 chyb: projectTracks/featureWidth/cardWidth na 841/842/852) – pasivní known-failure kontrola.
+   - **Po:** `test/fixtures/round-284-two-track-fix.css` → **130/130** (0 chyb).
+2. **Integrace do `test/smoke.js`:** known-failure blok kola 284 nyní po pasivní kontrole 121/130
+   přegrádovává fixture a vyžaduje 130/130; výstup smoke nově hlásí „two-track fixture 130/130".
+3. **Evidence pro reviewery (focus judge 34, bod 3):** nový
+   `docs/research/loop-czek-coaching/iteration-35-smoke-validation.txt` s verbatim výstupem smoke,
+   known-failure skóre 239/258/284, statistikou validace (239 submisí clean, glitche 2/2 zachyceny,
+   0 FP), fixture coverage 6/6 a měřením fixture 121 → 130 – protože `results/` je v `.gitignore`,
+   má reviewer tak co ověřit bez spouštění Electrona.
+4. **Testy:** `node test/smoke.js` PASS – 243 round records, coverage 6/6 (normal=277 transfer=278
+   transfer2=279 transfer3=307 transfer4=283 transfer5=327), known-failures 239 (129/130),
+   258 (120/130), 284 (121/130) reprodukovány, clause13 fixture 130/130, **two-track fixture 130/130**;
+   `node test/smoke-negative.js` PASS 3/3.
+5. **Stav worktree:** commit `1230b69` (`test(loop): deterministic fixture for round-284 two-track
+   glitch mode - 121 -> 130/130 active smoke check + reviewer evidence`) na `loop/czek-coaching`,
+   strom čistý (1 commit před origin, push dělá driver). Žádné klíče v diffu (skenováno, 0 hitů);
+   žádná změna skriptů pravidel ani benchmarku – jen test + evidence.
+
+## Co se změnilo v iteraci 34 (předchozí report)
 1. **Zhuštění odhadu glitch rate na transfer5 (focus judge 33, bod 2):** 20 čerstvých kol s výchozím
    pravidlem v10 při t=0.7 (kola 308–327) – všechna 130/130, průměr **130,00**, vše finish=stop,
-   attempts=1, validationRetries=0. Žádná rekurence 2-track glitche (mód kola 284) ani žádný jiný miss.
-2. **Statistika před → po (transfer5, jediná fixture s miss):**
-   - **Před:** v10 transfer5 12/12 perfect (0 miss / 12 kol); 95% horní mez miss rate (rule of three) ≈ 25 %.
-   - **Po:** v10 transfer5 **32/32 perfect** (t=0.7 26/26, t=0.2 3/3, t=1.2 3/3); horní mez ≈ **9,4 %** (3/32).
-   - Srovnání s v9 (1 miss / 10 = 10 %): pokud by v10 mělo stejnou míru missů 10 %, pravděpodobnost
-     0 missů ve 32 vzorcích je 0,9^32 ≈ 3,4 % – data mírně prospívají v10, ale glitch je stochastický,
-     takže to není důkaz kauzality (stejné upřímné omezení jako v iteraci 33).
-3. **Testy:** smoke **243 rekordů OK**; fixture coverage **6/6** (transfer5 best → kolo 327);
-   known-failure kontroly 239 (129/130 pageOverflow@320), 258 (120/130 featureColor), 284
-   (121/130 chybí 2-track stav .projects) reprodukovány; clause-13 fixture 130/130; CSS validace
-   239 submisí clean, glitche 2/2 zachyceny, 0 FP.
-4. **Stav worktree:** commit `ce94fa7` (`test(loop): 20 fresh v10 transfer5 rounds at t=0.7 - 20/20
-   perfect, 0/32 misses`) na `loop/czek-coaching`, strom čistý (1 commit před origin, push dělá driver).
-   Repo BEST.md auto-aktualizován (transfer5 best → kolo 327; shoda 130/130 → novější kolo). Kola
-   z cachována v `docs/research/loop-czek-coaching/round-308..327.json` (results/ je v .gitignore).
-   Žádné klíče v diffu (skenováno); žádná změna skriptů ani pravidel – jen měření.
-
-## Co se změnilo v iteraci 33 (předchozí report)
-1. **Pravidlo v10 = v9 + klauzole (14) „samokontrola stav-versus-prah" (focus judge 32, bod 2):**
-   root cause glitche na transfer5 (kolo 284): střední 2-track stav jen `.hero` a `.projects` přeskočilo
-   z 1 na 3 traky → na šířkách 841/842/852 chyběly 9 bodů → 121/130. Klauzole (14) je obecná: každá
-   změna stavu musí nastat přesně na svém prahu; střední 2-track stav `.projects` musí startovat na
-   prvním prahu, nesmí přeskočit z 1 na 3. v10 prefix je bajtove v9; od této iterace výchozí pravidlo.
-2. **Měření před → po:** před (v9) transfer5 9/10 perfect (glitch rate 10 %); po (v10) 12/12 perfect
-   (kola 294–305), transfer3 regrese 2/2; transfer5 celkem 21/22.
-3. Smoke 223 rekordů OK; commit `ba47261`.
-
-## Co se změnilo v iteraci 32
-1. **Vyčíslení četnosti stochastického 2-track glitche na transfer5:** 6 čerstvých kol s v9 (288–293)
-   → vše 130/130, 0 rekurrencí; transfer5 celkem 9/10 (rate 10 %), v9 live 28/29, průměr 129,69.
-2. **Formální uzavření loopu:** cíl 130/130 trvale splněn na 5 z 6 presetů při teplotách 0.2–1.2;
-   doporučení ukončit (`strata-loop stop czek-coaching`).
-3. Commity `b4a0fbc` + `88abeae`, smoke 209 recordů.
+   attempts=1, validationRetries=0. Žádná rekurence 2-track glitche ani žádný jiný miss.
+2. **Statistika:** před v10 transfer5 12/12 perfect (horní mez miss rate ≈ 25 %); po **32/32 perfect**
+   (t=0.7 26/26, t=0.2 3/3, t=1.2 3/3), horní mez ≈ **9,4 %** (3/32). Srovnání s v9 (1 miss/10):
+   data mírně prospívají v10, ale glitch je stochastický, takže to není důkaz kauzality.
+3. Commity `ce94fa7`, `44d0ab9` (docs); smoke 243 rekordů OK.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -63,25 +60,25 @@
 | 31 | transfer5 (nový – 12px pásmo 770/782 + cap 800) | v9 | 0.2/0.7/1.2 | 3/4 perfect (1× 121 – známý 2-track mód) |
 | 32 | transfer5 (repetition – glitch rate) | v9 | 0.2/0.7/1.2 | 6/6 perfect; transfer5 9/10 → loop formálně uzavřen |
 | 33 | transfer5 + transfer3 (regrese) | v10 (+14) | 0.2/0.7/1.2 | transfer5 12/12 perfect, průměr 130,00 (před: v9 9/10); transfer3 2/2; transfer5 celkem 21/22 |
-| **34 (tato iterace)** | **transfer5 (repetition – glitch rate)** | **v10** | **0.7** | **20/20 perfect, průměr 130,00; v10 transfer5 celkem 32/32, horní mez miss rate ~9,4 %** |
+| 34 | transfer5 (repetition – glitch rate) | v10 | 0.7 | 20/20 perfect, průměr 130,00; v10 transfer5 celkem 32/32, horní mez miss rate ~9,4 % |
+| **35 (tato iterace)** | **transfer5 – deterministický fixture módu 284** | **v10 (beze změny)** | **–** | **fixture 121 → 130/130; aktivní kontrola v smoke; evidence pro reviewery v docs/research** |
 
 ## Commits
-`ce94fa7` (test(loop): 20 fresh v10 transfer5 rounds at t=0.7 - 20/20 perfect, 0/32 misses) na
-`loop/czek-coaching` – lokální, push dělá driver; dříve `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`,
-`976daf2`, `9f6c499`, `b87d20e`, `83c6f0a`, `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471`
-(accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`,
-`b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`,
-`6082a64`, `430ade4`, `f77fa96`. Strom čistý.
+`1230b69` (test(loop): deterministic fixture for round-284 two-track glitch mode - 121 -> 130/130
+active smoke check + reviewer evidence) na `loop/czek-coaching` – lokální, push dělá driver; dříve
+`ce94fa7`, `44d0ab9`, `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `9f6c499`, `b87d20e`,
+`83c6f0a`, `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`),
+`95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`,
+`990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
-## Co jeOTEVŘENÉ příště
-- Loop zůstává formálně uzavřen (iterace 32); iterace 34 splnila judge 33 variantu „pokračuješ →
-  zhuštění odhadu glitch rate na transfer5" – hotovo: **0 miss / 32 kol s v10** (horní mez ~9,4 %),
-  přičemž další vzorkování má už jen mizivou přidanou hodnotu.
+## Co je OTVŘENÉ příště
+- Loop zůstává formálně uzavřen (iterace 32); iterace 35 splnila judge 34 body 2 a 3:
+  deterministický fixture módu 284 je aktivní kontrolou v smoke (121 → 130) a smoke/validace výstupy
+  jsou zapsané v `docs/research/loop-czek-coaching/iteration-35-smoke-validation.txt`.
 - zbývá jen: (a) formální ukončení (`strata-loop stop czek-coaching`), nebo (b) root-cause nového
-  živého glitche a regresní test validátoru na skutečném glitchi, pokud driver najde jiný mód, nebo
-  (c) deterministický fixture reprodukcce módu kola 284 jako validator test (smoke known-failure
-  kontrolu 284 už má).
-- Known-failure kontroly 239/258/284 zůstávají v smoke.
+  živého glitche, pokud driver najde jiný mód; další vzorkování transfer5 má mizivou přidanou hodnotu
+  a doporučuji jej neopakovat.
+- Known-failure kontroly 239/258/284 a fixtury clause13 + two-track zůstávají v smoke.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless);
 testy vyžadující Windows se v repozitáři nejsou.
