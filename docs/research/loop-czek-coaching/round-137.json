@@ -1,0 +1,145 @@
+{
+ "round": 137,
+ "date": "2026-12-14T00:49:17.630Z",
+ "preset": "transfer",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "yes",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": "Previous submission missed width and layout tests. General rules: (1) The two thresholds apply to the main container inline size, not the viewport. Container size = viewport width minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile sample and the cap from the desktop sample; test one pixel below and exactly at each threshold. (2) Measure the gutter against the viewport, not against percentages of the parent: a vertical scrollbar costs roughly 15 px, and percentage widths of a containing block are computed without the scrollbar, which makes the container about 15 px wider at every viewport. Build the main width from a viewport-based length such as min(100vw - <gutter>px, <cap>). (3) Set track count, gap and hero padding separately per breakpoint: one column below the first threshold (smaller gap and padding), two columns between the thresholds, three columns with the wider gap above the second. The project grid must contain all three column states as separate steps - never skip the middle two-column state between the thresholds. (4) A featured item spans two tracks only when three tracks exist; its measured width includes the internal grid gap. (5) Size tracks with minmax(0, 1fr) instead of bare 1fr, so grid items can shrink below their min-content width; a bare 1fr lets long unbreakable content widen a track past the container and overflow the page.",
+ "score": {
+  "points": 110,
+  "total": 130
+ },
+ "errorCount": 20,
+ "categories": {
+  "layout": 20
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 249,
+   "actual": 201
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 249,
+   "actual": 201
+  },
+  {
+   "width": 670,
+   "key": "featureWidth",
+   "expected": 599,
+   "actual": 551
+  },
+  {
+   "width": 670,
+   "key": "cardWidth",
+   "expected": 599,
+   "actual": 551
+  },
+  {
+   "width": 671,
+   "key": "featureWidth",
+   "expected": 292,
+   "actual": 244
+  },
+  {
+   "width": 671,
+   "key": "cardWidth",
+   "expected": 292,
+   "actual": 244
+  },
+  {
+   "width": 672,
+   "key": "featureWidth",
+   "expected": 293,
+   "actual": 245
+  },
+  {
+   "width": 672,
+   "key": "cardWidth",
+   "expected": 293,
+   "actual": 245
+  },
+  {
+   "width": 970,
+   "key": "featureWidth",
+   "expected": 442,
+   "actual": 394
+  },
+  {
+   "width": 970,
+   "key": "cardWidth",
+   "expected": 442,
+   "actual": 394
+  },
+  {
+   "width": 971,
+   "key": "featureWidth",
+   "expected": 592,
+   "actual": 528
+  },
+  {
+   "width": 971,
+   "key": "cardWidth",
+   "expected": 284,
+   "actual": 252
+  },
+  {
+   "width": 972,
+   "key": "featureWidth",
+   "expected": 593,
+   "actual": 529
+  },
+  {
+   "width": 972,
+   "key": "cardWidth",
+   "expected": 284,
+   "actual": 252
+  },
+  {
+   "width": 1235,
+   "key": "featureWidth",
+   "expected": 768,
+   "actual": 704
+  },
+  {
+   "width": 1235,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 340
+  },
+  {
+   "width": 1236,
+   "key": "featureWidth",
+   "expected": 769,
+   "actual": 705
+  },
+  {
+   "width": 1236,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 340
+  },
+  {
+   "width": 1530,
+   "key": "featureWidth",
+   "expected": 779,
+   "actual": 715
+  },
+  {
+   "width": 1530,
+   "key": "cardWidth",
+   "expected": 377,
+   "actual": 345
+  }
+ ]
+}

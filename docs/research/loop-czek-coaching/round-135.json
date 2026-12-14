@@ -1,0 +1,140 @@
+{
+ "round": 135,
+ "date": "2026-12-14T00:47:16.178Z",
+ "preset": "transfer",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": null,
+ "score": {
+  "points": 111,
+  "total": 130
+ },
+ "errorCount": 19,
+ "categories": {
+  "width": 10,
+  "layout": 9
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 249,
+   "actual": 289
+  },
+  {
+   "width": 670,
+   "key": "mainWidth",
+   "expected": 599,
+   "actual": 639
+  },
+  {
+   "width": 671,
+   "key": "mainWidth",
+   "expected": 600,
+   "actual": 640
+  },
+  {
+   "width": 671,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 671,
+   "key": "featureWidth",
+   "expected": 292,
+   "actual": 600
+  },
+  {
+   "width": 671,
+   "key": "cardWidth",
+   "expected": 292,
+   "actual": 600
+  },
+  {
+   "width": 672,
+   "key": "mainWidth",
+   "expected": 601,
+   "actual": 641
+  },
+  {
+   "width": 672,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 672,
+   "key": "featureWidth",
+   "expected": 293,
+   "actual": 601
+  },
+  {
+   "width": 672,
+   "key": "cardWidth",
+   "expected": 293,
+   "actual": 601
+  },
+  {
+   "width": 970,
+   "key": "mainWidth",
+   "expected": 899,
+   "actual": 939
+  },
+  {
+   "width": 970,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 970,
+   "key": "featureWidth",
+   "expected": 442,
+   "actual": 899
+  },
+  {
+   "width": 970,
+   "key": "cardWidth",
+   "expected": 442,
+   "actual": 899
+  },
+  {
+   "width": 971,
+   "key": "mainWidth",
+   "expected": 900,
+   "actual": 940
+  },
+  {
+   "width": 972,
+   "key": "mainWidth",
+   "expected": 901,
+   "actual": 941
+  },
+  {
+   "width": 1235,
+   "key": "mainWidth",
+   "expected": 1164,
+   "actual": 1204
+  },
+  {
+   "width": 1236,
+   "key": "mainWidth",
+   "expected": 1165,
+   "actual": 1205
+  },
+  {
+   "width": 1530,
+   "key": "mainWidth",
+   "expected": 1180,
+   "actual": 1220
+  }
+ ]
+}
