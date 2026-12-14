@@ -1,17 +1,27 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 27)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 28)
 
 ## Co se v této iteraci změnilo
-1. **Kolo 239 (transfer3, 129/130, pageOverflow na 320 px) rozchodováno (položka č. 2 z judge feedbacku iterace 26):**
-   - **Root cause:** v CSS chybí `overflow-wrap` na `.card`. Pravidlo (5) v7 sice donutí model použít `minmax(0, 1fr)` (box karty se srazí pod min-content), ale dlouhé neslabičné jméno projektu v markupu (`ExtraordinarilyLongUnbrokenProjectNameForOverflow`) se v boxu nezalomí – text přeteče z boxu ven a zvýší `documentElement.scrollWidth`.
-   - **Důkaz:** přegrádování `submissions/round-239.css` na varianta 3 reprodukuje 129/130 s jedinou chybou `pageOverflow@320`; probe měření ukáže `scrollWidth=371 > 320` při všech elementech v bounds (right ≤ 277) → jediný zdroj overflow je text. Reference fixture má `overflow-wrap: anywhere`, proto na 320 neproteče.
-2. **Pravidlo v8 = v7 + klauzole (12)** (obecná: dlouhá neslabičná slova se musí v kartách zalamovat, track minmax(0,1fr) text nezalomí) a **od této iterace vestavěné výchozí pravidlo** (`coach.mjs`, přepínač `--rules`/`CZEK_COACH_RULE` zůstává).
-   - **Měření – 8 live kol s v8:** transfer3 t=0.2 (257–260): 130, 120, 130, 130; transfer3 t=0.7 (261–262): 130, 130; normal t=0.2 (263): 130; transfer t=0.2 (264): 130 → **7/8 perfect, průměr 128,75**.
-   - **Cílený failure mode 0×:** žádné `pageOverflow` ani v jedné z 8 submisí; všech 8 submisí obsahuje `overflow-wrap` (model klauzoli dodržel).
-   - **Jediná porážka (258, 120/130)** je známý barevný mód – model dal featured barvu do `.hero` a postrádá bazní `.card.featured { background }` (featureColor fail na všech 10 šířkách); nesouvisí s klauzurou (12) a vyskytoval se už u v4/v5/v7 (kola 130/171).
-   - **Upřímnost.statistika:** 8 kol nestačí k tomu tvrdit, že v8 je *lepší* než v7 (v7 mělo transfer3 ~19/20); tvzení je: v8 je nadmnožina v7, na cílený mód 0× a bez регrese – proto promovna jako výchozí. Více vzorků patří do dalších iterací.
-3. **Regresní fixture kontrola kola 239 ve `test/smoke.js`** (druhá část judge feedbacku): smoke teď gráduje `submissions/round-239.css` na varianta 3 a assertuje **přesně 129/130 s jedinou chybou `pageOverflow@320`** – zachytí drift fixture/graderu i neočekávanou opravu. `test/smoke-negative.js` upraven: sandbox kopíruje round-239.css a stub grader u něj vrací known-failure výsledek.
-4. **Testy:** `test/smoke.js` OK – 180 records, 176 clean submisí, glitche 2/2, 0 FP, fixture coverage 4/4 (normal=263, transfer=264, transfer2=252, transfer3=262, vše 130/130), known-failure round 239: 129/130; `test/smoke-negative.js` 3/3 scénářů PASS. Klíčový grep v diffu prázdný. Evidence `evidence-transfer.json` se refetchla ze starého fixtureHash (`df662a93` → `b1aa6476`), `publicRows` bajtove identické (jen timestamp/hash).
-5. **Stav worktree:** commit `83c6f0a` (`feat(loop): rule v8 (overflow-wrap clause) + round-239 root cause and smoke regression check`) na `loop/czek-coaching`, strom čistý; push dělá driver. NOTES.md 120 řádků.
+1. **Známý barevný mód rozchodováno (položka č. 2 z judge feedbacku iterace 27):**
+   - **Root cause (kolo 258, 120/130, featureColor fail na všech 10 šířkách):** model deklaroval
+     `.card.featured { background }` jen uvnitř `@container (min-width: 980px)` (kde karta spanuje 2 traky);
+     bazní rule bez barvy chyběla, takže na šířkách mimo query karta spadla na normální cardColor.
+   - **Pravidlo v9 = v8 + klauzole (13)** (obecná: stav platný ve všech šířkách musí být deklarovaný na
+     bazové rule mimo breakpoint query; ne opis reference) a **od této iterace vestavěné výchozí pravidlo**
+     (přepínač `--rules`/`CZEK_COACH_RULE` zůstává). Ověřeno programově: prefix v9 je bajtove v8.
+2. **Měření – 10 čerstvých live kol s v9:** transfer3 t=0.2 (265–267): 130×3; transfer3 t=0.7 (268–269): 130×2;
+   normal t=0.7 (270–272): 130×3; transfer t=0.2 (273–274): 130×2 → **10/10 perfect, průměr 130,00**,
+   vše finish=stop, attempts=1, validationRetries=0, rules=v9.
+   - **Cílené módy 0×:** žádné `pageOverflow` (v8 mělo 0/8), žádné `featureColor` (v8 mělo 1/8); všech 10
+     submisí obsahuje `overflow-wrap` a bazní `.card.featured` background mimo query (kontrolní grep).
+   - **Upřímnost.statistika:** barevný mód je vzácný (1/8 u v8) a v těchto 10 kol neopakoval, takže přínos
+     klauzole (13) proti skutečné porážce není přímo doložen. Doloženo je: v9 je nadmnožina v8, 10/10 perfect,
+     0 regrese – proto promovna jako výchozí. Více vzorků patří do dalších iterací.
+3. **Testy:** `test/smoke.js` OK – 190 records, 186 clean submisí, glitche 2/2, 0 FP, fixture coverage 4/4
+   (normal=272, transfer=274, transfer2=252, transfer3=269, vše 130/130), known-failure round 239: 129/130
+   pageOverflow@320; `test/smoke-negative.js` 3/3 scénářů PASS.
+4. **Stav worktree:** commit `b87d20e` (`feat(loop): rule v9 (state-colors-outside-query clause) + 10 fresh
+   perfect rounds`) na `loop/czek-coaching`, strom čistý; push dělá driver. Secrets grep v diffu prázdný
+   (jen `maxTokens` config), `private/keys.json` do commitu není. NOTES.md 119 řádků.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -35,16 +45,29 @@
 | 24 | – | test infrastructure | – | fixture coverage 4/4 v smoke (reference + codex rekonstrukce + nejlepší submise presetu), vše 130/130; čas 0,6 s → 3,1 s |
 | 25 | – | test infrastructure | – | negative test 3/3 scénářů za 0,7 s; zapojeno do core-tests.json; smoke 3,2 s OK |
 | 26 | transfer2 + transfer3 | v7 (vestavěné) | 0.7 | 9/9 perfect, průměr 130,00; 0 glitchů, 0 validačních regenerací |
-| **27 (tato iterace)** | transfer3 ×6 + normal + transfer | **v8 (vestavěné)** | **0.2/0.7** | **7/8 perfect, průměr 128,75; 0× pageOverflow (cíl), 1× známý barevný mód; kolo 239 root-caused + regresní kontrola ve smoke** |
+| 27 | transfer3 ×6 + normal + transfer | v8 (vestavěné) | 0.2/0.7 | 7/8 perfect, průměr 128,75; 0× pageOverflow (cíl), 1× známý barevný mód; kolo 239 root-caused + regresní kontrola ve smoke |
+| **28 (tato iterace)** | transfer3 ×5 + normal ×3 + transfer ×2 | **v9 (vestavěné)** | **0.2/0.7** | **10/10 perfect, průměr 130,00; 0× pageOverflow, 0× featureColor; barevný mód root-caused + klauzole (13)** |
 
-Shrnutí: poslední nedosažený případ (kolo 239) má identifikovanou příčinu (chybějící `overflow-wrap` – text přeteče i po minmax(0,1fr)), je zakódovaná jako regresní kontrola ve smoke a pravidlo v8 ji adresuje obecnou klauzurou; v 8 čerstvých kolech se cílený mód neobjevil ani jednou.
+Shrnutí: poslední známý failure mód (barevný mód – chybějící bazní `.card.featured` barva mimo breakpoint
+query) má identifikovanou příčinu (kolo 258) a je zakódovaný jako obecná klauzole (13) v pravidle v9, které
+je od této iterace vestavěné výchozí; v 10 čerstvých kolech napříč třemi presety a oběma teplotami 10/10
+perfect a ani jeden cílený mód (pageOverflow, featureColor) 0×.
 
 ## Commits
-`83c6f0a` (feat(loop): rule v8 (overflow-wrap clause) + round-239 root cause and smoke regression check) na `loop/czek-coaching` – lokální, driver pushne po accepted; dříve `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `a217a39`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
+`b87d20e` (feat(loop): rule v9 (state-colors-outside-query clause) + 10 fresh perfect rounds) na
+`loop/czek-coaching` – lokální, driver pushne po accepted; dříve `83c6f0a`, `12acf90`, `82aff1d`, `594a7b5`,
+`ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`,
+`b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `a217a39`, `4f07565`, `d0f4aef`, `78885ea`,
+`6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je otevřené příště
-- Více vzorků v8 napříč presety (hlavně transfer3 při 0.2/0.7 a normal při 0.7) na potvrzení, že v8 nedělá regresi a cílený overflow mód dlouhodobě 0×; případně zvážit, jestli vestavěné výchozí ponechat u v8.
-- Známý barevný mód (chybějící bazní `.card.featured` barva – kolo 258, dříve 130/171): candidate obecná klauzole („bazní barva featured karty musi být deklarovaná mimo breakpoint query“) – merit na kolech, kde barevný mód padá.
-- Živý RegRes test validátoru na skutečném novém glitchu zůstává nemožný, dokud model glitch nevytvoří; deterministický test (2/2, 0 FP) je hlavní důkaz.
+- Více vzorků v9 napříč presety (hlavně transfer3 při 0.2/0.7 a normal při 0.7) na potvrzení, že v9 nedělá
+  regresi a cílené módy (pageOverflow, featureColor) dlouhodobě 0×; případně zvážit, jestli vestavěné výchozí
+  ponechat u v9.
+- Přínos klauzole (13) proti skutečné porážce barevným módem zůstává nedoložen, dokud barevný mód znovu
+  nevznikne (je vzácný); až k takovému baru se klauzole otestuje přímo a případně se root-causeuje.
+- Živý RegRes test validátoru na skutečném novém glitchu zůstává nemožný, dokud model glitch nevytvoří;
+  deterministický test (2/2, 0 FP) je hlavní důkaz.
 
-Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující Windows se v repozitáři nejsou.
+Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující
+Windows se v repozitáři nejsou.
