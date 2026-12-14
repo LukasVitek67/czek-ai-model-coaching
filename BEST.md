@@ -6,65 +6,87 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 417, 2026-12-14)
+- Skóre: **130/130** (kolo 420, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-417.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-420.css` (neupravená odpověď modelu)
 
 ```css
-main{
+main {
+  box-sizing: border-box;
   width: min(100vw - 63px, 1120px);
   margin-inline: auto;
   container-type: inline-size;
-  container-name: main;
+  container-name: page;
 }
 
-.hero{
+* { box-sizing: border-box; }
+
+.hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 12px;
   padding: 24px;
+  align-items: center;
 }
 
-.projects{
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-
-.card{
-  background: rgb(218, 234, 224);
-  aspect-ratio: 4 / 3;
-  min-width: 0;
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 6cqi, 3rem);
   overflow-wrap: anywhere;
 }
 
-.card.featured{
+.hero a {
+  justify-self: start;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  background: rgb(218, 234, 224);
+  padding: 16px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured {
   background: rgb(255, 222, 155);
 }
 
-a:focus-visible{
-  outline: 3px solid currentColor;
-  outline-offset: 2px;
-}
-
-@container main (min-width: 540px){
-  .hero{
+@container page (min-width: 540px) {
+  .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
   }
-  .projects{
+
+  .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }
 
-@container main (min-width: 840px){
-  .projects{
+@container page (min-width: 840px) {
+  .projects {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
-  .card.featured{
+
+  .card.featured {
     grid-column: span 2;
   }
 }
