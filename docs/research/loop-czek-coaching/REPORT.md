@@ -1,31 +1,29 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 29)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 30)
 
 ## Co se v této iteraci změnilo
-1. **Barevný mód (klauzole 13) dokázán deterministicky – hlavní otevřená položka judge feedbacku iterace 28:**
-   - **Root cause upředeno:** `submissions/round-258.css` (120/130, 10× featureColor) nemá žádnou bazovou
-     rule `.card.featured { background }` **vůbec** (ani uvnitř query) – featured karta dědí barvu `.card`
-     rgb(208, 232, 222) místo očekávané rgb(252, 220, 180) na všech 10 skrytých šířkách.
-   - **Nový fixture `test/fixtures/round-258-clause13-fix.css`** = round-258.css + jediný diff (bazová rule
-     `.card.featured { background: rgb(252, 220, 180); }` mimo breakpoint query) → **130/130**. Tím je
-     mechanismus klauzule (13) (stavová barva musí být na bazové rule mimo query) doložen přímým A/B měřením,
-     bez čekání na vzácný výskyt barevného módu u modelu.
-   - **Zapojeno do `test/smoke.js`** jako known-failure kontrola: round-258.css musí grádrovat přesně
-     120/130 se 10× featureColor (stejný pattern jako round-239 z iterace 27) + fixture musí dát 130/130.
-   - **`test/smoke-negative.js` rozšířen:** sandbox dostal round-258.css, fixture a stub výsledek 120/130;
-     test zpět **3/3 scénářů** (dřív po přidání kontroly správně spadl na 2/3 – negative test ukázal, že
-     sandbox potřebuje nové soubory, což je přesně его purpose).
-2. **Měření – 5 čerstvých live kol s v9 (kola 275–279):** transfer3 t=0.7 ×2 (275–276), normal t=0.7 (277),
-   transfer t=0.2 (278), transfer2 t=0.2 (279) → **5/5 perfect 130/130**, vše finish=stop, attempts=1,
-   validationRetries=0, rules=v9. **Kontrolní grep:** všech 5 submisí obsahuje `overflow-wrap` i bazovou
-   `.card.featured` barvu mimo query → cílené módy (pageOverflow, featureColor) 0×; **v9 celkem 15/15 perfect**
-   (iterace 28: 10/10 + tato: 5/5), průměr 130,00.
-3. **Testy:** `test/smoke.js` OK – 195 records, 191 clean submisí, glitche 2/2, 0 FP, fixture coverage 4/4
-   (normal=277, transfer=278, transfer2=279, transfer3=276, vše 130/130), known-failure 239 (129/130
-   pageOverflow@320) + known-failure 258 (120/130 10× featureColor) + clause13 fixture 130/130;
-   `test/smoke-negative.js` 3/3.
-4. **Stav worktree:** commit `9f6c499` (`test(loop): deterministic clause-13 fixture from round 258 + 5 fresh
-   perfect v9 rounds`) na `loop/czek-coaching`, strom čistý; push dělá driver. Secrets grep v diffu prázdný,
-   `private/keys.json` do commitu není. BEST.md auto-update (remízy 130 → novější kolo). NOTES.md 120 řádků.
+1. **Novelty search (hlavní focus judge feedbacku iterace 29) – nový tvrdší fixture `transfer4` (varianta `4`):**
+   - Benchmark byl sycený (130/130 na všech 4 presetech), takže místo dalších vzorků vznikla pátá fixture
+     s **úzkým 2-track pásmem**: prahy 700/780 v container prostoru, gutter 56, cap 1080.
+   - Z evidence overwriteván reálný gutter **71 px** (56 + 15 px scrollbar; mainWidth = viewport − 71 na
+     všech existujících presetech), takže hrany prahů leží ve viewport **771/851** a hrana capu v **1151**.
+   - Skryté šířky hustě střídnou obě hrany obou prahů i capu: `[320, 770, 771, 772, 850, 851, 852, 1150, 1151, 1440]`;
+     veřejné vzorky `[600, 800, 1300]` pokrývají všechny tři stavy (1/2/3 tracky + cap).
+   - **Sanity:** reference i codex rekonstrukce grádují na nové fixture **130/130**; hrany fungují
+     (770 → 1 track, 771 → 2 tracky, 850 → 2, 851 → 3 – ověřeno při přegrádování staré submise: 74/130,
+     což je očekávané, protože jde o jiný preset).
+2. **Měření – 4 čerstvá live kola s v9 na transfer4 (kola 280–283):** t=0.7 (280), t=0.2 (281),
+   t=1.0 (282), t=1.2 (283) → **4/4 perfect 130/130**, vše finish=stop, attempts=1, validationRetries=0.
+   Model správně odvodil `min(100vw - 71px, 1080px)`, prahy 700/780 i `overflow-wrap: anywhere`.
+   **Nový failure mód se neobjevil ani při teplotě 1,2** – pravidla v9 generalizují i na nepoužitý
+   layout režim (úzké 2-track pásmo). Benchmark je tak realně sycený napříč pěti presety a teplotami 0.2–1.2.
+3. **Testy:** fixture coverage ve `test/smoke.js` rozšířena na **5/5** (transfer4=283); stub v
+   `test/smoke-negative.js` dostal perfect transfer4 kolo (24) → negative test zpět **3/3**
+     ( mezitím správně spadl na 2/3 – sandbox potřeboval nový preset, přesně jeho purpose).
+   `test/smoke.js` OK – 199 records, 195 clean submisí, glitche 2/2, 0 FP, known-failure 239 + 258 + clause13 fixture.
+4. **Stav worktree:** commit `976daf2` (`feat(loop): add transfer4 fixture (narrow 2-track band 700/780)
+   + 4 perfect v9 rounds`) na `loop/czek-coaching`, strom čistý; push dělá driver. Secrets grep v diffu prázdný,
+   `private/keys.json` do commitu není. Repo BEST.md auto-update (přibyl preset transfer4=130/130, kolo 283).
+   NOTES.md 120 řádků.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -51,30 +49,31 @@
 | 26 | transfer2 + transfer3 | v7 (vestavěné) | 0.7 | 9/9 perfect, průměr 130,00; 0 glitchů, 0 validačních regenerací |
 | 27 | transfer3 ×6 + normal + transfer | v8 (vestavěné) | 0.2/0.7 | 7/8 perfect, průměr 128,75; 0× pageOverflow (cíl), 1× známý barevný mód; kolo 239 root-caused + regresní kontrola ve smoke |
 | 28 | transfer3 ×5 + normal ×3 + transfer ×2 | v9 (vestavěné) | 0.2/0.7 | 10/10 perfect, průměr 130,00; 0× pageOverflow, 0× featureColor; klauzole (13) přidána |
-| **29 (tato iterace)** | transfer3 ×2 + normal + transfer + transfer2 | v9 (vestavěné) | **0.2/0.7** | **5/5 perfect, průměr 130,00 (v9 celkem 15/15); barevný mód dokázán deterministicky fixturem (120/130 → 130/130 jediným diffem)** |
+| 29 | transfer3 ×2 + normal + transfer + transfer2 | v9 (vestavěné) | 0.2/0.7 | 5/5 perfect, průměr 130,00 (v9 celkem 15/15); barevný mód dokázán deterministicky fixturem (120/130 → 130/130 jediným diffem) |
+| **30 (tato iterace)** | **transfer4 (nový – úzké 2-track pásmo 700/780)** | v9 (vestavěné) | **0.2/0.7/1.0/1.2** | **4/4 perfect, průměr 130,00; žádný nový failure mód; fixture coverage 5/5, negative 3/3** |
 
-Shrnutí: poslední známý failure mód (barevný mód) má teraz přímý deterministický důkaz – fixture z kola 258
-s jediným diffem (bazová `.card.featured` barva mimo query) gráduje 130/130, kontroly 120/130 i 130/130 běží
-v smoke a negative test 3/3. v9 má 15/15 perfect live kol napříč čtyřmi presety a oběma teplotami, cílené módy
-(pageOverflow, featureColor) dlouhodobě 0×.
+Shrnutí: novelty search podle judge feedbacku přidal pátý fixture s výrazně jiným layout režimem (úzké
+2-track pásmo, prahy 700/780) a model s pravidly v9 na něm dosáhl 130/130 ve všech čtyřech vzorcích,
+i při teplotě 1,2 – žádné nové failure módy. Cílené módy (pageOverflow, featureColor) dlouhodobě 0×.
 
 ## Commits
-`9f6c499` (test(loop): deterministic clause-13 fixture from round 258 + 5 fresh perfect v9 rounds) na
-`loop/czek-coaching` – lokální, driver pushne po accepted; dříve `b87d20e`, `83c6f0a`, `12acf90`, `82aff1d`,
-`594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`,
-`530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `a217a39`, `4f07565`,
-`d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
+`976daf2` (feat(loop): add transfer4 fixture (narrow 2-track band 700/780) + 4 perfect v9 rounds) na
+`loop/czek-coaching` – lokální, driver pushne po accepted; dříve `9f6c499`, `b87d20e`, `83c6f0a`, `12acf90`,
+`82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`,
+`1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`,
+`a217a39`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je otevřené příště
-- Benchmark je sycený (130/130 everywhere): zvážit, zda objetivo loopu nenaplňuje a namísto dalšího šlikování
-  vzorkůhledat **nové failure módy** (např. atakovat preset mimo stávající fixture, vyšší teplotu, vetsi
-  maxTokens/rozdílenu variantu) nebo uzavírat loop.
-- Více vzorků v9 nad 15/15 je posible, ale hranice užitečnosti statistiky je zrejme presahena; drive priority
-  je novelty search nez li vetsi n.
-- Přínos klauzole (13) je ted dokazan na fixture (mechanimus), nie na realne porazce modelu - live barevny mod
-  stale se neobjevil (vzácny);azu k novemu glitu se root-causeuje.
-- RegRes test validatoru na skutecnem novem glitchu zustava nemozny, dokud model glitch nevytvoří; deterministicky
-  test (2/2, 0 FP) je hlavní dukaz.
+- **Nový failure mód se i po pěti presetech a teplotách 0.2–1.2 nenašel** – pokud loop pokračuje,
+  jediné další novelty kroky jsou extrémnější (prahy velmi blízko k capu, gutter ~0, jiný markup –
+  ten je ale pevný v zadání) nebo **formální uzavření loopu souhrnnou zprávou** (cíl TASK 130/130 je
+  splněn na všech presetech včetně nového transfer4).
+- Více vzorků v9 nad 19/19 perfect má mizivou přidanou hodnotu; statistická hranice užitečnosti je
+  zjevně přesáhnutá.
+- Přínos klauzole (13) je dokázán na fixture (mechanismus), ne na reálné porážce modelu – živý barevný
+  mód se neobjevil (vzácný); až k novému glitu, root-causeovat a přidat known-failure kontrolu do smoke.
+- Regresní test validatoru na skutečném novém glitchu zůstává nemožný, dokud model glitch nevytvoří;
+  deterministický test (2/2, 0 FP) je hlavní důkaz.
 
-Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující
-Windows se v repozitáři nejsou.
+Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy
+vyžadující Windows se v repozitáři nejsou.
