@@ -23,9 +23,14 @@ fs.mkdirSync(path.join(SANDBOX, CACHE_REL), { recursive: true });
 
 // smoke.js + reálná cache glitch submisí (205 useklý začátek, 207 CQ na kontejner,
 // 2 a 348 neuzavřená závorka - iterace 61; sandbox musí mít VŠECHNY mustCatch soubory,
-// jinak pozitive kontrola spadne na „zachyceno 2/4")
+// jinak pozitive kontrola spadne na „zachyceno 2/4"). Iterace 63 (judge 62 bod 2):
+// single source of truth = test/must-catch-glitches.cjs - modul se kopíruje do sandboxu
+// (smoke.js ho odtud require) a copy-loop se řídí jeho klíči, diverze už nemůže vzniknout.
+const MUST_CATCH = require('./must-catch-glitches.cjs');
 fs.copyFileSync(path.join(ROOT, 'test', 'smoke.js'), path.join(SANDBOX, 'test', 'smoke.js'));
-for (const n of ['205', '207', '2', '348']) {
+fs.copyFileSync(path.join(ROOT, 'test', 'must-catch-glitches.cjs'),
+  path.join(SANDBOX, 'test', 'must-catch-glitches.cjs'));
+for (const n of Object.keys(MUST_CATCH)) {
   fs.copyFileSync(path.join(ROOT, 'submissions', `raw-${n}.txt`), path.join(SANDBOX, 'submissions', `raw-${n}.txt`));
 }
 // known-failure regresní kontrola (iterace 27) potřebuje submissions/round-239.css

@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateCss } from '../cssvalidate.mjs';
+// Single source of truth: test/must-catch-glitches.cjs (iterace 63).
+import mustCatch from './must-catch-glitches.cjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SUB = path.join(ROOT, 'submissions');
@@ -26,12 +28,6 @@ const files = fs.readdirSync(SUB).filter((f) => /^raw-\d+\.txt$/.test(f)).sort()
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 // Znamé neúspěšné kolo (score=null v cache recordu, např. prázdná odpověď kolo 96):
 // validátor ho musí taky zachytit, ale do false-positive se nepočítá.
-const mustCatch = {
-  205: 'truncated',
-  207: 'container-query',
-  2: 'unbalanced-parens (finish=length truncation)',
-  348: 'unbalanced-parens (model glyph: repeat(2, minmax(0, 1fr) bez closing `)`)',
-};
 let caught = 0;
 let falsePositives = [];
 const caughtDetail = [];

@@ -1,0 +1,34 @@
+Iteration 63 – single source of truth pro mustCatch glitche (judge 62 bod 2)
+Datum: 2026-12-14, ветva loop/czek-coaching, HEAD před: 1a7b7a7. Živá API volání: 0 (vše lokální).
+
+PROBLÉM (reject iterace 61):
+Seznam known glitch submisí (205 truncated, 207 CQ-na-kontejner, 2 a 348 neuzavřené `()`) byl
+hardcodovaný na TŘECH místech: test/smoke.js (mustCatch), test/css-validation.js (mustCatch),
+test/smoke-negative.js (copy-loop raw souborů do sandboxu). Iterace 61 přidala glitche 2/348 do
+prvních dvou, ale ne do sandboxu → pozitive kontrola „očekáváno zachycení glitchů 2/205/207/348,
+zachyceno 2" → reject.
+
+ŘEŠENÍ:
+Nový modul test/must-catch-glitches.cjs (module.exports = {205, 207, 2, 348}):
+- test/smoke.js: require('./must-catch-glitches.cjs') místo literalu;
+- test/css-validation.js: import mustCatch z téhož modulu;
+- test/smoke-negative.js: modul se kopíruje do sandboxu (smoke.js ho odtud require) a copy-loop
+  raw-<kolo>.txt se řídí Object.keys(modulu) → sandbox automaticky obsahuje VŠECHNY mustCatch
+  soubory; nový glitch se přidá jen do modul a propaguje se všemi třemi spotřebiteli.
+
+MĚŘENÍ PŘED → PO:
+- Suite 9/9 exit 0 PŘED (baseline,commit 1a7b7a7) i PO – čísla identická:
+  smoke: 265 round records, css validace 260 submisí clean, glitche 4/4 zachyceny, 0 FP,
+  fixture coverage 9/9 (normal=336, transfer=278, transfer2=279, transfer3=307, transfer4=283,
+  transfer5=345, transfer6=333, transfer7=350, transfer8=347), known-failure 239=129/130 /
+  258=120/130 / 284=121/130, fixtury clause13/two-track 130/130, focusOutline mutace 120/130.
+- css-validation: raw souboru 265, glitche 4/4, falešné poplachy 0 (identicky před/PO).
+- Skóre modelu se nemění (loop od iterace 32 uzavřen na 130/130); živá kola 0.
+
+MUTAČNÍ (DISKRIMINAČNÍ) KONTROLA – dokazuje, že testy skutečně ČTOU sdílený modul:
+- Dočasně odebrána položka 348 ze sdíleného modulu → node test/css-validation.js exit 1
+  („FALSE POSITIVE kolo 348: unbalanced parentheses… css-validation: FAIL (1)").
+- Obnovena → exit 0 („OK css-validation: glitche 205/207/2/348 zachyceny…").
+- Grep: mimo test/must-catch-glitches.cjs nezůstal žádný hardcodovaný seznam glitchů.
+
+Logy: /tmp/iter63-before-*.log, /tmp/iter63-after-*.log, /tmp/iter63-mutation.log (mazány po iteraci).

@@ -66,12 +66,9 @@ function rawBody(file) {
   const idx = raw.indexOf('\n\n');
   return idx >= 0 ? raw.slice(idx + 2) : raw;
 }
-const mustCatch = {
-  205: 'truncated',
-  207: 'container-query',
-  2: 'unbalanced-parens (finish=length truncation)',
-  348: 'unbalanced-parens (model glyph: repeat(2, minmax(0, 1fr) bez closing `)`)',
-};
+// Single source of truth: test/must-catch-glitches.cjs (iterace 63) - smoke-negative.js
+// kopíruje tento modul i raw submise podle jeho klicu do sandboxu.
+const mustCatch = require('./must-catch-glitches.cjs');
 let caught = 0;
 let falsePositives = 0;
 let validated = 0;
