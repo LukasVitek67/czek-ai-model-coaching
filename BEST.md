@@ -6,21 +6,71 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 229, 2026-12-14)
+- Skóre: **130/130** (kolo 245, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-229.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-245.css` (neupravená odpověď modelu)
 
 ```css
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { width: min(calc(100vw - 63px), 1120px); margin-inline: auto; container-type: inline-size; container-name: studio; }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px; }
-.projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.card { aspect-ratio: 4 / 3; min-width: 0; overflow-wrap: anywhere; background: rgb(218, 234, 224); }
-.featured { background: rgb(255, 222, 155); }
-:focus-visible { outline: 3px solid #111; }
-@container studio (inline-size >= 540px) { .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 48px; } .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
-@container studio (inline-size >= 840px) { .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .featured { grid-column: span 2; } }
+main {
+  container-type: inline-size;
+  container-name: page;
+  width: min(100vw - 63px, 1120px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+  padding: 24px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  background-color: rgb(218, 234, 224);
+  overflow-wrap: anywhere;
+}
+
+.card.featured {
+  background-color: rgb(255, 222, 155);
+}
+
+:focus-visible {
+  outline: 3px solid #111827;
+}
+
+@container page (min-width: 540px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (min-width: 840px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
 ```
 
 ## preset: transfer
@@ -140,13 +190,16 @@ main {
 
 ## preset: transfer3
 
-- Skóre: **130/130** (kolo 244, 2026-12-14)
+- Skóre: **130/130** (kolo 246, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-244.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-246.css` (neupravená odpověď modelu)
 
 ```css
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
 main {
-  box-sizing: border-box;
   width: min(100vw - 71px, 1000px);
   margin-inline: auto;
   container-type: inline-size;
@@ -158,6 +211,23 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid rgb(20, 60, 50);
+  outline-offset: 3px;
 }
 
 .projects {
@@ -169,18 +239,16 @@ main {
 }
 
 .card {
-  min-width: 0;
   aspect-ratio: 4 / 3;
-  background: rgb(208, 232, 222);
+  min-width: 0;
+  min-height: 0;
   overflow-wrap: anywhere;
+  word-break: break-word;
+  background: rgb(208, 232, 222);
 }
 
-.featured {
+.card.featured {
   background: rgb(252, 220, 180);
-}
-
-a:focus-visible {
-  outline: 3px solid currentColor;
 }
 
 @container page (min-width: 520px) {
@@ -202,7 +270,7 @@ a:focus-visible {
     gap: 24px;
   }
 
-  .featured {
+  .card.featured {
     grid-column: span 2;
   }
 }

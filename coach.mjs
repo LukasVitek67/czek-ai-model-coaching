@@ -3,6 +3,7 @@
 // Zadne cilove CSS, zadne skryte sirky, zadne vysledky graderu v prvnim promptu.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { validateCss } from './cssvalidate.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -122,28 +123,46 @@ async function callModel(messages, model) {
 }
 
 // finish_reason=length znamena useklou odpoved. Pri prvnim useknutí doplníme pokracovanim
-// (max 3 pokusy), vysledny text spojíme a v record ulozime pocet pokusu.
+// (max 3 pokusu), vysledny text spojíme a v record ulozime pocet pokusu.
+// Od iterace 21 validujeme i vysledek staticky (cssvalidate.mjs): useklý začátek CSS nebo
+// container query cílená na kontejner samotný (glitche kol 205/207) spustí regeneraci
+// odpovedi od začátku (max 1 validation retry); citac pokusu sleduje vsechny API volani.
 const MAX_ATTEMPTS = 3;
+const MAX_VALIDATION_RETRIES = 1;
 async function generateWithRetry(prompt, model) {
   let messages = [{ role: 'user', content: prompt }];
-  let full = '';
   let reported = model;
   let finish = null;
   let attempts = 0;
-  while (attempts < MAX_ATTEMPTS) {
-    attempts++;
-    const r = await callModel(messages, model);
-    reported = r.reported;
-    finish = r.finish;
-    full += r.text;
-    if (finish !== 'length') break;
+  let validationRetries = 0;
+  for (;;) {
+    let full = '';
+    let tokenAttempts = 0;
+    while (tokenAttempts < MAX_ATTEMPTS) {
+      attempts++;
+      tokenAttempts++;
+      const r = await callModel(messages, model);
+      reported = r.reported;
+      finish = r.finish;
+      full += r.text;
+      if (finish !== 'length') break;
+      messages = [
+        ...messages,
+        { role: 'assistant', content: r.text },
+        { role: 'user', content: 'Your previous reply was cut off by the token limit. Continue exactly where it stopped, without repeating anything already sent. Reply with the remaining CSS only.' },
+      ];
+    }
+    const problems = validateCss(extractCss(full));
+    if (!problems.length || validationRetries >= MAX_VALIDATION_RETRIES) {
+      return { text: full, finish, reported, attempts, validationRetries, validationErrors: problems };
+    }
+    validationRetries++;
     messages = [
       ...messages,
-      { role: 'assistant', content: r.text },
-      { role: 'user', content: 'Your previous reply was cut off by the token limit. Continue exactly where it stopped, without repeating anything already sent. Reply with the remaining CSS only.' },
+      { role: 'assistant', content: full },
+      { role: 'user', content: `Your previous reply was not usable CSS: ${problems.join('; ')}. Reply again from the very beginning with one complete, valid stylesheet. CSS only - no prose, no markdown fences.` },
     ];
   }
-  return { text: full, finish, reported, attempts };
 }
 
 function extractCss(text) {
@@ -236,12 +255,12 @@ async function main() {
   const prompt = buildPrompt(publicRows());
   if (dryRun) { console.log(prompt); return; }
 
-  const { text, finish, reported, attempts } = await generateWithRetry(prompt, model);
+  const { text, finish, reported, attempts, validationRetries, validationErrors } = await generateWithRetry(prompt, model);
   const css = extractCss(text);
 
   const subDir = path.join(ROOT, 'submissions');
   fs.mkdirSync(subDir, { recursive: true });
-  fs.writeFileSync(path.join(subDir, `raw-${round}.txt`), `finish_reason: ${finish} attempts: ${attempts}\n\n` + text);
+  fs.writeFileSync(path.join(subDir, `raw-${round}.txt`), `finish_reason: ${finish} attempts: ${attempts} validationRetries: ${validationRetries}\n\n` + text);
 
   // Neuspesne kolo (prazdna odpoved, napr. 512 tokenu - reasoning seze vse) se TAKÉ zapisuje
   // do recordu (score=null), ať je okrajovy primer dohledatelny; updateBest() ho prechodi.
@@ -265,7 +284,11 @@ async function main() {
   const record = {
     round, date: new Date().toISOString(), preset: PRESET,
     requestedModel: model, reportedModel: reported,
-    settings: { temperature: TEMPERATURE, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no', rules: rulesName || null, finishReason: finish, attempts },
+    settings: {
+      temperature: TEMPERATURE, maxTokens: MAX_TOKENS, coaching: coaching ? 'yes' : 'no',
+      rules: rulesName || null, finishReason: finish, attempts, validationRetries,
+      ...(validationErrors.length ? { validationErrors } : {}),
+    },
     coaching: coaching || null,
     score: result ? { points: result.points, total: result.total } : null,
     errorCount: result ? result.errors.length : null,
