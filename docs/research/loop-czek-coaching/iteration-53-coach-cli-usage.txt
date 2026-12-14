@@ -1,0 +1,46 @@
+EVIDENCE – iterace 53: coach.mjs usage output + guard proti neznámým flagům
+(open item iterace 52; judge 52 bod 2: "Přidat do coach.mjs usage output a guard proti
+neznmým flagům, měřitelné exit code + nápovědou")
+
+PŘED (stav k HEAD 6db6cf7, doloženo iterací 52 a potvrzeno nég. kontrolou této iterace):
+- coach.mjs zná jen flagy přes args.indexOf/includes; cokoliv jiného tichem ignoruje.
+- `node coach.mjs --help` => exit 0 a SPUŠTÍ PLATNÉ NORMÁLNÍ KOLO (t=0.2, rules=v10).
+  Důkaz z iterace 52: plánované kolo 335 spustil právě příkaz `node coach.mjs --help`
+  (viz iteration-52-live-round.txt, "POZNAMKA K SPUSTĚNÍ").
+- Důkaz z nég. kontroly iterace 53: se starým coach.mjs (git show HEAD:coach.mjs) test
+  test/coach-cli.js spawnul 4 reálná placená kola (round-336..339, raw-336..339 + CSS +
+  results záznamy) dřív, než failnul na kontrole počtu round souborů (exit 1).
+  Vedlejší produkty iterace 53 NEJSOU benchmark kola a byly smazány (rm round-336..339
+  ve cache/submissions/results, BEST.md git checkout); count round souborů se po úklidu
+  vrátil na původní stav a git status potvrzuje, že commit mění jen zamýšlené soubory.
+
+PO (po úpravě coach.mjs – Usage + VALUE_FLAGS/BOOL_FLAGS guard hned za parse args):
+- `node coach.mjs --help`  => exit 0, stdout = usage ("Použití: node coach.mjs", 8 řádků
+  options + prostředí), 0 nových round souborů.
+- `node coach.mjs -h`      => exit 0 + usage.
+- `node coach.mjs --totally-unknown-flag` => exit 2, stderr "neznámý flag" + usage.
+- `node coach.mjs --rules` (bez hodnoty)  => exit 2, stderr "vyžaduje hodnotu" + usage.
+- `node coach.mjs --dry-run` => exit 0, prompt 6558 B na stdout, žádné soubory.
+- Kontrola side-effect: počet round souborů (cache+submissions+results) 1002 -> 1002
+  napříč všemi spiny testu.
+- Legitimní flagy (--coaching/--rules/--model/--round s hodnotou, --dry-run, --no-cache,
+  --refresh-best) se chovají jako před; guard je aditivní (známé flagy nemaže).
+
+TEST (nový test/coach-cli.js, začleněn do test/core-tests.json 6 -> 7):
+- PASS s novým coach.mjs: exit 0, hlášení "round souborů 1002 -> 1002 (beze změny)".
+- Nég. kontrola: se starým coach.mjs (HEAD) test FAIL exit 1 (viz před – 4 placená kola).
+  Po obnovení nového coach.mjs test exit 0.
+
+SUITE (core-tests.json, 7 testů, vše exit 0):
+- smoke: 251 rec, coverage 7/7 (normal=335 transfer=278 transfer2=279 transfer3=307
+  transfer4=283 transfer5=327 transfer6=333), known-fail: 239 129/130 pageOverflow@320,
+  258 120/130 10x featureColor, 284 121/130 chybí 2-track stav;
+  clause13/two-track fixtury 130/130, focusOutline mutace 2px -> 120/130; css validace
+  247 clean, glitche 2/2, 0 FP. Čísla identická s iterací 52.
+- smoke-negative 3/3, grader-fallback 3/3, css-validation OK, evidence-cache 7/7,
+  prompt-hygiene 7/7, coach-cli PASS. Celkem 7/7 exit 0.
+
+ŽIVÁ KOLA: tato iterace negenerovala žádné (jen guard/usage + test); skóre benchmarku se
+nemění (130/130, uzavřeno od iterace 32). Repo BEST.md (auto-generovaný per-preset report)
+tento commit nemění – ověřeno git status (mění se jen coach.mjs, test/core-tests.json,
+test/coach-cli.js, tato evidence).

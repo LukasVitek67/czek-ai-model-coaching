@@ -27,6 +27,45 @@ const opt = (name, dflt) => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : dflt;
 };
+// Usage + guard proti neznámým flagům (open item iterace 52, judge 52 bod 2): drive `--help`
+// flag nebyl znam a coach.mjs ho tichem preskocil a spustil platne Normální kolo. Ted:
+// --help/-h -> usage na stdout a exit 0; neznamy flag nebo flag bez hodnoty -> err + usage, exit 2.
+const USAGE = [
+  'Použití: node coach.mjs [options]',
+  '',
+  'Spustí jedno kolo coachingu: prompt z fixture -> lokální Strata model -> CSS -> grader',
+  '-> results/round-N.json (cache v docs/research/loop-czek-coaching/).',
+  '',
+  'Options:',
+  '  --coaching <text>   nahradí vestavěná pravidla vlastním textem (escape hatch)',
+  '  --rules <name>      vestavěná pravidla (v5..v10); výchozí v10, přepíše CZEK_COACH_RULE',
+  '  --model <id>        model na Strata API (výchozí první z /v1/models)',
+  '  --round <n>         číslo kola (výchozí: max ze submissions/cache + 1)',
+  '  --dry-run           vypíše prompt a skončí (bez volání modelu)',
+  '  --no-cache          vynutí obnovení veřejných pozorování z graderu (--evidence)',
+  '  --refresh-best      přegeneruje BEST.md z existujících kol (bez volání modelu)',
+  '  --help, -h          tato nápověda (exit 0)',
+  '',
+  'Prostředí: CZEK_COURSE_TRANSFER (fixture 0-6), CZEK_STRATA_URL, CZEK_COACH_RULE,',
+  '  CZEK_GRADER_TIMEOUT_MS. Neznámý flag končí chybou (exit 2), aby omylem neběhalo placené kolo.',
+].join('\n');
+const VALUE_FLAGS = new Set(['--coaching', '--rules', '--model', '--round']);
+const BOOL_FLAGS = new Set(['--dry-run', '--no-cache', '--refresh-best', '--help', '-h']);
+if (args.includes('--help') || args.includes('-h')) { console.log(USAGE); process.exit(0); }
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (!a.startsWith('-')) continue;
+  if (VALUE_FLAGS.has(a)) {
+    if (!args[i + 1] || args[i + 1].startsWith('-')) {
+      console.error(`coach.mjs: ${a} vyžaduje hodnotu.\n\n${USAGE}`);
+      process.exit(2);
+    }
+    i++;
+  } else if (!BOOL_FLAGS.has(a)) {
+    console.error(`coach.mjs: neznámý flag "${a}" – tichý běh výchozího kola by byl nechtěný placený experiment.\n\n${USAGE}`);
+    process.exit(2);
+  }
+}
 // Ulozene nahradni pravidla (obecne, bez ciloveho CSS a skrytych sirek). v5 = vychozi od iterace 17
 // (20/20 perfect na transferu t=0.2 i 0.7, bezztrátová regrese na transfer3 3/3); v6/v7 z iterace 18
 // cilí na cardColor/1-sloupcovy stav/spatny gutter - v7 16/18 perfect, recommended. Znění viz

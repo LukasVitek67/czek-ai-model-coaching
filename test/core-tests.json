@@ -5,6 +5,7 @@
     "test/grader-fallback.js",
     "test/css-validation.js",
     "test/evidence-cache.js",
-    "test/prompt-hygiene.js"
+    "test/prompt-hygiene.js",
+    "test/coach-cli.js"
   ]
 }
