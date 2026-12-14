@@ -41,7 +41,7 @@ stejný minimální verifikační pattern jako it. 100–110.
 ## 8. Kritéria incidentu — 6/6 NE
 
 1. Skóre: kola 445/446/447 semuanya **130/130** (strop od it. 32), `gradeOutputHash 6426ea60…` == baseline u všech 3, settings maxTokens 8192 / finishReason=stop / attempts=1 / validationRetries=0, errorCount=0.
-2. Fixture drift: sha256(grade.cjs) `f7e9c3bb…` == fixtureHash ve 13 evidence souborech (jediná unikátní hodnota).
+2. Fixture drift: sha256(grade.cjs) `f7e9c3bb…` == fixtureHash ve 12 evidence-*.json souborech (jediná unikátní hodnota). [oprava dle judge 111 bod 3: původně „13", správně 12 cache evidence JSON]
 3. Suite fail: ne (11/11 exit 0, čísla bez driftu).
 4. Validátor fail-open: ne (glitche 5/5 zachyceny, 0 FP).
 5. Strata API: `/v1/models` → **200**.
