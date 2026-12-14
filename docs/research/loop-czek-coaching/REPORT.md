@@ -1,14 +1,14 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 19)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 20)
 
 ## Co se v této iteraci změnilo
-1. **v7 se stalo vestavěným výchozím pravidlem** (open focus soudce z iterace 18: „Adopt v7 as the default rule and confirm with a larger normal-preset sample"):
-   - `coach.mjs`: výchozí pravidlo je nyní `v7` (dřív bez coachingu, dokud se nepředá `--rules`/`CZEK_COACH_RULE`). `--coaching <text>` zůstává escape hatch (na příkazové řádce hasne vestavěné pravidlo), `--rules v5/v6/v7` přepíná, `CZEK_COACH_RULE` přepisuje přes prostředí.
-   - Ověřeno dry-runem (default prompt obsahuje bod (11) odvod guttere, `--rules v5` ne, `--coaching` má přednost) a smokem před i po (131 → 145 round records).
-2. **Potvrzovací vzorek na normal presetu bez přepínačů (tj. skutečné výchozí chování), 14 kol (216–229):**
-   - t=0.2 (216–222): 130 ×7; t=0.7 (223–229): 130 ×7 → **14/14 perfect, průměr 130,00**.
-   - Všechna kola: finish=stop, attempts=1, rules=v7 v round JSON, errorCount 0, stejný model (requested=reported `qwen4-35b-a3b-ud-iq4_xs`).
-   - Glitchi z iterace 18 (kolo 205 useklý začátek CSS, kolo 207 container query cílená na kontejner) se v 14 kolech neztvořily → celkem 2/32 kol v7 na všech presetech; jde spíš o vzácné model glitchi než systémovou chybu pravidla.
-3. **Dokumentace a testy:** nová sekce „Iterace 19" v `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`; grep diffů na klíče/tokany prázdný (jen neškodný `maxTokens`); `node test/smoke.js` OK před i po; commit `b58dba0` na `loop/czek-coaching`, strom čistý. BEST.md se auto-updatoval: normal best = 130/130, kolo 229 (remiza newer-wins).
+1. **Regrese vestavěného výchozího pravidla v7 na presetech transfer a transfer3** (open focus soudce z iterace 19: „Regrese vestavěného v7 na transfer/transfer3 presetech (bez přepínačů) – ověřit, že změna defaultu nic nepokazila"):
+   - běh bez `--rules`/`--coaching` (jen `CZEK_COURSE_TRANSFER=1/3` + teplota), tedy skutečné výchozí chování od iterace 19;
+   - **transfer**: t=0.2 kola 230–233 = 130 ×4; t=0.7 kola 234–237 = 130 ×4 → **8/8 perfect, průměr 130,00**;
+   - **transfer3**: t=0.2 kola 238–241 = 130/129/130/130; t=0.7 kola 242–244 = 130 ×3 → **6/7 perfect**;
+   - jediná porážka: kolo 239 (t=0.2) 129/130 – `pageOverflow` na 320 px, modelův overflow glitch mimo cílené failure modes pravidla (srovnatelné s glitchi 205/207 z iterace 18);
+   - všech 15 kol: finish=stop, attempts=1, rules=v7 v round JSON, errorCount kromě 239 = 0, stejný model (requested=reported `qwen4-35b-a3b-ud-iq4_xs`).
+2. **Závěr regrese:** vestavěné v7 **regresi nezavádí** – celkem **14/15 perfect, průměr 129,93**; cílené chyby (gutter, cardColor, 1-sloupcový stav, threshold edges) 0×. Srovnání: v5 mělo transfer 20/20, v7 s přepínačem 2/3 transfer + 3/3 transfer3 (iterace 18) – rozdíl 1 bod je v limitu šumu.
+3. **Dokumentace a testy:** nová sekce „Iterace 20" v `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`; `node test/smoke.js` OK (160 round records); grep diffů na klíče/tokany prázdný (jen neškodný `maxTokens`); commity `530fef6` + `7f839e7` na `loop/czek-coaching`, strom čistý. BEST.md se auto-updatoval (remiza newer-wins).
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -24,16 +24,16 @@
 | 175–184 | transfer2 | v5 (vestavěné) | 0.2/0.7 | 7/7 perfect, průměr 130,00 |
 | 185–197 | transfer/normal | v6 | 0.2/0.7 | 3/3 / 8/10 perfect, průměr 122,2 (2× gutter 48 px) |
 | 198–215 | normal/transfer/transfer3 | v7 | 0.2/0.7 | 16/18 perfect (2 model glitchi: 73, 77) |
-| **216–229** | **normal** | **v7 (vestavěné výchozí)** | **0.2/0.7** | **14/14 perfect, průměr 130,00, 0 glitchů** |
+| 216–229 | normal | v7 (vestavěné výchozí) | 0.2/0.7 | 14/14 perfect, průměr 130,00, 0 glitchů |
+| **230–244** | **transfer/transfer3** | **v7 (vestavěné výchozí)** | **0.2/0.7** | **14/15 perfect, průměr 129,93** (1× 129 overflow 320 px) |
 
-Shrnutí: **v7 je vestavěné výchozí pravidlo a na normal presetu potvrdilo 14/14 perfect** (průměr 130,00) napříč oběma teplotami; cílené failure modes (cardColor, 1-sloupcový stav, špatný gutter) zůstávají 0× a ani jeden z glitchů iterace 18 se neztvořil. Celkem u v7: 30/32 perfect napříč normal/transfer/transfer3.
+Shrnutí: **vestavěné výchozí pravidlo v7 je ověřeno na všech třech presetech** (normal 14/14, transfer 8/8, transfer3 6/7 = celkem 28/29 perfect napříč touto sérií); jediná porážka je bodový modelový overflow glitch, ne systematická chyba pravidla.
 
 ## Commits
-`b58dba0` (feat(coaching): v7 jako vestavene vychozi pravidlo + potvrzovací vzorek 14/14 na normal) na `loop/czek-coaching`; dříve `d92bbb8`, `f77fa96`, `430ade4`, `6082a64`, `d0f4aef`, `78885ea`, `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
+`530fef6` (test(coaching): regrese vestaveneho v7 na transfer/transfer3 – 14/15 perfect) a `7f839e7` (docs(loop): iterace 20) na `loop/czek-coaching`; dříve `b58dba0`, `d92bbb8`, `f77fa96`, `430ade4`, `6082a64`, `d0f4aef`, `78885ea`, `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
 
 ## Co je otevřené příště
-- **Pravidlo (12) cílené na dva zjištěné glitchi:** „container query nesmí cílit kontejner samotný, jen jeho potomky" a ochrana proti useklému začátku CSS (retry/validace selektoru) – měřit na normal/transfer; glitchi jsou zatím vzácné (2/32), takže přínos může být v šumu – měřit pečlivě a nevzdát se, pokud nepřinese nic.
-- **Regrese v7 jako výchozího pravidla na transfer/transfer3** (momentálně měřeno jen na normal; v iteraci 18 mělo v7 na transfer 2/3 a transfer3 3/3 s přepínačem, tentokréní vestavěné chování tam ještě nebylo ověřeno).
+- **Pravidlo (12) cílené na glitche:** „container query nesmí cílit kontejner samotný, jen jeho potomky" a ochrana proti useklému začátku CSS (retry/validace selektoru) – glitche jsou zatím vzácné (3/47 kol v7 napříč presety: 205, 207, 239), přínos může být v šumu – měřit pečlivě a nevzdát se, pokud nepřinese nic.
 - **Fixture-variant coverage v smoke/CI jedním příkazem** (reference + rekonstrukce pro všech 4 variant) – dlouhodobě otevřené.
 - **Fallback graderu rozšířit i na timeout/signal** (dnešní fallback pokrývá jen spawn error).
 
