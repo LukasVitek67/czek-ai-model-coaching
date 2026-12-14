@@ -1,24 +1,26 @@
-iteration: 79
+iteration: 80
 branch: loop/czek-coaching
-commit: bcb79f8 — `docs(loop): iteration 79 - formalize CLOSED status and incident criteria (judge 78)`
-unpushed: 1 (bcb79f8; push dělá driver) | working tree: čistý | secret-scan diff čistý (jen „maxTokens“ řádky); klíče nespotřebovány; externí API: 0
+commit: d1d34e4 — `docs(loop): iteration 80 - monitoring check, no incident, loop stays CLOSED`
+unpushed: 1 (d1d34e4; push dělá driver) | working tree: čistý | secret-scan diff čistý; klíče nespotřebovány; externí API: 0; živá kola: 0
 
-## Splněný open item judge 78 (formální rozhodnutí o stavu smyčky)
-Pravidla smyčky zakazují ptát se uživatele, takže iterace 79 rozhodla sama a zdokumentovala:
-- **Rozhodnutí CLOSED:** smyčka je funkčně uzavřená — strop 130/130 od iterace 32, pravidla v11 vychozí, generalizace dokázána na 12 fixturách, suite 10/10, validátor/attempt-preservation/evidence-cache/grader-fallback ověřené naživo. Důsledek: **žádné další umělé iterace** (žádné nové fixture geometrie, stres batche, teplotní sweepy); jediná povolená aktivita je monitorovací kolo při incidentu nebo na žádost uživatele. O PR na main dělá uživatel.
-- **Kritéria incidentů** (6 bodů: regrese skóre pod 130/130 s defaultem, finish≠stop/attempts>3×(1+vr), hash drift ≠ `6426ea60…`, suite fail nebo nový glitch třída mimo must-catch-glitches.cjs, fail-open validátoru, fixture drift, nedostupnost Strata API) + reakční protokol (reprodukce na cache, bisekce dle iterace 61, mustCatch i do smoke-negative sandboxu dle ponaučení 62). Dokument: `docs/research/loop-czek-coaching/loop-status-and-incident-criteria.md`.
-- **Měření před uzavřením:** monitorovací kolo **420** (normal preset, default `env -u CZEK_MAX_TOKENS -u CZEK_TEMPERATURE`) = **130/130**, kategorie {}, errorCount 0, maxTokens=8192, attempts=1, vr=0, gradeOutputHash `6426ea60…` == baseline; BEST.md auto-refresh (normal best 417→420, tie-break novější). **Suite 10/10 PASS**; smoke 335 round records, 327 submisí clean, glitche 4/4 zachyceny, 0 FP, fixture coverage 12/12 (normal=420).
-- Změny v commitu bcb79f8 (5 souborů, +297/−23): status dokument, evidence round-420.json, raw-420.txt + round-420.css, BEST.md. Živá kola: 1.
+## Iterace 80 — monitorovací check (smyčka CLOSED, žádná umělá iterace)
+Dle rozhodnutí iterace 79 (CLOSED) a kritérií incidentů (`docs/research/loop-czek-coaching/loop-status-and-incident-criteria.md`) byla provedena jen lehká monitorovací passes, bez změny skriptů a bez živých kol:
+- **Git stav:** HEAD cea0325 == origin/loop/czek-coaching (driver pushnul accepted commit iterace 79), working tree čistý; main == origin/main (f844317) nedotčen.
+- **Suite 10/10 PASS** (smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability, attempt1-preservation); glitche 4/4 zachyceny, 0 FP, fixture coverage 12/12.
+- **6 kritérií incidentu — všechna NE:** (1) skóre 130/130 (kolo 420 default, suite přegraduje fixture sady); (2) finish=stop, attempts=1, vr=0 (round-419/420); (3) gradeOutputHash `6426ea60…` == baseline; (4) suite PASS, žádný nový glitch; (5) validátor fail-close (css-validation PASS, mustCatch single source 4/4); (6) fixtureHash == sha256(grade.cjs) (evidence-cache PASS).
+- **Strata API dostupná:** GET /v1/models → 200, model `qwen4-35b-a3b-ud-iq4_xs` loaded, context 131 072. Reziduální CZEK_* env prázdný.
+- **Změny:** jen evidence `docs/research/loop-czek-coaching/iteration-80-monitoring-check.txt` (commit d1d34e4, +19/−0) a append do loops/NOTES.md (driver-side). Skóre se nemění — strop 130/130 od iterace 32.
 
-## Souhrn předchozího stavu (iterace 76–78, z BEST.md)
-- Iterace 78: obnovení a ověření výchozího rozpočtu po max_tokens stressu — reziduální env prázdný, 3 živá kola s defaultem (417–419) = 3/3 perfect, attempts=1, vr=0, hash baseline; suite 10/10.
-- Iterace 77: zachování rejected odpovědí (`raw-N.attemptK.txt`) doloženo naživo — kolo 416 (576 tokenů) validátor reálně chytil „unbalanced parentheses", vr=1, attempt1 ≠ finální, regenerace 130/130.
+## Souhrn předchozího stavu (iterace 76–79, z BEST.md)
+- Iterace 79: formální rozhodnutí CLOSED + kritéria incidentů; monitorovací kolo 420 = 130/130, hash 6426ea60… == baseline; suite 10/10; BEST auto-refresh (normal best 420). Commit bcb79f8.
+- Iterace 78: obnovení výchozího rozpočtu po max_tokens stressu — 3 živá kola s defaultem (417–419) = 3/3 perfect, attempts=1, vr=0, hash baseline.
+- Iterace 77: zachování rejected odpovědí (`raw-N.attemptK.txt`) doloženo naživo — kolo 416, validátor reálně chytil „unbalanced parentheses", vr=1, regenerace 130/130.
 - Iterace 76: `generateWithRetry` vrací `rejected`, main() je ukládá; offline test 4/4 (core 9→10).
 - Generalizace dokázána na 12 fixturách (transfer2–11 + fixtures), v11 = výchozí pravidla.
 
 ## Stav a open next
-- Smyčka je **CLOSED** (rozhodnutí iterace 79): strop 130/130, kritéria incidentů formální; další iterace jen při incidentu podle dokumentu, jinak idle.
-- Open (driver): push bcb79f8 + accepted report, patch report-before.md generování v iterateWork, objemový cap ~120 kB na diff.txt (dlouhodobé eskalace).
-- Open (uživatel): otevřít PR na main (uzavření úkolů smyčky) — smyčka sama neposílá PR.
+- Smyčka je **CLOSED**: incident v iteraci 80 nenastal, žádná další umělá iterace; jediná povolená aktivita je monitorovací kolo při incidentu nebo na žádost uživatele.
+- Open (driver): push d1d34e4 + accepted report, patch report-before.md generování v iterateWork, objemový cap ~120 kB na diff.txt (dlouhodobé eskalace).
+- Open (uživatel): otevřít PR na main a formálně retire-smyčku dle CLOSED dokumentu — smyčka sama neposílá PR.
 - Raw prvního pokusu kola 406 zůstává ztracen (data před opravou); od iterace 77 funkce doložena naživu (416).
-- Živá kola iterace 79: 1; externí API: 0; klíče nespotřebovány.
+- Živá kola iterace 80: 0; externí API: 0; klíče nespotřebovány.
