@@ -649,23 +649,15 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 
 ## preset: transfer6
 
-- Skóre: **130/130** (kolo 333, 2026-12-14)
+- Skóre: **130/130** (kolo 430, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-333.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-430.css` (neupravená odpověď modelu)
 
 ```css
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-}
-
 main {
+  container-type: inline-size;
   width: min(100vw - 71px, 880px);
   margin-inline: auto;
-  container-type: inline-size;
-  container-name: page;
 }
 
 .hero {
@@ -673,15 +665,6 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: 2rem;
-}
-
-.hero a {
-  color: inherit;
 }
 
 .projects {
@@ -692,36 +675,34 @@ main {
 
 .card {
   aspect-ratio: 4 / 3;
-  background: rgb(223, 229, 246);
-  padding: 16px;
+  background-color: rgb(223, 229, 246);
   overflow-wrap: anywhere;
-  min-width: 0;
 }
 
 .card.featured {
-  background: rgb(251, 213, 188);
+  background-color: rgb(251, 213, 188);
 }
 
-a:focus-visible,
-.card:focus-visible {
-  outline: 3px solid currentColor;
+a:focus-visible {
+  outline: 3px solid rgb(251, 213, 188);
+  outline-offset: 2px;
 }
 
-@container page (min-width: 620px) {
+@container (min-width: 620px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
   }
 
   .projects {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container page (min-width: 880px) {
+@container (min-width: 880px) {
   .projects {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
 
@@ -733,29 +714,130 @@ a:focus-visible,
 
 ## preset: transfer7
 
-- Skóre: **150/150** (kolo 364, 2026-12-14)
+- Skóre: **150/150** (kolo 429, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-364.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-429.css` (neupravená odpověď modelu)
 
 ```css
-:root{--feature:rgb(250, 214, 165);--card:rgb(210, 228, 240);--hover:rgb(180, 214, 198);--active:rgb(255, 190, 140);}
-body{margin:0;font-family:sans-serif;}
-main{box-sizing:border-box;width:min(100vw - 56px, 1040px);margin-inline:auto;container-type:inline-size;}
-.hero{display:grid;grid-template-columns:1fr;gap:12px;padding:24px;background:#eee;}
-.hero h1{margin:0;font-size:2rem;}
-.hero a:focus-visible{outline:3px solid currentColor;}
-.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
-.card{background:var(--card);aspect-ratio:4/3;overflow-wrap:anywhere;padding:12px;box-sizing:border-box;}
-.card.featured{background:var(--feature);}
-.card:hover{background:var(--hover);}
-.card:active{background:var(--active);}
-@container (min-width:560px){
-.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:48px;}
-.projects{grid-template-columns:repeat(2,minmax(0,1fr));}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
-@container (min-width:880px){
-.projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
-.card.featured{grid-column:span 2;}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f7f7f5;
+  color: #1c1c1c;
+}
+
+main {
+  container-type: inline-size;
+  container-name: page;
+  width: min(100vw - 56px, 1040px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4cqi, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  justify-self: start;
+  display: inline-block;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: #1c1c1c;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.hero a:hover {
+  background: rgb(180, 214, 198);
+  color: #1c1c1c;
+}
+
+.hero a:active {
+  background: rgb(255, 190, 140);
+  color: #1c1c1c;
+}
+
+a:focus-visible {
+  outline: 3px solid #1c1c1c;
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgb(210, 228, 240);
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.card.featured {
+  background: rgb(250, 214, 165);
+}
+
+.card:hover {
+  background: rgb(180, 214, 198);
+}
+
+.card:active {
+  background: rgb(255, 190, 140);
+}
+
+@container page (min-width: 560px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
 }
 ```
 
