@@ -1,13 +1,15 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 21)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 22)
 
 ## Co se v této iteraci změnilo
-1. **Statická validace CSS namísto pravidla (12)** (open focus soudce z iterací 19/20: „glitche – container query na kontejner, useklý začátek CSS"):
-   - nový `cssvalidate.mjs`: detekuje (a) **useklý začátek CSS** (`}` dřív než první `{`, nebo deklarace před prvním selektorem – glitch kola 205) a (b) **container query cílenou na kontejner samotný** (selektor `main` uvnitř `@container` bloku – CQ platí jen pro potomky; glitch kola 207);
-   - `coach.mjs` po vygenerování validuje a při chybové validaci **regeneruje odpověď od začátku** (max 1 retry); round JSON zaznamenává `settings.validationRetries` / `validationErrors`; hlavička raw souboru obsahuje `validationRetries`;
-   - nový test `test/css-validation.js` (samostatný, behem loop kontrol): **2/2 známých glitchů zachyceno** (kola 205, 207), **0 falešných poplachů na 159 raw submisí** (jediné další flagy = známé neúspěšné kolo 96 s prázdnou odpovědí – správně), **5/5 unit kontrol** (včetně legitimního `main .hero` uvnitř CQ, který se neflaguje).
-2. **Sanity měření na živých kolech:** kolo 245 (normal) a 246 (transfer3), t=0.2, vestavěné pravidlo v7: **130/130 a 130/130**, finish=stop, attempts=1, validationRetries=0 – integrace nic nepokazila a glitche se v těchto kolech neobjevily.
-3. **Závěr:** promptová věta „pravidlo (12)" v COACH_RULES není potřeba – deterministický validátor zachytí oba pozorované glitche spolehlivěji než coachingová instrukce a při výskytu automaticky regeneruje.
-4. **Dokumentace a testy:** nová sekce „Iterace 21" v `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`; `node test/smoke.js` OK (160 → **162 round records**); grep diffů na klíče/tokany prázdný; commity `95d6456` (feat) + `785bbe7` (docs) na `loop/czek-coaching`, strom čistý.
+1. **Fallback graderu rozšířen na timeout/signal** (poslední dlouhodobá hygiene položka z otevřených bodů iterace 21):
+   - `grade.cjs`: podmínka fallbacku (headless → bez flagu) je teď `result.error || result.signal` – dosud pokrývala jen spawn error; usmrcení signálem bez timeoutu (OOM kill, `error=null`, signal=SIGKILL) fallback nespustilo. Timeout je přepnitelný přes `CZEK_GRADER_TIMEOUT_MS` (default 25000 ms).
+   - `coach.mjs`: nový helper `runGrader()` – jedno zopakování při `r.error || r.signal`, timeout `CZEK_GRADER_TIMEOUT_MS` (default 120000 ms); používá ho `publicRows()` i `grade()`. Dřív mrtvý grader hodil bez retry („grader nevrátil publicRows") a celé kolo tim padem zahodilo.
+   - Nový test `test/grader-fallback.js` (deterministický, fake electron přes `ELECTRON_OVERRIDE_DIST_PATH`): scénáře A) hang→timeout fallback, B) self-SIGKILL→signal fallback, C) coach `--dry-run`, kde fake zabije rodice SIGKILLem → retry `runGrader()`.
+   - **Měření (Node 26.13.1):** PŘED – A projela (exit 0, 2 volání, ~25 s), **B selhala (exit 1, 1 volání)**, **C selhala (exit 1, 1 volání, 0,2 s**; varianta hang: exit 1, 2 volání, 50,2 s – grade.cjs vycerpá vnitřní retry 2×25 s a coach retry nemá). **PO: všech 3 scénářů pass, celý test 1,0 s** (timeouty sníženy přes env na 400/500 ms).
+   - Ponaučení z testování: (1) stub Strata server musí běžet v samostatném procesu – `spawnSync` blokuje event loop testu a `fetch(/models)` by nikdy nedostala odpověď (naměřeno: 180 s deadlock, 0 volání); (2) stdout falešného electrona unika přes zděděné fd (stdio:'inherit') i po zabití rodice – fake po kill nesmí vypsat `publicRows`, jinak by starý coach „uspěl" z unikalého výstupu (naměřeno: exit 0 při killparent bez `exit 1`).
+2. **Sanity měření na živém kole:** kolo 247 (normal), t=0.2, vestavěné pravidlo v7: **130/130**, finish=stop, attempts=1, validationRetries=0, 0 chyb. Změna grade.cjs invalidovala evidence cache (fixtureHash `df662a93…` → `b1aa6476…`) a evidence-normal.json se znovu stáhla. `node test/smoke.js` OK (163 round records); grep diffů na klíče/tokany prázdný.
+3. **BEST.md se auto-updatoval:** normal best = 130/130, kolo 247 (remíza newer-wins).
+4. **Stav worktree:** commit `74f1471` na `loop/czek-coaching`, strom čistý; worker iteration 22 nestihla sepjat report ani commit pushnout – viz otevřené body.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -25,17 +27,18 @@
 | 198–215 | normal/transfer/transfer3 | v7 | 0.2/0.7 | 16/18 perfect (2 model glitchi: 73, 77) |
 | 216–229 | normal | v7 (vestavěné výchozí) | 0.2/0.7 | 14/14 perfect, průměr 130,00, 0 glitchů |
 | 230–244 | transfer/transfer3 | v7 (vestavěné výchozí) | 0.2/0.7 | 14/15 perfect, průměr 129,93 (1× 129 overflow 320 px) |
-| **245–246** | **normal/transfer3** | **v7 + validátor CSS** | **0.2** | **2/2 perfect, 130,00; validace: 2/2 glitchů zachyceno, 0 FP/159 raw** |
+| 245–246 | normal/transfer3 | v7 + validátor CSS | 0.2 | 2/2 perfect, 130,00; validace: 2/2 glitchů zachyceno, 0 FP/159 raw |
+| **247** | **normal** | **v7 + grader fallback/retry** | **0.2** | **130/130, finish=stop, attempts=1; test grader-fallback 3/3 pass (před: 1/3)** |
 
-Shrnutí: vestavěné pravidlo v7 je ověřeno na všech třech presetech (celkem 30/31 perfect napříč sérií); glitche z kol 205/207/239 řeší od této iterace deterministický validátor s regenerací.
+Shrnutí: vestavěné pravidlo v7 je ověřeno na všech třech presetech (celkem 30/32 perfect napříč sérií); glitche z kol 205/207/239 řeší deterministický validátor s regenerací; mrtvý/hangující grader od této iterace zvládne fallback v grade.cjs i retry v coachovi.
 
 ## Commits
-`95d6456` (feat(coaching): staticka validace CSS + regenerace; kola 245/246) a `785bbe7` (docs(loop): iterace 21) na `loop/czek-coaching`; dříve `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `f77fa96`, `430ade4`, `6082a64`, `d0f4aef`, `78885ea`, `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
+`74f1471` (fix(grader): fallback na timeout/signal, retry mrtveho graderu v coachovi; kolo 247) na `loop/czek-coaching` – **lokální, zatím neposlaný na origin** (origin je na `6e2d2d2` = iterace 21 accepted); dříve `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `a217a39`, `1a229bf`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je otevřené příště
-- **Fallback graderu rozšířit i na timeout/signal** (dnešní fallback v grade.cjs/coach.mjs pokrývá jen spawn error) – poslední z dlouhodobých hygiene bodů.
-- **Fixture-variant coverage v test/smoke.js jedním příkazem** pro všech 4 variant (reference + rekonstrukce) – dlouhodobě otevřené.
-- Volitelně: validátor zapojit i do smoke.js, aby loop driver kontroloval glitche automaticky (dnes samostatný test `node test/css-validation.js`).
-- Glitche jsou vzácné (3/49 kol v7 napříč presety), takže měření RegRese validátoru na živých kolech je statisticky slabé – důkaz je v deterministickém testu na skutečných glitchech (2/2) a нуule false positive.
+- **Pushnout commit `74f1471` na origin/loop/czek-coaching** – worker iteration 22 doběhl bez reportu a commit zůstal jen lokálně (worktree je čistý, obsah je hotový a otestovaný).
+- **`cssvalidate.mjs` zapojit do `test/smoke.js` jedním příkazem**, aby loop driver kontroloval glitche automaticky (dnes samostatný test `node test/css-validation.js`).
+- **Fixture-variant coverage v `test/smoke.js` jedním příkazem** pro všech 4 variant (reference + rekonstrukce) – dlouhodobě otevřené.
+- Glitche jsou vzácné (3/49 kol v7 napříč presety), takže měření RegRese validátoru na živých kolech je statisticky slabé – důkaz je v deterministickém testu na skutečných glitchech (2/2) a nule false positive.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující Windows se v repozitáři nejsou.
