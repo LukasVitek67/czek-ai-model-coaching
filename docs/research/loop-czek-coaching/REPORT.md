@@ -1,37 +1,36 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 43)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 44)
 
-## Co se v této iteraci změnilo (iterace 43)
-1. **Nový test `test/prompt-hygiene.js` + zapojení do `test/core-tests.json` (5 → 6 testů).** Tvrdé pravidlo
-   TASK.md §3 („prompt obsahuje jen markup, veřejná pozorování a prahy; žádné cílové CSS ani skryté šířky")
-   dosud platilo jen disciplinovaně (komentář v coach.mjs), žádný test ho automaticky neověřoval. Nový test
-   pro každých 7 presetů spustí `coach.mjs --dry-run` a kontroluje:
-   - **(a)** ani jedna ze 10 skrytých šířek grade.cjs (čtených z definice v `grade.cjs` – single source of
-     truth, tedy i kontrola driftu fixture vs prompt builder) se v promptu neobjeví jako **samostatné číslo**
-     (regex s hranami – „1771", „77.1", „0.771" НЕjsou vyhodnoceny jako únik);
-   - **(b)** prompt obsahuje přesně 3 pozorovací řádky `width Npx:` rovné veřejným šířkám presetu;
-   - **(c)** v promptu nejsou žádné cílové CSS stopy (žádné `{`/`}` – markup, pravidla ani pozorování je
-     obsahovat nemohou, CSS pravidlo by je prozradilo);
-   - **(d)** 8 unit kontrol samotného skeneru čísel na syntetických vstupech.
-   Test nevolá model (publicRows z evidence cache, fixtureHash f0d62ef0… platný z iterace 42).
-2. **Měření před → po** (verbatim log v `docs/research/loop-czek-coaching/iteration-43-prompt-hygiene.txt`):
-   - PŘED: core-tests.json = 5 testů; `test/prompt-hygiene.js` neexistoval, pravidlo §3 nemělo žádnou
-     automatickou regresní ochranu.
-   - PO: core-tests.json = 6 testů; nový test na čistém stromě **OK 7/7 presetů** (skryté šířky skryty,
-     pozorování sedí, bez CSS stop, unit 8/8 OK).
-   - **Negative control:** dočasně přidán řádek s „320px" do `buildPrompt` (320 = první skrytá šířka všech 7
-     presetů) → test **FAIL exit 1** (7× „skrytá šířka 320 prozrazuje se v promptu"); po revertu coach.mjs
-     (git diff prázdný) → **exit 0**.
-   - **Celá sada 6 testů: 12/12 běhů exit 0** (normálně i s `TMPDIR=/dev/null`): smoke 8,2 s PASS (249 round
-     records, validace 245 clean / glitche 2/2 / 0 FP, coverage 7/7, known-failures 239/258/284, fixtury
-     130/130), smoke-negative 3/3, grader-fallback 3/3, css-validation OK, evidence-cache 7/7,
-     prompt-hygiene 7/7.
-3. **Stav worktree:** commit `cdaf3d8` (`test(suite): add prompt-hygiene guard for no-hidden-widths/
-   no-target-CSS rule`, 3 soubory: nový test + core-tests.json 5→6 + evidence) na `loop/czek-coaching`,
-   strom čistý; push dělá driver. Žádné klíče v diffu. Změna pravidel ani benchmarku – skóre se nemění
+## Co se v této iteraci změnilo (iterace 44)
+1. **Rozšíření `test/prompt-hygiene.js` o přímou kontrolu druhé poloviny TASK §3** (follow-up dle judge 43):
+   prompt nesmí obsahovat ani **výsledky graderu**. Nový check (d) skenuje prompt každého z 7 presetů proti
+   `GRADER_LEAK_PATTERNS` odvozené ze skutečného výstupu `grade.cjs` (`{points,total,errors}` self-check,
+   `{codex,total,hiddenViewports,failures}` grade mód, skóre ve tvaru N/130):
+   - tokeny `score/scores/scored`, `point/points`, `failures`, `hiddenViewports`, fráze `hidden width(s)`
+     a vzor `N/130` – všechny s hranami slov, takže legitimní znění pravidel neprovokují false positive
+     („breakpoint" ≠ „point", „fails" v pravidlech ≠ „failures" – ověřeno unit kontrolami);
+   - **+10 unit kontrol** samotného skeneru `graderLeaks` (úniky i legimitní vstupy, včetně hraničních případů).
+   Coach.mjs, pravidla i benchmark se nemění; `core-tests.json` zůstává 6 testů.
+2. **Měření před → po** (verbatim log v `docs/research/loop-czek-coaching/iteration-44-prompt-hygiene-grader-tokens.txt`):
+   - PŘED: test kontroloval jen skryté šířky / pozorování / `{`/`}` stopy; únik tokenů výsledků graderu
+     (score/points/failures/N-130) do promptu automaticky neodhalen.
+   - PO: rozšířený test na čistém stromě **OK 7/7 presetů** (0 false positive – v10 pravidla obsahují
+     „breakpoint"/„fails", které kontrola správně nehlásí), unit 8 + 10 OK.
+   - **Negative control:** dočasně vložena řádka `NEGATIVE-CONTROL grader result: score 130/130, points: 130,
+     failures: []` do `buildPrompt` → test **FAIL exit 1**, přesně **28 FAIL řádků** (7 presetů × 4 tokeny:
+     score, points, failures, N/130); po `git checkout coach.mjs` (diff prázdný) → **exit 0**.
+   - **Celá sada 6 testů: 12/12 běhů exit 0** (normálně i s `TMPDIR=/dev/null`): smoke PASS (249 round records,
+     validace 245 clean / glitche 2/2 / 0 FP, coverage 7/7, known-failures 239/258/284, fixtury 130/130),
+     smoke-negative 3/3, grader-fallback 3/3, css-validation OK, evidence-cache 7/7, prompt-hygiene 7/7.
+3. **Stav worktree:** commit `998ed58` (`test(suite): add grader-result token check to prompt-hygiene
+   (TASK §3 second half)`, 2 soubory +135/−3: test + evidence) na `loop/czek-coaching`, strom čistý;
+   push dělá driver. Žádné klíče v diffu. Změna pravidel ani benchmarku – skóre se nemění
    (loop formálně uzavřen od iterace 32).
-4. **NOTES.md** doplněn o iteraci 43 (118 řádků, pod limitem 120).
+4. **NOTES.md** doplněn o iteraci 44 (119 řádků, pod limitem 120).
 
 ## Historie (předchozí iterace)
+- **Iterace 43:** test `test/prompt-hygiene.js` (5→6 testů, cdaf3d8): 7 presetů --dry-run, skryté šířky z
+  grade.cjs jako samostatné tokeny, přesně 3 width pozorovací řádky, žádné `{`/`}` stopy, unit 8;
+  negative control (únik 320px) → exit 1, revert → exit 0; 12/12 exit 0.
 - **Iterace 42:** test `test/evidence-cache.js` (4→5 testů, ccd6e4c): 7/7 cached evidence fixtureHash ==
   sha256(grade.cjs), publicRows 3 řádky/14 klíčů na preset, 6 unit kontrol; 10/10 exit 0 s i bez
   TMPDIR=/dev/null; negative control tampered hash → exit 1.
@@ -61,29 +60,28 @@
 | 280–283 | transfer4 (úzké pásmo 700/780) | v9 | 0.2–1.2 | 4/4 perfect; žádný nový failure mód |
 | 284–327 | transfer5 (12px pásmo, cap 800) | v9/v10 | 0.2–1.2 | v9 9/10; v10 32/32 perfect, miss-rate mez ~9,4 % |
 | 328–333 | transfer6 (cap == T2 == 880) | v10 | 0.7/0.2 | 6/6 perfect, průměr 130,00; smoke coverage 7/7 |
-| 334+ | bez nových živých kol (loop uzavřen) | v10 | – | iterative test-compat: iterace 38–42 |
-| **43 (tato iterace)** | **test `test/prompt-hygiene.js` + core-tests wiring (bez změny pravidel/měření)** | **v10 (beze změny)** | – | **před: core-tests 5 testů, pravidlo §3 bez automatické ochrany; po: 6 testů, 12/12 exit 0 (normálně i s TMPDIR=/dev/null), 7/7 presetů bez skrytých šířek/CSS stop v promptu, negative control: únik 320px → exit 1, revert → exit 0** |
+| 334+ | bez nových živých kol (loop uzavřen) | v10 | – | iterative test-compat: iterace 38–43 |
+| **44 (tato iterace)** | **prompt-hygiene: +kontrola tokenů výsledků graderu (bez změny pravidel/měření)** | **v10 (beze změny)** | – | **před: únik score/points/failures/N-130 do promptu neodhalen; po: 7/7 presetů clean (0 FP), negative control 28 FAIL → exit 1, revert → exit 0, sada 12/12 exit 0 (normálně i s TMPDIR=/dev/null)** |
 
 ## Commits
-`cdaf3d8` (test(suite): add prompt-hygiene guard for no-hidden-widths/no-target-CSS rule) na
-`loop/czek-coaching` – lokální, push dělá driver; dříve `2f5efbe`, `ccd6e4c`, `9f7526a`, `2a0b641`,
-`dd90d2c`, `c50a2b8`, `425ba94`, `2e73e95`, `d7f823f`, `19b168b`, `9e78449`, `efda7df`, `8e1ddcb`,
-`1230b69`, `ce94fa7`, `44d0ab9`, `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `83c6f0a`,
-`12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`,
-`530fef6`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`,
-`430ade4`, `f77fa96`. Strom čistý.
+`998ed58` (test(suite): add grader-result token check to prompt-hygiene (TASK §3 second half)) na
+`loop/czek-coaching` – lokální, push dělá driver; dříve `cdaf3d8`, `2f5efbe`, `ccd6e4c`, `9f7526a`,
+`2a0b641`, `dd90d2c`, `c50a2b8`, `425ba94`, `2e73e95`, `d7f823f`, `19b168b`, `9e78449`, `efda7df`,
+`8e1ddcb`, `1230b69`, `ce94fa7`, `44d0ab9`, `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`,
+`83c6f0a`, `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`),
+`95d6456`, `530fef6`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`,
+`6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je OTVŘENÉ příště
-- Loop zůstává formálně uzavřen (iterace 32); benchmark skóre se už nehýbe. Od iterace 43 je **celá testovací
-  sada (6 testů: smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene)**
-  trvale v `test/core-tests.json`, ověřena i s `TMPDIR=/dev/null` (12/12 exit 0). Tvrdé pravidlo TASK §3
-  (žádné skryté šířky/cílové CSS v promptu) má od teď automatickou regresní ochranu pro všech 7 presetů.
+- Loop zůstává formálně uzavřen (iterace 32); benchmark skóre se už nehýbe. Od iterace 44 kryje
+  `test/prompt-hygiene.js` kompletní tvrdé pravidlo TASK §3: (a) skryté šířky, (b) pozorovací řádky,
+  (c) cílové CSS stopy, (d) tokeny výsledků graderu (score/points/failures/hiddenViewports/hidden widths/
+  N-130) – negative control prokázán (28 FAIL → exit 1, revert → exit 0). Celá sada (6 testů) je trvale
+  ověřena i s `TMPDIR=/dev/null` (12/12 exit 0).
 - zbývá jen: (a) formální ukončení (`strata-loop stop czek-coaching` – decision drivera/uživatele)
-  a push zbývajících lokálních commitů (`efda7df` … `cdaf3d8`) – push dělá driver, ne smyčka;
+  a push zbývajících lokálních commitů (`efda7df` … `998ed58`) – push dělá driver, ne smyčka;
   (b) root-cause nového živého glitche, pokud driver najde jiný mód, deterministickým fixturem – další
-  vzorkování transfer5/transfer6 nedoporučuji; (c) případně rozšířit prompt-hygiene o kontrolu, že prompt
-  neobsahuje ani výsledky graderu (druhá polovina §3) – aktuálně ji kryje tylko struktura (3 width řádky,
-  žádné `{`/`}`), přímá kontrola „points/score" tokenů by byla drobný follow-up.
+  vzorkování transfer5/transfer6 nedoporučuji.
 - Known-failure kontroly 239/258/284, fixtury clause13 + two-track a integrita evidence cache zůstávají
   trvale pokryté testy.
 
