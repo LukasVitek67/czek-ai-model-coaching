@@ -81,9 +81,38 @@ for (const preset of PRESETS) {
   else console.log(`OK ${preset}: fixtureHash ${hash.slice(0, 12)}…, šířky ${WIDTHS[preset].join('/')}, ${ROW_KEYS.length} klíčů/řádek`);
 }
 
+// Round records – konvence od iterace 49 (judge 48 bod 2): každý nový kolo v coach.mjs nese
+// gradeOutputHash = sha256(verbatim řádek výstupu grádu vč. konce řádku), takže další
+// iterace mohou měření bajtove porovnat (determinismus přegrádování, drift grádu).
+// Baseline: round-334.json – backfill v iteraci 49, 3x přegrádováno bajtove identicky.
+const BASELINE_ROUND_HASH = '6426ea606ccaa70f7d1dc6f7e09c0b77650423d67296efe6d924327e9028031e';
+function checkRoundHash(obj) {
+  const h = obj.gradeOutputHash;
+  if (typeof h !== 'string' || !/^[0-9a-f]{64}$/.test(h)) return [`gradeOutputHash: neplatny format (${JSON.stringify(h)})`];
+  return [];
+}
+const baselineRound = path.join(CACHE, 'round-334.json');
+if (!fs.existsSync(baselineRound)) { console.error('FAIL: chybí round-334.json (baseline gradeOutputHash)'); fail++; }
+else {
+  const r334 = JSON.parse(fs.readFileSync(baselineRound, 'utf8'));
+  const errs = checkRoundHash(r334);
+  if (r334.gradeOutputHash !== BASELINE_ROUND_HASH) errs.push(`round-334: hash ${r334.gradeOutputHash} ≠ baseline ${BASELINE_ROUND_HASH}`);
+  if (errs.length) { for (const e of errs) console.error(`FAIL round-334: ${e}`); fail++; }
+  else console.log(`OK round-334: gradeOutputHash ${BASELINE_ROUND_HASH.slice(0, 12)}… (baseline)`);
+}
+for (const f of fs.readdirSync(CACHE).filter((x) => /^round-\d+\.json$/.test(x))) {
+  const obj = JSON.parse(fs.readFileSync(path.join(CACHE, f), 'utf8'));
+  if (!('gradeOutputHash' in obj)) continue; // starší záznamy (před iterací 49) konvenci neprošly
+  const errs = checkRoundHash(obj);
+  if (errs.length) { for (const e of errs) console.error(`FAIL ${f}: ${e}`); fail++; }
+}
+
 // Unit kontroly checkEvidence na syntetických vstupech (tampered kópie).
 const good = JSON.parse(fs.readFileSync(path.join(CACHE, 'evidence-normal.json'), 'utf8'));
 const unit = [
+  ['round hash v pořádku', checkRoundHash({ gradeOutputHash: BASELINE_ROUND_HASH }).length, 0],
+  ['round hash tampered', checkRoundHash({ gradeOutputHash: 'deadbeef' }).length, 1],
+  ['round hash chybí', checkRoundHash({}).length, 1],
   ['dobrý záznam', checkEvidence(good, 'normal', hash).length, 0],
   ['poskytaný fixtureHash', checkEvidence({ ...good, fixtureHash: 'deadbeef' }, 'normal', hash).length, 1],
   ['špatný preset', checkEvidence({ ...good, preset: 'transfer' }, 'normal', hash).length, 1],
@@ -96,4 +125,4 @@ for (const [name, got, want] of unit) {
 }
 
 if (fail) { console.error(`evidence-cache: FAIL (${fail})`); process.exit(1); }
-console.log('OK evidence-cache: 7/7 presetů konzistentní s sha256(grade.cjs), unit kontroly OK');
+console.log('OK evidence-cache: 7/7 presetů konzistentní s sha256(grade.cjs), round-334 gradeOutputHash = baseline, unit kontroly OK');

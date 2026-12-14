@@ -212,7 +212,12 @@ function grade(cssFile) {
   const r = runGrader(['--grade', cssFile]);
   const line = (r.stdout || '').split('\n').reverse().find((l) => l.startsWith('{') && l.includes('"points"'));
   if (!line) throw new Error('grader --grade nevratil vysledek: ' + ((r.stderr || r.stdout) || '').slice(-300));
-  return JSON.parse(line);
+  // Konvence od iterace 49 (judge 48 bod 2): kazdy round record nese gradeOutputHash =
+  // sha256(verbatim radek vystupu graderu vc. konce radku), aby dalsi iterace mohli
+  // mereni bajtove porovnat (napr. overeni determinismu pregradovani stejného CSS).
+  const result = JSON.parse(line);
+  result.gradeOutputHash = createHash('sha256').update(line + '\n').digest('hex');
+  return result;
 }
 
 // BEST.md (TASK 2.4): per preset držíme nejlepší CSS (nejvyšší skóre, ne poslední).
@@ -327,6 +332,7 @@ async function main() {
     },
     coaching: coaching || null,
     score: result ? { points: result.points, total: result.total } : null,
+    gradeOutputHash: result ? result.gradeOutputHash : null,
     errorCount: result ? result.errors.length : null,
     categories,
     errors: result ? result.errors : [],
