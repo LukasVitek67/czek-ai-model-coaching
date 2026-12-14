@@ -1,0 +1,22 @@
+{
+ "round": 100,
+ "date": "2026-12-13T23:28:14.146Z",
+ "preset": "transfer3",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": null,
+ "score": {
+  "points": 130,
+  "total": 130
+ },
+ "errorCount": 0,
+ "categories": {},
+ "errors": []
+}

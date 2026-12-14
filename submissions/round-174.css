@@ -1,0 +1,107 @@
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #16241d;
+  background: #f7f5f0;
+}
+
+main {
+  width: min(100vw - 63px, 1120px);
+  margin-inline: auto;
+  container-name: page;
+  container-type: inline-size;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+  justify-items: start;
+  background: #16241d;
+  color: #f7f5f0;
+  border-radius: 18px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 7cqw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgb(255, 222, 155);
+  color: #16241d;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.hero a:hover { background: #ffd166; }
+
+.hero a:focus,
+.hero a:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 16px 0 48px;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgb(218, 234, 224);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured {
+  background: rgb(255, 222, 155);
+}
+
+@container page (min-width: 540px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .hero a { justify-self: end; }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (min-width: 840px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

@@ -1,0 +1,79 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+```css
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  width: min(100vw - 71px, 880px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.hero a {
+  color: inherit;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  background: rgb(223, 229, 246);
+  padding: 16px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.card.featured {
+  background: rgb(251, 213, 188);
+}
+
+a:focus-visible,
+.card:focus-visible {
+  outline: 3px solid currentColor;
+}
+
+@container page (min-width: 620px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```

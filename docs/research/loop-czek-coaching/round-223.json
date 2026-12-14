@@ -1,0 +1,23 @@
+{
+ "round": 223,
+ "date": "2026-12-14T02:15:19.609Z",
+ "preset": "normal",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.7,
+  "maxTokens": 8192,
+  "coaching": "yes",
+  "rules": "v7",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": "Previous submission missed width and layout tests. General rules: (1) The two thresholds apply to the main container inline size, not the viewport. Container size = viewport width minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile sample and the cap from the desktop sample; test one pixel below and exactly at each threshold. (2) Measure the gutter against the viewport, not against percentages of the parent: a vertical scrollbar costs roughly 15 px, and percentage widths of a containing block are computed without the scrollbar, which makes the container about 15 px wider at every viewport. Build the main width from a viewport-based length such as min(100vw - <gutter>px, <cap>). (3) Set track count, gap and hero padding separately per breakpoint: one column below the first threshold (smaller gap and padding), two columns between the thresholds, three columns with the wider gap above the second. The project grid must contain all three column states as separate steps - never skip the middle two-column state between the thresholds. (4) A featured item spans two tracks only when three tracks exist; its measured width includes the internal grid gap. (5) Size tracks with minmax(0, 1fr) instead of bare 1fr, so grid items can shrink below their min-content width; a bare 1fr lets long unbreakable content widen a track past the container and overflow the page. (6) The middle two-column state belongs to the project grid itself: in the public samples projectTracks goes 1, then 2, then 3 as the container grows, and between the two thresholds the two project cards sit side by side. Declare that step explicitly for the project grid - giving the middle state only to the hero is not enough. (7) Do not add horizontal padding or margin to the project grid: in the one-card-per-row sample cardWidth equals mainWidth, so the grid spans the full inline size of the container. (8) Copy the observed colors exactly: the samples list cardColor and featureColor as exact rgb() values - reuse them verbatim in the stylesheet. The checker compares exact RGB triples, so shifting the hue, adjusting saturation or rounding the values fails even when the color looks almost right. (9) Implement every breakpoint as a container query on the container inline size at the two given thresholds - never as viewport media queries. The container is narrower than the viewport by the gutter, so a viewport breakpoint fires about one gutter late near each threshold: a viewport slightly above the first threshold can still have a container below it. (10) Below the first threshold (in container space) the project grid is exactly one column - the mobile sample shows projectTracks=1 and cardWidth equal to mainWidth. In the one- and two-column states the featured item stays in a single track (there featureWidth equals cardWidth); it spans two tracks only in the three-column state. (11) Derive the gutter arithmetically: gutter = sample viewport width minus sample mainWidth, and the same gutter must come out of every sample that is not capped. Then verify before finishing: plugging each sample width into your main-width formula must reproduce that sample's mainWidth exactly. A wrong gutter shifts every width measurement by the same amount and flips layout states one threshold early or late.",
+ "score": {
+  "points": 130,
+  "total": 130
+ },
+ "errorCount": 0,
+ "categories": {},
+ "errors": []
+}

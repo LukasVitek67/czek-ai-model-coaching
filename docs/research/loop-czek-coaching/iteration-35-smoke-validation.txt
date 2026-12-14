@@ -1,0 +1,32 @@
+Iterace 35 - evidence smoke/validace pro reviewery (focus judge 34, bod 3; results/ je v .gitignore).
+Datum: 2026-12-14. Strom: loop/czek-coaching po commitu iterace 35.
+
+## Průběh příkazů
+1) node test/smoke.js  -> PASS (následující výstup)
+2) node test/smoke-negative.js -> PASS 3/3 scénářů
+
+## Výstup node test/smoke.js (verbatim, 1 řádek)
+OK smoke: 390,750,1280 | round records OK (243) | css validace: 239 submisí clean, glitche 2/2 zachyceny, 0 FP | fixture coverage 6/6: normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 | known-failure round 239: 129/130 pageOverflow@320 | known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130 | known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130
+
+## Čísla
+- Round records v cache (docs/research/loop-czek-coaching/round-*.json): 243.
+- Known-failure skóre (přegrádováno graderem v běhu smoke, Electron headless):
+  - round 239 (transfer3): 129/130, jediná chyba pageOverflow@320.
+  - round 258 (transfer3): 120/130, 10x featureColor.
+  - round 284 (transfer5): 121/130, 9 chyb na šířkách 841/842/852 (projectTracks/featureWidth/cardWidth).
+- CSS validace (cssvalidate.mjs): 239 submisí clean (0 false positive), glitche 2/2 zachyceny
+  (kolo 205 useklý začátek, kolo 207 CQ na kontejner).
+- Fixture coverage: 6/6 presetu (nejlepší submise každého presetu přegrádována, všechna 130/130).
+
+## Nový deterministický fixture (iterace 35, focus judge 34 bod 2)
+- Soubor: test/fixtures/round-284-two-track-fix.css
+- Diff oproti submissions/round-284.css: jediný rozdíl = přidán chybějící střední 2-track stav
+  `.projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }` do existující query
+  `@container page (min-width: 770px)` (gap zůstává bazový 16px; featured zůstává v 1 traku).
+- Měření (CZEK_COURSE_TRANSFER=5, grade.cjs --grade):
+  - submissions/round-284.css          -> 121/130 (9 chyb, známý known-failure)
+  - test/fixtures/round-284-two-track-fix.css -> 130/130
+- Tím je mechanismus glitche módu kola 284 dokázán aktivně (opačný test: fixture selhává,
+  fix dosahuje maxima), stejný pattern jako clause13 fixture pro barevný mód (iterace 29).
+- Kontrola v test/smoke.js: known-failure blok kola 284 nyní po pasivní kontrole 121/130
+  přegrádovává fixture a vyžaduje 130/130.

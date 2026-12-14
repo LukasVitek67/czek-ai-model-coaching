@@ -1,0 +1,43 @@
+Iterace 87 — ŽIVÁ MĚŘENÍ transfer6/transfer7 pod výchozím v11
+Důvod kroku: judge 86 bod 1 („Measure transfer6 and transfer7 live under v11 — the last two
+untested variable conditions from the judge-85 list") + TASK §4. Tyto presety naposledy
+živě prošly v éře v10 (transfer6: iterace 36, kola 328–333; transfer7: iterace 58–64,
+kola 338/364); od zavedení v11 (iterace 65) živě neměřeny. Tím je seznam variabilních
+podmínek z judge 85 (transfer1/2/3/4/6/7) celý překryt.
+
+Před stav: HEAD 58238f1 (driver pushnul accepted 86 = ca29a77), tree čistý, main nedotčen.
+CZEK_* env před i po běhu: 0 proměnných. Strata API 127.0.0.1:47831 -> 200 (model loaded).
+
+Živá kola (default budget 8192, vestavěná pravidla v11):
+- kolo 428: preset transfer6 (fixture '6'), t=0.7  -> 130/130, finish=stop, attempts=1, vr=0,
+  err=0, gradeOutputHash 6426ea60… == baseline, kategorie {}
+- kolo 429: preset transfer7 (fixture '7', 15 testů/šířka incl. :hover/:active), t=0.7
+  -> 150/150, finish=stop, attempts=1, vr=0, err=0, gradeOutputHash 10a912df…
+  (== hash předchozího transfer7 kola 364 — odlišný baseline je v pořádku: fixture 7 má
+  15 testů na šířku, jiný grade output než 13-test fixture 0–6/8–11), kategorie {}
+- kolo 430: preset transfer6 (fixture '6'), t=1.5 stress -> 130/130, finish=stop,
+  attempts=1, vr=0, err=0, hash 6426ea60… == baseline, kategorie {}
+
+Výsledek: 3/3 perfect, 0 nových failure modů — v11 generalizuje i na transfer6 geometrii
+(cap == T2 == 880, prahy 620/880, gutter 71), včetně t=1.5 stresu, a na transfer7
+interaktivní fixture s :hover/:active (150/150 = všech 15 testů × 10 šířek).
+
+Po stav — suite 10/10 PASS (exit 0 na všech 10 testech):
+smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene,
+coach-cli, mutation-audit, hover-capability, attempt1-preservation.
+Čísla: 345 round records (342 + 3), 337 clean submisí, glitche 4/4 zachyceny, 0 FP,
+fixture coverage 12/12 (transfer6=430, transfer7=429), known-fail 239/258/284/359
+bez změny, fixtury 130/130.
+
+6 kritérií incidentu — všechna NE (žádný incident, smyčka zůstává CLOSED):
+1) skóre 130/130 a 150/150 (kola 428–430, errorCount 0);
+2) finish=stop, maxTokens=8192, attempts=1, vr=0;
+3) gradeOutputHash 6426ea60… (transfer6) == baseline; 10a912df… (transfer7) == kolo 364;
+4) suite PASS (10/10), 0 nových glitchů;
+5) validátor fail-close (css-validation PASS, mustCatch 4/4, 0 FP);
+6) fixtureHash f7e9c3bb… == sha256(grade.cjs); Strata API 200 (model loaded); CZEK_* env: 0.
+
+Změny: evidence soubor (tento), cache round-428/429/430.json, raw-428/429/430.txt,
+round-428/429/430.css, BEST.md (transfer6 -> 430, transfer7 -> 429). Skripty nedotčeny.
+Živá kola: 3; externí API: 0; klíče nespotřebovány.
+Seznam judge-85 variabilních podmínek (transfer1/2/3/4/6/7) je pod v11 pokryt celý.

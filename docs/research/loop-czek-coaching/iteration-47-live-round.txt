@@ -1,0 +1,30 @@
+Iteration 47 evidence – first live round after 15 test-compat iterations (38-46)
+Date: 2026-12-14, local Strata only (http://127.0.0.1:47831/v1), no external API, no keys.
+
+Purpose: iterations 38-46 touched grade.cjs (temp-dir fallback), cssvalidate wiring and added 4 tests;
+the live pipeline (coach.mjs -> Strata model -> CSS validator -> grader) had not been exercised end to end.
+This iteration measures it once: one round, normal preset, rules v10, temperature 0.2.
+
+Command: CZEK_TEMPERATURE=0.2 node coach.mjs   (round number auto = 334)
+Output (verbatim tail):
+  BEST.md: normal=130/130 (kolo 334), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 327), transfer6=130/130 (kolo 333)
+  round 334: 130/130 kategorie {}
+  chyby: zadne
+
+results/round-334.json key fields:
+  preset=normal, requestedModel=reportedModel=qwen4-35b-a3b-ud-iq4_xs,
+  temperature=0.2, maxTokens=8192, coaching=yes, rules=v10,
+  finishReason=stop, attempts=1, validationRetries=0,
+  score=130/130, errorCount=0, categories={}
+
+Core test suite after the round (all exit 0):
+  test/smoke.js            OK smoke: 390,750,1280 | round records OK (250) | css validace: 246 submisí clean, glitche 2/2 zachyceny, 0 FP | fixture coverage 7/7: normal=334 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333 | known-failure round 239: 129/130 pageOverflow@320 | known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130 | known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130
+  test/smoke-negative.js   exit=0  OK smoke-negative: 3/3 scénářů
+  test/grader-fallback.js  exit=0  OK grader-fallback: A timeout-fallback (2 volání), B signal-fallback (2 volání), C coach-retry (2 volání)
+  test/css-validation.js   exit=0  OK css-validation: glitche 205/207 zachyceny, ostatní submisie čisté, unit kontroly OK
+  test/evidence-cache.js   exit=0  OK evidence-cache: 7/7 presetů konzistentní s sha256(grade.cjs), unit kontroly OK
+  test/prompt-hygiene.js   exit=0  OK prompt-hygiene: 7/7 presetů – prompt bez skrytých šířek, bez cílového CSS a bez tokenů výsledků graderu, unit kontroly OK
+
+Result: 130/130 (perfect, 0 error categories, stop, 1 attempt, 0 validation retries).
+Pipeline intact after the refactors; benchmark unchanged (loop formally closed at 130/130 since iter 32).
+No further live sampling performed (judge 42-46: no more transfer5/transfer6 sampling).

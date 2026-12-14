@@ -1,0 +1,20 @@
+Iterace 64 – čerstvá živá kola na stávajících fixturách (judge 63 bod 3: nový failure mód hledat
+jen přes čerstvá živá kola). API: lokální Strata qwen4-35b-a3b-ud-iq4_xs, pravidla v10, maxTokens 8192.
+
+Kola (vše stop / 1 pokus / 0 validationRetries, gradeOutputHash 6426ea60… == baseline):
+- 351 transfer8 t=0.7  -> 130/130
+- 352 transfer8 t=0.7  -> 130/130
+- 353 transfer8 t=1.2  -> 130/130  (teplota, kde v iteraci 61 padlo kolo 348 – validator tentokrát
+                                      nepotřebál regeneraci, model vygeneroval vyvážené () sam)
+- 354 transfer8 t=1.2  -> 130/130
+- 355 normal   t=0.7   -> 130/130
+- 356 normal   t=1.0   -> 130/130
+- 357 transfer7 t=0.7  -> 150/150 (15 testů/šířku, CDP hover/active)
+- 358 transfer7 t=0.7  -> 150/150
+
+Výsledek: 8/8 perfect, 0 nových failure módů, 0 regenerací. Cumulativně od iterace 61: 19 živých kol,
+1 selhání (348, paren-nevážnost – již ošetřeno validátorem + mustCatch registrem).
+
+Stav repa: driver pushnul eeddbed (HEAD 050cfe2 == origin/loop-czek-coaching) -> open item (a)
+(iterace 63) SPLNěn. Suite 9/9 exit 0 PO kolech (smoke, negative, fallback, css-validation,
+evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability).

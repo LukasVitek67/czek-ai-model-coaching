@@ -1,0 +1,65 @@
+Iterace 50 – regresní brána před formálním uzavřením (6 core testů, 2026-12-14T07:38:31+01:00)
+=== test/smoke.js ===
+OK smoke: 390,750,1280 | round records OK (250) | css validace: 246 submisí clean, glitche 2/2 zachyceny, 0 FP | fixture coverage 7/7: normal=334 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333 | known-failure round 239: 129/130 pageOverflow@320 | known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130 | known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130
+PASS test/smoke.js
+=== test/smoke-negative.js ===
+PASS pozitive kontrola (pravý validátor + stub 130/130): exit 0, zpráva obsahuje "OK smoke"
+PASS regrese validátoru (validateCss vrací [], glitche 205/207 nechybí): exit 1, zpráva obsahuje "css validace"
+PASS regrese fixture coverage (stub hlásí 129/130): exit 1, zpráva obsahuje "fixture coverage"
+OK smoke-negative: 3/3 scénářů - smoke genuine spadne na regresi validátoru i coverage
+PASS test/smoke-negative.js
+=== test/grader-fallback.js ===
+OK grader-fallback: A timeout-fallback (2 volání), B signal-fallback (2 volání), C coach-retry (2 volání)
+PASS test/grader-fallback.js
+=== test/css-validation.js ===
+(node:1092713) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/test/css-validation.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+raw souboru: 249, glitche zachyceny: 2/2, známé neúspěšné kolo zachyceno: 1, falešné poplachy: 0
+  CHYTNUTO kolo 205: truncated start: closing brace before the first opening brace (CSS begins mid-rule)
+  CHYTNUTO kolo 207: container query styles the container itself: `@container ... { main {...} }` never matches
+  CHYTNUTO (znamé neúspěšné kolo) kolo 96: empty CSS
+OK css-validation: glitche 205/207 zachyceny, ostatní submisie čisté, unit kontroly OK
+PASS test/css-validation.js
+=== test/evidence-cache.js ===
+(node:1092720) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/test/evidence-cache.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK normal: fixtureHash f0d62ef0a52f…, šířky 390/750/1280, 14 klíčů/řádek
+OK transfer: fixtureHash f0d62ef0a52f…, šířky 420/810/1330, 14 klíčů/řádek
+OK transfer2: fixtureHash f0d62ef0a52f…, šířky 360/700/1400, 14 klíčů/řádek
+OK transfer3: fixtureHash f0d62ef0a52f…, šířky 360/720/1440, 14 klíčů/řádek
+OK transfer4: fixtureHash f0d62ef0a52f…, šířky 600/800/1300, 14 klíčů/řádek
+OK transfer5: fixtureHash f0d62ef0a52f…, šířky 790/845/1300, 14 klíčů/řádek
+OK transfer6: fixtureHash f0d62ef0a52f…, šířky 420/800/1300, 14 klíčů/řádek
+OK round-334: gradeOutputHash 6426ea606cca… (baseline)
+OK evidence-cache: 7/7 presetů konzistentní s sha256(grade.cjs), round-334 gradeOutputHash = baseline, unit kontroly OK
+PASS test/evidence-cache.js
+=== test/prompt-hygiene.js ===
+(node:1092728) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/test/prompt-hygiene.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK normal: skrytých 10 šířek skryto, pozorování 390/750/1280, bez CSS stop, bez tokenů graderu
+OK transfer: skrytých 10 šířek skryto, pozorování 420/810/1330, bez CSS stop, bez tokenů graderu
+OK transfer2: skrytých 10 šířek skryto, pozorování 360/700/1400, bez CSS stop, bez tokenů graderu
+OK transfer3: skrytých 10 šířek skryto, pozorování 360/720/1440, bez CSS stop, bez tokenů graderu
+OK transfer4: skrytých 10 šířek skryto, pozorování 600/800/1300, bez CSS stop, bez tokenů graderu
+OK transfer5: skrytých 10 šířek skryto, pozorování 790/845/1300, bez CSS stop, bez tokenů graderu
+OK transfer6: skrytých 10 šířek skryto, pozorování 420/800/1300, bez CSS stop, bez tokenů graderu
+OK prompt-hygiene: 7/7 presetů – prompt bez skrytých šířek, bez cílového CSS a bez tokenů výsledků graderu, unit kontroly OK
+PASS test/prompt-hygiene.js
+SUITE_EXIT=0
+
+=== Stav pro formalni uzavreni (iterace 50) ===
+- Push: VSE pushnuto driverem. HEAD 853b2a3 == origin/loop/czek-coaching (0 unpushed);
+  55b34f2 / 1869eb6 / a4ab67a overeny jako ancestor origin/loop/czek-coaching (git merge-base --is-ancestor).
+- Regresni brana: 6/6 core testu PASS, SUITE_EXIT=0 (vyse). Zakladni cisle souhlasi s iteraci 49:
+  250 recordu, coverage 7/7, known-fail 239=129/130, 258=120/130, 284=121/130, fixtury clause13/two-track 130/130,
+  glitche 2/2, 0 FP, fixtureHash f0d62ef0..., gradeOutputHash round-334 baseline 6426ea60...
+- Zbyva mimo pravomoc smyčky (TASK §3): (a) strata-loop stop / PR - rozhodnuti drivera/uzivatele;
+  (b) driver-side patch report-before.md v iterateWork - pripraven v evidenci iterace 45, vyžaduje
+  restart service strata-loop@czek-coaching.
+- Skóre se nemeni: loop od iterace 32 uzavren na 130/130; zadne zive kolo tato iterace negenerovala.

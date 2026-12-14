@@ -1,0 +1,123 @@
+finish_reason: stop attempts: 2
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  color: #14201b;
+  background: #f7f5f0;
+}
+
+main {
+  container-type: inline-size;
+  container-name: page;
+  inline-size: 100%;
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 18px;
+  background: #14201b;
+  color: #f7f5f0;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 6cqi, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hero a {
+  justify-self: start;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #ffde9b;
+  color: #14201b;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero a:hover {
+  background: #ffe9bd;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid #14201b;
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-block: 24px 48px;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+  border-radius: 16px;
+  background: #daeae0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-inline-size: 0;
+}
+
+.card.featured {
+  background: #ffde9b;
+}
+
+@container page (min-width: 540px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+    align-items: center;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (min-width: 840px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero a,
+  .card {
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+  }
+}

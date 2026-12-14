@@ -1,0 +1,87 @@
+# Iterace 44 – prompt-hygiene: přímá kontrola tokenů výsledků graderu v promptu (TASK §3, druhá polovina)
+Datum: 2026-12-14, worktree loop/czek-coaching.
+Změna: test/prompt-hygiene.js – nový check (d): GRADER_LEAK_PATTERNS (score/scores/scored, point/points, failures,
+hiddenViewports, fráze hidden width(s), vzor N/130) + 10 unit kontrol skeneru graderLeaks (včetně hranice slov:
+"breakpoint" ≠ "point", "fails" ≠ "failures"). Coach.mjs a pravidla neměny; core-tests.json zůstává 6 testů.
+
+## 1) Clean run – rozšířený test na čistém coach.mjs (verbatim stdout+stderr):
+```
+(node:1003452) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/test/prompt-hygiene.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK normal: skrytých 10 šířek skryto, pozorování 390/750/1280, bez CSS stop, bez tokenů graderu
+OK transfer: skrytých 10 šířek skryto, pozorování 420/810/1330, bez CSS stop, bez tokenů graderu
+OK transfer2: skrytých 10 šířek skryto, pozorování 360/700/1400, bez CSS stop, bez tokenů graderu
+OK transfer3: skrytých 10 šířek skryto, pozorování 360/720/1440, bez CSS stop, bez tokenů graderu
+OK transfer4: skrytých 10 šířek skryto, pozorování 600/800/1300, bez CSS stop, bez tokenů graderu
+OK transfer5: skrytých 10 šířek skryto, pozorování 790/845/1300, bez CSS stop, bez tokenů graderu
+OK transfer6: skrytých 10 šířek skryto, pozorování 420/800/1300, bez CSS stop, bez tokenů graderu
+OK prompt-hygiene: 7/7 presetů – prompt bez skrytých šířek, bez cílového CSS a bez tokenů výsledků graderu, unit kontroly OK
+```
+
+## 2) Negative control – dočasně vložena řádka do buildPrompt (coach.mjs):
+   'NEGATIVE-CONTROL grader result: score 130/130, points: 130, failures: []'
+   (sed -i, pak git checkout coach.mjs; git status po revertu ukazuje jen test/prompt-hygiene.js)
+```
+(node:1004114) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/test/prompt-hygiene.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL normal: prompt prozrazuje výsledek graderu: token "score/scores/scored"
+FAIL normal: prompt prozrazuje výsledek graderu: token "point/points"
+FAIL normal: prompt prozrazuje výsledek graderu: token "failures"
+FAIL normal: prompt prozrazuje výsledek graderu: skóre ve tvaru N/130
+FAIL transfer: prompt prozrazuje výsledek graderu: token "score/scores/scored"
+FAIL transfer: prompt prozrazuje výsledek graderu: token "point/points"
+FAIL transfer: prompt prozrazuje výsledek graderu: token "failures"
+FAIL transfer: prompt prozrazuje výsledek graderu: skóre ve tvaru N/130
+FAIL transfer2: prompt prozrazuje výsledek graderu: token "score/scores/scored"
+FAIL transfer2: prompt prozrazuje výsledek graderu: token "point/points"
+FAIL transfer2: prompt prozrazuje výsledek graderu: token "failures"
+FAIL transfer2: prompt prozrazuje výsledek graderu: skóre ve tvaru N/130
+FAIL transfer3: prompt prozrazuje výsledek graderu: token "score/scores/scored"
+FAIL transfer3: prompt prozrazuje výsledek graderu: token "point/points"
+FAIL transfer3: prompt prozrazuje výsledek graderu: token "failures"
+FAIL transfer3: prompt prozrazuje výsledek graderu: skóre ve tvaru N/130
+FAIL transfer4: prompt prozrazuje výsledek graderu: token "score/scores/scored"
+FAIL transfer4: prompt prozrazuje výsledek graderu: token "point/points"
+FAIL transfer4: prompt prozrazuje výsledek graderu: token "failures"
+FAIL transfer4: prompt prozrazuje výsledek graderu: skóre ve tvaru N/130
+FAIL transfer5: prompt prozrazuje výsledek graderu: token "score/scores/scored"
+FAIL transfer5: prompt prozrazuje výsledek graderu: token "point/points"
+FAIL transfer5: prompt prozrazuje výsledek graderu: token "failures"
+FAIL transfer5: prompt prozrazuje výsledek graderu: skóre ve tvaru N/130
+FAIL transfer6: prompt prozrazuje výsledek graderu: token "score/scores/scored"
+FAIL transfer6: prompt prozrazuje výsledek graderu: token "point/points"
+FAIL transfer6: prompt prozrazuje výsledek graderu: token "failures"
+FAIL transfer6: prompt prozrazuje výsledek graderu: skóre ve tvaru N/130
+prompt-hygiene: FAIL (7)
+```
+Výsledek: exit 1, 28 FAIL řádků (7 presetů × 4 tokeny: score, points, failures, N/130), final: FAIL (7).
+Po revertu: node test/prompt-hygiene.js exit 0 (viz kapitola 1).
+
+## 3) Celá sada 6 testů – normální běhy:
+```
+smoke: exit=0
+smoke-negative: exit=0
+grader-fallback: exit=0
+css-validation: exit=0
+evidence-cache: exit=0
+prompt-hygiene: exit=0
+```
+
+## 4) Celá sada 6 testů – TMPDIR=/dev/null:
+```
+smoke TMPDIR=/dev/null: exit=0
+smoke-negative TMPDIR=/dev/null: exit=0
+grader-fallback TMPDIR=/dev/null: exit=0
+css-validation TMPDIR=/dev/null: exit=0
+evidence-cache TMPDIR=/dev/null: exit=0
+prompt-hygiene TMPDIR=/dev/null: exit=0
+```
+
+## 5) Smoke klíčová čísla (nezměněna oproti iteraci 43):
+```
+OK smoke: 390,750,1280 | round records OK (249) | css validace: 245 submisí clean, glitche 2/2 zachyceny, 0 FP | fixture coverage 7/7: normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333 | known-failure round 239: 129/130 pageOverflow@320 | known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130 | known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130
+```

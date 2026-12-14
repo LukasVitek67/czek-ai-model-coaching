@@ -1,0 +1,90 @@
+*,*::before,*::after{box-sizing:border-box}
+
+html,body{margin:0;padding:0}
+
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:#f4f5fb;
+  color:#1c1e2b;
+}
+
+main{
+  width:min(100vw - 95px, 1010px);
+  margin-inline:auto;
+  container:page / inline-size;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  padding:24px;
+  background:#ffffff;
+  border-radius:12px;
+}
+
+.hero h1{
+  margin:0;
+  font-size:1.75rem;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+
+.hero a{
+  color:#1c1e2b;
+  font-weight:600;
+}
+
+.hero a:focus-visible{
+  outline:3px solid #1c1e2b;
+  outline-offset:3px;
+}
+
+.projects{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+  margin-top:16px;
+}
+
+.card{
+  aspect-ratio:4 / 3;
+  min-width:0;
+  overflow-wrap:anywhere;
+  background:rgb(226, 228, 244);
+  border-radius:12px;
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-weight:600;
+}
+
+.card.featured{
+  background:rgb(250, 216, 230);
+}
+
+@container page (min-width: 580px){
+  .hero{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:24px;
+    padding:48px;
+  }
+
+  .projects{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:16px;
+  }
+}
+
+@container page (min-width: 920px){
+  .projects{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    gap:24px;
+  }
+
+  .projects .card.featured{
+    grid-column:span 2;
+  }
+}

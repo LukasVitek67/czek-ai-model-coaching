@@ -1,0 +1,212 @@
+{
+ "round": 101,
+ "date": "2026-12-13T23:29:24.423Z",
+ "preset": "transfer3",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.7,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": null,
+ "score": {
+  "points": 99,
+  "total": 130
+ },
+ "errorCount": 31,
+ "categories": {
+  "width": 9,
+  "layout": 22
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 249,
+   "actual": 234
+  },
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 249,
+   "actual": 234
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 249,
+   "actual": 234
+  },
+  {
+   "width": 575,
+   "key": "mainWidth",
+   "expected": 504,
+   "actual": 489
+  },
+  {
+   "width": 575,
+   "key": "featureWidth",
+   "expected": 504,
+   "actual": 489
+  },
+  {
+   "width": 575,
+   "key": "cardWidth",
+   "expected": 504,
+   "actual": 489
+  },
+  {
+   "width": 576,
+   "key": "mainWidth",
+   "expected": 505,
+   "actual": 490
+  },
+  {
+   "width": 576,
+   "key": "featureWidth",
+   "expected": 505,
+   "actual": 490
+  },
+  {
+   "width": 576,
+   "key": "cardWidth",
+   "expected": 505,
+   "actual": 490
+  },
+  {
+   "width": 577,
+   "key": "mainWidth",
+   "expected": 506,
+   "actual": 491
+  },
+  {
+   "width": 577,
+   "key": "featureWidth",
+   "expected": 506,
+   "actual": 491
+  },
+  {
+   "width": 577,
+   "key": "cardWidth",
+   "expected": 506,
+   "actual": 491
+  },
+  {
+   "width": 1035,
+   "key": "mainWidth",
+   "expected": 964,
+   "actual": 949
+  },
+  {
+   "width": 1035,
+   "key": "featureWidth",
+   "expected": 474,
+   "actual": 467
+  },
+  {
+   "width": 1035,
+   "key": "cardWidth",
+   "expected": 474,
+   "actual": 467
+  },
+  {
+   "width": 1036,
+   "key": "mainWidth",
+   "expected": 965,
+   "actual": 950
+  },
+  {
+   "width": 1036,
+   "key": "featureWidth",
+   "expected": 475,
+   "actual": 467
+  },
+  {
+   "width": 1036,
+   "key": "cardWidth",
+   "expected": 475,
+   "actual": 467
+  },
+  {
+   "width": 1037,
+   "key": "mainWidth",
+   "expected": 966,
+   "actual": 951
+  },
+  {
+   "width": 1037,
+   "key": "featureWidth",
+   "expected": 475,
+   "actual": 468
+  },
+  {
+   "width": 1037,
+   "key": "cardWidth",
+   "expected": 475,
+   "actual": 468
+  },
+  {
+   "width": 1055,
+   "key": "mainWidth",
+   "expected": 984,
+   "actual": 969
+  },
+  {
+   "width": 1055,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 2
+  },
+  {
+   "width": 1055,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1055,
+   "key": "featureWidth",
+   "expected": 648,
+   "actual": 477
+  },
+  {
+   "width": 1055,
+   "key": "cardWidth",
+   "expected": 312,
+   "actual": 477
+  },
+  {
+   "width": 1056,
+   "key": "mainWidth",
+   "expected": 985,
+   "actual": 970
+  },
+  {
+   "width": 1056,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 2
+  },
+  {
+   "width": 1056,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1056,
+   "key": "featureWidth",
+   "expected": 649,
+   "actual": 477
+  },
+  {
+   "width": 1056,
+   "key": "cardWidth",
+   "expected": 312,
+   "actual": 477
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+:root {
+  --gutter: 87px;
+  --cap: 1040px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  width: min(100vw - 87px, 1040px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: main;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.hero a {
+  color: #1b3a34;
+  font-weight: 600;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  background: rgb(212, 233, 228);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.card.featured {
+  background: rgb(251, 226, 182);
+}
+
+a:focus-visible,
+:focus-visible {
+  outline: 3px solid #1b3a34;
+  outline-offset: 2px;
+}
+
+@container main (min-width: 640px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@container main (min-width: 920px) {
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

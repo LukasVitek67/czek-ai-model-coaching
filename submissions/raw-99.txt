@@ -1,0 +1,106 @@
+finish_reason: stop attempts: 1
+
+Let me reconsider the numbers once more.
+
+360 → 289 (diff 71)
+720 → 649 (diff 71)
+1440 → 1000 (cap)
+
+Card math confirms: at 1440, main=1000, 3 tracks, gap 24 → track = (1000-48)/3 = 317.33 → measured 317; featured spans 2 tracks + gap = 658.67 → 659. At 720: (649-16)/2 = 316.5 → 317. At 360: 289.
+
+So the gutter total is 71px relative to the viewport width. Using `100vw` makes this scrollbar-independent and matches in every scenario.
+
+```css
+:root {
+  --cap: 1000px;
+  --gutter: 71px;
+  --hero-gap: 12px;
+  --hero-pad: 24px;
+  --proj-gap: 16px;
+  --feature: rgb(252, 220, 180);
+  --card: rgb(208, 232, 222);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+main {
+  inline-size: min(var(--cap), 100vw - var(--gutter));
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+.hero {
+  display: grid;
+  gap: var(--hero-gap);
+  padding: var(--hero-pad);
+  background: #f4f1ea;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.hero a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--proj-gap);
+  margin-block-start: var(--proj-gap);
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  background: var(--card);
+  padding: 16px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-inline-size: 0;
+}
+
+.card.featured {
+  background: var(--feature);
+}
+
+@container page (min-width: 520px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (min-width: 980px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```

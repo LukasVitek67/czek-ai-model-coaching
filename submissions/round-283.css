@@ -1,0 +1,80 @@
+main {
+  box-sizing: border-box;
+  width: min(100vw - 71px, 1080px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+}
+
+.hero a {
+  outline: 3px solid transparent;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid #1a4fd6;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  padding: 16px;
+  background: rgb(225, 227, 244);
+  overflow-wrap: anywhere;
+}
+
+.card.featured {
+  background: rgb(248, 205, 219);
+}
+
+@container page (min-width: 700px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (min-width: 780px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

@@ -1,0 +1,119 @@
+finish_reason: stop attempts: 1
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f6f4ef;
+  color: #14312a;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  width: min(100vw - 71px, 1000px);
+  margin-inline: auto;
+  padding-block: 32px 64px;
+  container-name: page;
+  container-type: inline-size;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+  justify-items: start;
+  background: #ffffff;
+  border: 1px solid #e2ded4;
+  border-radius: 18px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.2rem + 2.2cqw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  display: inline-block;
+  padding: 0.7em 1.2em;
+  border-radius: 999px;
+  background: #14312a;
+  color: #f6f4ef;
+  font-weight: 600;
+  text-decoration: none;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+}
+
+.hero a:hover {
+  background: #1f4a3d;
+}
+
+.hero a:focus-visible {
+  outline-color: #14312a;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.card {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  padding: 18px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  background: rgb(208, 232, 222);
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.card.featured {
+  background: rgb(252, 220, 180);
+}
+
+@container page (min-width: 520px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .hero a {
+    justify-self: end;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (min-width: 980px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

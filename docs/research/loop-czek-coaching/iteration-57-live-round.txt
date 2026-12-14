@@ -1,0 +1,42 @@
+Iterace 57 – live ověření trasy po změnách iterací 53–56 + regresní brána
+Datum: 2026-12-14 (PC: Linux, Electron 43.8.7 headless, Strata API 127.0.0.1:47831)
+
+Důvod: od živého kola 335 (iterace 52) prošly iterace 53–56 změny coach.mjs
+(usage + guard neznámých flagů, exit 2) a tři nové testy (coach-cli, mutation-audit,
+hover-capability). Iterace 56 byla docs-only. Toto je první live kolo po těchhle
+změnách – ověření, že end-to-end trasa (prompt -> model -> CSS -> grader -> cache)
+stojí. Žádný nový failure mód od driveru neevidujeme (judge 56 bod 3).
+
+Předkontroly:
+- git: větve loop/czek-coaching, strom čistý, 0 unpushed commitů – driver pushnul
+  d3b34ec (accept iterace 56), tj. i 1788489 z iterace 56 je na origin.
+- fixtureHash grade.cjs = 6c0514819289531c… == konvence od iterace 51.
+- Strata API /v1/models odpovídá, model qwen4-35b-a3b-ud-iq4_xs status=loaded.
+- node coach.mjs --help -> usage, exit 0 (guard z iterace 53 funguje).
+
+Živé kolo 336 (příkaz: node coach.mjs, bez přepínačů):
+- preset normal, pravidla v10, teplota 0.2, maxTokens 8192, coaching=yes
+- výsledek: 130/130, kategorie chyb {} (žádné)
+- finishReason=stop, attempts=1, validationRetries=0
+- gradeOutputHash 6426ea606ccaa70f7d1dc6f7e09c0b77650423d67296efe6d924327e9028031e
+  == baseline kol 334/335 (konvence iterace 49)
+- BEST.md (repo) auto-update: normal best -> kolo 336; nová best CSS používá
+  obecné a:focus-visible místo .hero a:focus-visible z kola 335 – grader ji
+  gráduje na 130/130 (130 testů), tedy ekvivalentní varianta, ne regrese.
+- artefakty: submissions/round-336.css, submissions/raw-336.txt,
+  results/round-336.json (gitignored), cache docs/research/.../round-336.json
+
+Regresní brána – suite 9/9 exit 0 (pořadem v test/core-tests.json):
+- smoke.js exit 0 (20 s): 252 round records; css validace 248 submisí clean,
+  glitche 2/2 zachyceny, 0 FP; fixture coverage 7/7 (normal=336, transfer=278,
+  transfer2=279, transfer3=307, transfer4=283, transfer5=327, transfer6=333);
+  known-failure 239=129/130 pageOverflow@320, 258=120/130 10x featureColor,
+  284=121/130; fixtury clause13/two-track/focusOutline-mut 130/130, mutace
+  focusOutline 2px -> 120/130 (10x)
+- smoke-negative 1 s, grader-fallback 1 s, css-validation 0 s, evidence-cache 0 s,
+  prompt-hygiene 1 s, coach-cli 1 s, mutation-audit 18 s, hover-capability 1 s –
+  vše exit 0, čísla konzistentní s iterací 56.
+
+Závěr: živá trasa po změnách iterací 53–56 funguje end-to-end (130/130, stop/1/0,
+hash == baseline); benchmark zůstává uzavřen na 130/130 od iterace 32. Skóre se
+nemění (cíl 130/130 už držen). Žádný nový failure mód neobjeven.

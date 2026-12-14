@@ -1,0 +1,19 @@
+Iteration 80 — monitorovací check (smyčka CLOSED dle iterace 79, kritéria incidentu z loop-status-and-incident-criteria.md)
+Datum: 2026-12-14 ~14:12 EU/Prague. Živá kola: 0. Externí API: 0. Klíče nespotřebovány.
+
+Stav gitu:
+- Větev loop/czek-coaching, HEAD cea0325 == origin/loop/czek-coaching (driver pushnul accepted commit iterace 79); working tree čistý.
+- main == origin/main (f844317), nedotčen; iterace necommittuje do main.
+
+Kritéria incidentu (6) — výsledek:
+1) Regrese skóre pod 130/130 s defaultem: NE. Poslední monitorovací kolo 420 (normal, default) = 130/130; suite přegraduje fixture sady.
+2) finish≠stop / attempts>3×(1+vr): NE. round-419/420: finish=stop, attempts=1, vr=0.
+3) Hash drift ≠ 6426ea60…: NE. round-419/420 gradeOutputHash 6426ea60… == baseline.
+4) Suite fail / nový glitch třída: NE. Suite 10/10 PASS (smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability, attempt1-preservation); glitche 4/4 zachyceny, 0 FP.
+5) Fail-open validátoru: NE. test/css-validation.js PASS (mustCatch single source 4/4).
+6) Fixture drift: NE. test/evidence-cache.js PASS (fixtureHash == sha256(grade.cjs), 12/12 coverage).
++ Strata API dostupná: GET /v1/models odpověď 200, model qwen4-35b-a3b-ud-iq4_xs loaded, context 131072.
++ Reziduální CZEK_* env: prázdný (grep prázdný).
+
+Závěr: incident nenastal → smyčka zůstává CLOSED, žádná umělá iterace (žádné nové fixture geometrie, stres batche, teplotní sweepy).
+Změny v repo: jen tento evidence soubor (+ append do loops/NOTES.md na driver-side). Žádná změna skriptů, skóre se nemění (strop 130/130 od iterace 32).

@@ -1,0 +1,21 @@
+{
+ "round": 3,
+ "date": "2026-12-13T22:44:46.041Z",
+ "preset": "normal",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop"
+ },
+ "coaching": null,
+ "score": {
+  "points": 130,
+  "total": 130
+ },
+ "errorCount": 0,
+ "categories": {},
+ "errors": []
+}

@@ -1,0 +1,59 @@
+# Iterace 69 – doplnění useklých diff.txt záznamů iterací (forensika + náprava)
+
+## Popis
+Otevřený bod judge 62/66/67/68: „doplnit useklý diff.txt iterace 62". Systematický scan
+všech 68 dokončených iterací ukázal, že useklých diff.txt je 6, ne jen 0062:
+0018, 0033, 0034, 0061, 0062, 0065. Všechny měly tělo diffu useknuté přibližně na
+120 kB a soubor končil uprostřed hunku bez ukončovacího newline (stat sekce v hlavičce
+přitom uváděla více souborů, než kolik hunks reálně bylo v těle).
+
+## Root cause (finding pro driver)
+Format diff.txt driveru: `git diff --stat` + `git log --oneline` + plné `git diff`.
+Tělo diffu se zapisuje s limitem ~120 kB: všechna 6 useklých souborů končí na těle
+120 008–120 286 B; největší nedotčené tělo je 111 928 B (0016). Postiženo tak 6/68
+iterací (8,8 %) – všechny s diffem větším než limit. Příčina je driver-side (write/capture
+cap) a smyčka ji opravit nemůže; dopad na záznamy ale ano – regenerací z gitu.
+
+## Náprava (bajtově ověřena)
+Postup pro každou iteraci: base..head rekonstruovány z log sekce diff.txt (base = parent
+nejstaršího commitu), plný diff regenerován z `git diff base..head`, čtyřkB oděření:
+(1) uložené tělo je bajtový prefix regenerovaného diffu, (2) hlavička (stat + log)
+zůstala bajtově nedotčena, (3) nový soubor končí newline, (4) počet hunks == počet
+souborů ze stat sekce.
+
+| iterace | rozsah           | před (B) | po (B)   | hunks před→po | doplněno (B) |
+|---------|------------------|----------|----------|---------------|--------------|
+| 0018    | 6e55622..d92bbb8 | 126 511  | 261 375  | 26→96         | 134 864      |
+| 0033    | 1eaf796..ba47261 | 123 149  | 144 011  | 30→45         |  20 862      |
+| 0034    | 93f8ea6..ce94fa7 | 124 333  | 173 330  | 25→61         |  48 997      |
+| 0061    | 730bb1d..68e7eec | 123 111  | 126 975  | 39→40         |   3 864      |
+| 0062    | 730bb1d..6f26e15 | 123 151  | 127 356  | 38→40         |   4 205      |
+| 0065    | b819ad3..6f27ba7 | 123 004  | 147 923  | 26→42         |  24 919      |
+
+Celkem doplněno 237 711 B chybějícího diff obsahu.
+
+Iterace 0062 (mj. open item): doplněny chybějící hunky test/smoke.js a
+test/smoke-negative.js (mustCatch 2/348 + copy-loop sandboxe), přesně jak uváděl verdict
+62 („chybí v něm hunky test/smoke.js a smoke-negative.js, i když jsou ve statutu").
+Původní useklé verze zůstávají v historii gitu loops repo (diff.txt jsou trackované);
+opravy v loops repo záměrně nechávám necommitnuté, aby je driver sloučil se svým stavem.
+
+## Regresní brána – suite 9/9 exit 0 (HEAD 36e3a55 == origin, před commitom této iterace)
+smoke 302 round records / css validace 297 submisí clean + glitche 4/4 (205/207/2/348)
++ 0 FP / fixture coverage 9/9 (normal=356, transfer=278, transfer2=279, transfer3=307,
+transfer4=283, transfer5=379, transfer6=333, transfer7=364, transfer8=387) /
+known-failures 239=129/130, 258=120/130, 284=121/130, 359=120/130 + fixtury clause13/
+two-track/focus-visible 130/130 / focusOutline mutace 2px→120/130 / grader-fallback,
+css-validation, evidence-cache, prompt-hygiene, coach-cli, mutation-audit 13/13,
+hover-capability – vše exit 0 (smoke 67 s, mutation-audit 19 s).
+
+## Stav a čísla před → po
+- Git: HEAD 36e3a55 == origin/loop/czek-coaching – driver mezitím pushnul `a573e8d`
+  (open item „push a573e8d" vyřízen) + docs commit iterace 68; 0 unpushed, strom čistý.
+- Záznamy: před = 6/68 diff.txt useklých (těla ~120 kB cap); po = 0/68 useklých,
+  všech 6 replikováno z gitu a bajtově ověřeno.
+- Živá kola: 0, externí API: 0, klíče nespotřebovány. Skóre benchmarku se nemění
+  (130/130 od iterace 32).
+- Zbývající open items (mimo pravomoc smyčky): driver-side patch write capu pro
+  diff.txt/report-before.md v iterateWork (vyžaduje restart service) a formální
+  strata-loop stop/PR (rozhodnutí drivera/uživatele).

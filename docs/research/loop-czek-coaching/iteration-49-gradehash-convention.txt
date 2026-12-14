@@ -1,0 +1,61 @@
+Iteration 49 evidence – gradeOutputHash konvence evidence-cache (judge 48 body 1 a 2)
+Datum: 2026-12-14. Vse bez klicu, jen lokalni grader (Chromium/Electron headless) a lokalni soubory.
+
+== CIL ==
+Judge 48 (iterace 48 REJECTED) b.1: headline cislo "25 nezavislych pregradovani" bez odpovidajiciho
+zaznamu (evidence file zaznamenava 17 runu). B.2: pridat hashe vystupu gradu do konvence
+evidence-cache, aby dalsi iterace mohli mereni bajtove porovnat (artifact iterace 47 hashe postrada).
+
+== MERENI PERED ==
+- Cache round recordu v docs/research/loop-czek-coaching/: 250 souboru round-*.json.
+- Zaznamu s poli gradeOutputHash: 0 / 250 (grep -L gradeOutputHash round-*.json | wc -l = 250).
+- iteration-47-live-round.txt nese jen fixtureHash (sha256 grade.cjs), zaden hash vystupu gradu.
+- Determinismus (3x za sebou, node grade.cjs --grade submissions/round-334.css):
+    verbatim radek: {"points":130,"total":130,"errors":[]}   (38 B + \n = 39 B)
+    sha256(radek + "\n"):
+      6426ea606ccaa70f7d1dc6f7e09c0b77650423d67296efe6d924327e9028031e
+      6426ea606ccaa70f7d1dc6f7e09c0b77650423d67296efe6d924327e9028031e
+      6426ea606ccaa70f7d1dc6f7e09c0b77650423d67296efe6d924327e9028031e
+    -> 3/3 bajtove identicke. Bez newline: 6aa259b84c40fa3e520b2416cdef62191490ffad5057075418dab1df290103c2.
+- HASH 6426ea60... TIM REPLIKUJE hash, ktery NOTES iterace 48 citlival; judge 48 ho tehdy
+  oznacil za neoveritelny (artifact iterace 47 hash neobsahoval) – ted je v evidenci a v testu.
+
+== ERRATUM K ITERACI 48 (judge 48 bod 1) ==
+- Commit 7911e85 neni na vetve ani v refu: `git log --all --oneline | grep -c 7911e85` = 0
+  (celkem 98 commitu na vsech refu); HEAD = a4ab67a "docs(loop): czek-coaching iteration 47 accepted".
+  Rejectovanou iteraci driver zahodil, takze se k ni uz neda "opravit commit message" –
+  naprava je tendto erratum + zaznam v NOTES.
+- Cast substance (determinismus pregradovani) je ted nezavisle obnoven a ZAZNAMENANÁ:
+  3/3 shodny hash vyse. Pocat runu: dle judge 48 evidence file iterace 48 zaznamenaval 17 runu
+  (5x round-334 + 2x3 preset + 2x3 default-preset bonus), nie 25 – headline cislo bez zaznamu.
+- Ponaučení (do NOTES):adne headline cislo bez odpovidajiciho zaznamu v evidenci;
+  hashe vystupu gradu vzdy ulozit (od tedi soucast konvence).
+
+== ZMENA (tato iterace) ==
+- coach.mjs: grade() pocita result.gradeOutputHash = sha256(verbatim radek vystupu gradu + "\n");
+  record kola obsahuje gradeOutputHash (result ? hash : null). Konvence plati od dalsi live round;
+  ziva kola se dale generovat nebudou (judge 47 bod 3), prvni dalsi live kolo pole overi.
+- Backfill round-334.json (cache + results/round-334.json): gradeOutputHash doplnen z cerstveho
+  pregradovani (3x identicky, viz vyse); zamerne zapsan jen do round-334 jako baseline,
+  249 starsich zaznamu se retroactive neprepisuje (konvence je forward-looking).
+- test/evidence-cache.js (core test c.5): (a) baseline round-334.json musi mit platny
+  64-hex gradeOutputHash a rovnat BASELINE_ROUND_HASH = 6426ea60...; (b) formatova kontrola
+  vsech round-*.json, ktere pole jiz nesou; (c) 3 unit kontroly (hash v poradku / tampered / chybi).
+
+== MERENI PO ==
+- node test/evidence-cache.js: exit 0, "OK round-334: gradeOutputHash 6426ea606cca... (baseline)",
+  7/7 presetu + unit OK.
+- Negative control: sed gradeOutputHash v round-334.json na deadbeef0000... -> exit 1
+  (2x FAIL: format + neshoda s baseline); restore z /tmp/round-334.bak -> exit 0.
+- Suite (core-tests.json, 6 testu, vse exit 0):
+    smoke.js exit=0  (250 rec, coverage 7/7, known-fail 239=129/130 pageOverflow@320,
+                      258=120/130 10x featureColor, 284=121/130 2-track; fixtury 130/130; glitche 2/2, 0 FP)
+    smoke-negative.js exit=0 | grader-fallback.js exit=0 | css-validation.js exit=0
+    evidence-cache.js exit=0 | prompt-hygiene.js exit=0
+- Pred: 0/250 recordu s gradeOutputHash, baseline hash nikde v repozitari.
+- Po:  konvence v coach.mjs + testu, baseline 6426ea60... zapsan a testovan, suite 6/6.
+
+== CO ZUSTAVA OTVORENE (bez zmeny) ==
+- Driver-side patch report-before.md (snapshot pred workerem v iterateWork) – vyzaduje restart
+  service strata-loop@czek-coaching, mimo pravomoc smycky (TASK §3).
+- Push unpushed commitu a formalni ukončení (strata-loop stop / PR) – rozhodnuti drivera/uzivatele.

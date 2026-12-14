@@ -1,0 +1,52 @@
+Iterace 52 (14. 12.) — LIVE OVĚŘENÍ ZPŘÍSNĚNÉHO GRADERU END-TO-END (judge 51, bod 1)
+
+POZADÍ
+Iterace 51 opravila slepou skříň assertion focusOutline (CDP Tab keydown/keyup -> :focus-visible).
+Zpřísněný grader ale zatím neběhal přes živou modelovou trasu. Tato iterace měří jednou:
+jedno kolo, normal preset, pravidla v10, teplota 0.2, lokální Strata (http://127.0.0.1:47831/v1),
+žádné externí API, žádné klíče.
+
+POZNAMKA K SPUSTĚNÍ
+Kolo spustil příkaz `node coach.mjs --help` — flag --help coach.mjs nezná a spustí Normální kolo
+(unknown flags => default round). Kolo je tedy platné živé kolo s výchozím nastavením (t=0.2,
+coaching=yes, rules=v10). Findings: coach.mjs nemá --help/usage output; ponecháno jako open item,
+ne opravováno v této iteraci (jeden fokus na iteraci).
+
+PŘÍKAZ: node coach.mjs   (round auto = 335)
+Výstup (verbatim tail):
+  BEST.md: normal=130/130 (kolo 335), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 327), transfer6=130/130 (kolo 333)
+  round 335: 130/130 kategorie {}
+  chyby: zadne
+
+results/round-335.json klíčová pole:
+  preset=normal, requestedModel=reportedModel=qwen4-35b-a3b-ud-iq4_xs,
+  temperature=0.2, maxTokens=8192, coaching=yes, rules=v10,
+  finishReason=stop, attempts=1, validationRetries=0,
+  score=130/130, errorCount=0, categories={},
+  gradeOutputHash=6426ea606ccaa70f7d1dc6f7e09c0b77650423d67296efe6d924327e9028031e
+  == baseline hash z iterací 47/49/51 (konvence iterace 49: sha256 verbatim řádku grádu).
+
+SUBMISSION
+submissions/round-335.css (1012 B) obsahuje autorské pravidlo `.hero a:focus-visible { ... }`
+(řádek 23) — focusOutline assertion tedy prošla měřením přes CDP Tab cestu na všech 10 skrytých
+šířkách, nikoli porovnáním UA ringu se sebou (starý failure mód iterace 51).
+
+SUITE PO KOLE (6/6 exit 0):
+  smoke: 251 rec, coverage 7/7 (normal=335), known-fail 239=129/130 pageOverflow@320,
+         258=120/130 10x featureColor, 284=121/130, fixtury clause13/two-track 130/130,
+         focusOutline kontrola (mutace 2px) 120/130 10x focusOutline, css validace 247 clean, glitche 2/2, 0 FP
+  smoke-negative 3/3, grader-fallback OK, css-validation OK, evidence-cache 7/7, prompt-hygiene 7/7
+
+AUDIT ZBÝVAJÍCÍCH ASSERTION (judge 51, bod 3) — STAV PO PŘEHLÍDCE, BEZ NOVÝCH MUTACÍ:
+Grader má pevných 13 pozorovacích klíčů (grade.cjs ~řádek 204-211): mainWidth, heroTracks,
+heroGap, heroPadding, projectTracks, projectGap, featureWidth, cardWidth, cardRatio, featureColor,
+cardColor, focusOutline, pageOverflow. ŽÁDNÉ hover/active assertion neexistují — jediná
+interakční assertion je focusOutline, opravená v iteraci 51. Diskriminaci ostatních klíčů
+dokládají: mutace m1-m7 iterace 51 (cap, hero tracks/gap/padding, project gap, aspect-ratio,
+card bg — vše detekováno) + known-fail kontroly v každém běhu suite (239 = pageOverflow@320
+detekován => pageOverflow diskriminační; 258 = featureColor; 284 = projectTracks 2-track stav).
+Závěr: žádná další slepá skříň ze stávající sady klíčů neznáma; nový failure mód zachytí
+deterministickým fixturem dle judge 49.
+
+VÝSLEDEK: 130/130 (perfect, 0 chyb, stop, 1 pokus, 0 validation retry), gradeOutputHash ==
+baseline. Živá trasa po iteraci 51 FUNKČNÍ; benchmark uzavřen 130/130 (od iterace 32).

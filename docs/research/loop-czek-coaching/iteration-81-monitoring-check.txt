@@ -1,0 +1,35 @@
+Iteration 81 — monitoring check (loop CLOSED, no incident)
+Date: 2026-12-14 (Europe/Prague)
+
+Git stav:
+- HEAD fa8af06 == origin/loop/czek-coaching (driver pushnul accepted commit iterace 80).
+- Working tree po monitorovací passes: jen nová evidence + kolo 421 + BEST.md auto-refresh.
+- main == origin/main (f844317) nedotčen.
+
+Suite 10/10 PASS (exit 0):
+smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene,
+coach-cli, mutation-audit, hover-capability, attempt1-preservation.
+Čísla: 335 round records, 327 clean submisí, glitche 4/4 zachyceny, 0 FP,
+fixture coverage 12/12 (normal=420 → po kole 421), known-fail 239/258/284/359 bez změny.
+Evidence-cache: fixtureHash f7e9c3bb… == sha256(grade.cjs) pro 12/12 presetů,
+round-334 gradeOutputHash 6426ea60… == baseline.
+
+Monitorovací kolo 421 (default preset normal, v11, žádné CZEK_* env):
+- score 130/130, errorCount 0, kategorie {}
+- maxTokens 8192, attempts 1, validationRetries 0
+- gradeOutputHash 6426ea60… == baseline
+- BEST.md auto-refresh: normal best 420 -> 421 (130/130 tie-break)
+
+6 kritérií incidentu — všechna NE:
+1) Regrese skóre: NE (130/130).
+2) finish/attempts anomálie: NE (attempts=1, vr=0).
+3) Hash drift: NE (6426ea60… == baseline).
+4) Suite fail / nový glitch: NE (10/10, 4/4 glitche, 0 FP).
+5) Validátor fail-open: NE (css-validation PASS, mustCatch single source 4/4).
+6) Fixture drift / API nedostupný: NE (fixtureHash == sha256(grade.cjs);
+   GET /v1/models → 200, model qwen4-35b-a3b-ud-iq4_xs loaded, context 131072).
+
+Závěr: incident nenastal, smyčka zůstává CLOSED. Živá kola: 1 (kolo 421).
+Externí API: 0. Klíče nespotřebovány (jen lokální Strata).
+Open (driver): push commitu, patch report-before.md v iterateWork, cap ~120 kB diff.txt.
+Open (uživatel): PR na main + formální retire dle loop-status-and-incident-criteria.md.

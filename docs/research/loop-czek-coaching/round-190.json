@@ -1,0 +1,261 @@
+{
+ "round": 190,
+ "date": "2026-12-14T01:45:55.736Z",
+ "preset": "normal",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "yes",
+  "rules": "v6",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": "Previous submission missed width and layout tests. General rules: (1) The two thresholds apply to the main container inline size, not the viewport. Container size = viewport width minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile sample and the cap from the desktop sample; test one pixel below and exactly at each threshold. (2) Measure the gutter against the viewport, not against percentages of the parent: a vertical scrollbar costs roughly 15 px, and percentage widths of a containing block are computed without the scrollbar, which makes the container about 15 px wider at every viewport. Build the main width from a viewport-based length such as min(100vw - <gutter>px, <cap>). (3) Set track count, gap and hero padding separately per breakpoint: one column below the first threshold (smaller gap and padding), two columns between the thresholds, three columns with the wider gap above the second. The project grid must contain all three column states as separate steps - never skip the middle two-column state between the thresholds. (4) A featured item spans two tracks only when three tracks exist; its measured width includes the internal grid gap. (5) Size tracks with minmax(0, 1fr) instead of bare 1fr, so grid items can shrink below their min-content width; a bare 1fr lets long unbreakable content widen a track past the container and overflow the page. (6) The middle two-column state belongs to the project grid itself: in the public samples projectTracks goes 1, then 2, then 3 as the container grows, and between the two thresholds the two project cards sit side by side. Declare that step explicitly for the project grid - giving the middle state only to the hero is not enough. (7) Do not add horizontal padding or margin to the project grid: in the one-card-per-row sample cardWidth equals mainWidth, so the grid spans the full inline size of the container. (8) Copy the observed colors exactly: the samples list cardColor and featureColor as exact rgb() values - reuse them verbatim in the stylesheet. The checker compares exact RGB triples, so shifting the hue, adjusting saturation or rounding the values fails even when the color looks almost right. (9) Implement every breakpoint as a container query on the container inline size at the two given thresholds - never as viewport media queries. The container is narrower than the viewport by the gutter, so a viewport breakpoint fires about one gutter late near each threshold: a viewport slightly above the first threshold can still have a container below it. (10) Below the first threshold (in container space) the project grid is exactly one column - the mobile sample shows projectTracks=1 and cardWidth equal to mainWidth. In the one- and two-column states the featured item stays in a single track (there featureWidth equals cardWidth); it spans two tracks only in the three-column state.",
+ "score": {
+  "points": 91,
+  "total": 130
+ },
+ "errorCount": 39,
+ "categories": {
+  "width": 9,
+  "layout": 30
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 257,
+   "actual": 272
+  },
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 257,
+   "actual": 272
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 257,
+   "actual": 272
+  },
+  {
+   "width": 587,
+   "key": "mainWidth",
+   "expected": 524,
+   "actual": 539
+  },
+  {
+   "width": 587,
+   "key": "featureWidth",
+   "expected": 524,
+   "actual": 539
+  },
+  {
+   "width": 587,
+   "key": "cardWidth",
+   "expected": 524,
+   "actual": 539
+  },
+  {
+   "width": 588,
+   "key": "mainWidth",
+   "expected": 525,
+   "actual": 540
+  },
+  {
+   "width": 588,
+   "key": "heroTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 588,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "24px"
+  },
+  {
+   "width": 588,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "48px"
+  },
+  {
+   "width": 588,
+   "key": "projectTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 588,
+   "key": "featureWidth",
+   "expected": 525,
+   "actual": 262
+  },
+  {
+   "width": 588,
+   "key": "cardWidth",
+   "expected": 525,
+   "actual": 262
+  },
+  {
+   "width": 589,
+   "key": "mainWidth",
+   "expected": 526,
+   "actual": 541
+  },
+  {
+   "width": 589,
+   "key": "heroTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 589,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "24px"
+  },
+  {
+   "width": 589,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "48px"
+  },
+  {
+   "width": 589,
+   "key": "projectTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 589,
+   "key": "featureWidth",
+   "expected": 526,
+   "actual": 263
+  },
+  {
+   "width": 589,
+   "key": "cardWidth",
+   "expected": 526,
+   "actual": 263
+  },
+  {
+   "width": 887,
+   "key": "mainWidth",
+   "expected": 824,
+   "actual": 839
+  },
+  {
+   "width": 887,
+   "key": "featureWidth",
+   "expected": 404,
+   "actual": 412
+  },
+  {
+   "width": 887,
+   "key": "cardWidth",
+   "expected": 404,
+   "actual": 412
+  },
+  {
+   "width": 888,
+   "key": "mainWidth",
+   "expected": 825,
+   "actual": 840
+  },
+  {
+   "width": 888,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 3
+  },
+  {
+   "width": 888,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "24px"
+  },
+  {
+   "width": 888,
+   "key": "featureWidth",
+   "expected": 405,
+   "actual": 552
+  },
+  {
+   "width": 888,
+   "key": "cardWidth",
+   "expected": 405,
+   "actual": 264
+  },
+  {
+   "width": 889,
+   "key": "mainWidth",
+   "expected": 826,
+   "actual": 841
+  },
+  {
+   "width": 889,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 3
+  },
+  {
+   "width": 889,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "24px"
+  },
+  {
+   "width": 889,
+   "key": "featureWidth",
+   "expected": 405,
+   "actual": 553
+  },
+  {
+   "width": 889,
+   "key": "cardWidth",
+   "expected": 405,
+   "actual": 264
+  },
+  {
+   "width": 1167,
+   "key": "mainWidth",
+   "expected": 1104,
+   "actual": 1119
+  },
+  {
+   "width": 1167,
+   "key": "featureWidth",
+   "expected": 728,
+   "actual": 738
+  },
+  {
+   "width": 1167,
+   "key": "cardWidth",
+   "expected": 352,
+   "actual": 357
+  },
+  {
+   "width": 1168,
+   "key": "mainWidth",
+   "expected": 1105,
+   "actual": 1120
+  },
+  {
+   "width": 1168,
+   "key": "featureWidth",
+   "expected": 729,
+   "actual": 739
+  },
+  {
+   "width": 1168,
+   "key": "cardWidth",
+   "expected": 352,
+   "actual": 357
+  }
+ ]
+}

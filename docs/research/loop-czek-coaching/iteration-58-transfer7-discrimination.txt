@@ -1,0 +1,49 @@
+Iterace 58 – diskriminace fixture '7' (transfer7, :hover/:active) – evidence file
+Vytvořeno v iteraci 59 (2026-12-14) jako dokončení open item judge 58 bod 2: měření z iterace 58
+byla zaznamenána jen v NOTES.md; tento soubor je dedikovanou evidencí pro parity s iteracemi 49–57.
+Všech 6 běhů bylo v iteraci 59 znovu executováno (reprodukce) a čísla se shodují s claimy
+commitu aaa6e3c a NOTES iterace 58.
+
+STAV REPOZITÁŘE
+Commit 8f8b35e (HEAD loop/czek-coaching; driver accept iterace 58), strom čistý před změnou.
+Nový grader: sha256(grade.cjs) = d59c095d2b83a14b5cf971cb70b2fb90cdb3315be5cf03817a3be526fe6e5cfc
+(== fixtureHash v evidence-transfer7.json). Starý grader: git show aaa6e3c^:grade.cjs,
+sha256 = 6c0514819289531cf5f5cf65557799d731c976d3c450af19865a05d2b73913d2 (== baseline z iterace 51).
+
+METODA
+Grader: node grade.cjs --grade <file> (Electron headless, --ozone-platform=headless; fixture 7 má
+default timeout 90 s). Fixture 7: prahy 560/880 v container prostoru, cap 1040, gutter 56, rámeček
+2200 px; skryté šířky [320, 615, 616, 617, 935, 936, 937, 1095, 1096, 1440]; 15 testů na šířku
+(13 layout + hoverColor + activeColor), měřeno CDP Input.dispatchMouseEvent na kartě 2.
+Referenční CSS extrahováno programově ze zdroje grade.cjs (template literal `reference` + alter()
+varianty 7 extrahovaný z kódu, ne ručně opsaný řetězec); sanity: ref7.css obsahuje
+`.card:hover { background: rgb(180, 214, 198) }`, neobsahuje codex pattern `grid-column-end`,
+prahy alterované na 560/880/1040. Mutace ze submissions/round-338.css (model submission kola 338):
+- no-hover.css  = round-338.css bez bloků .card:hover / .card:active (ověřeno: žádný výskyt :hover/:active)
+- dirty-hover.css = round-338.css s rgb(180, 214, 198) -> rgb(0, 0, 0) (ověřeno: právě 1 výskyt)
+- sabotaged-334.css = round-334.css + appended `.card:hover { background: rgb(0, 0, 0) }`
+Vše v .tmp-czek/iter59/ (gitignored, po iteraci smazáno; do repozitáře commitován není žádný
+referenční ani mutovaný CSS).
+
+VÝSLEDKY (points/total; error keys; vše z reálného běhu graderu, výstupy uloženy v scratch)
+  1. baseline   round-338.css            nový grader  fixture 7   150/150  0 errors
+  2. reference  ref7.css (extrahovaná)  nový grader  fixture 7   150/150  0 errors
+  3. no-hover   bez :hover/:active      nový grader  fixture 7   130/150  20 errors = 10× hoverColor + 10× activeColor (actual = base rgb(210, 228, 240)), 0 layout errors
+  4. dirty-hover hover rgb(0,0,0)       nový grader  fixture 7   140/150  10 errors = jen hoverColor (activeColor sedí), 0 layout errors
+  5. old grader round-334.css + sabotáž, starý grader, fixture 0   130/130  0 errors  ← SLEPÁ SKŘÍŇ DOKÁZÁNA: starý grader nevidí špatný :hover
+  6. control    sabotaged-334.css       nový grader  fixture 0   130/130  0 errors  ← fixture 0 hover neměří; diskriminace přichází až z fixture 7
+
+INTERPRETACE
+- Fixture 7 drží 13 layout testů/šířku jako fixtury 0–6 a přidal 2 interaktivní; absence
+  hover/active pravidel stojí přesně 20 bodů (všech 10 skrytých šířek), špatná hover barva přesně
+  10 bodů – obě mutace jsou cílené, 0 vedlejších layout chyb.
+- Stejná sabotovaná CSS, která na fixture 0 projde 130/130 (běh 6 – i u nového graderu, protože
+  hover se měří jen ve fixture 7), byla starým graderem certifikována jako plných 130/130 (běh 5):
+  slepá skříň hover/active stavů byla designová (fixtury 0–6 je neměřily) a fixture 7 ji zavírá.
+- Čísla identická s iterací 58 (NOTES + commit message aaa6e3c): ref 150/150, bez hover 130/150,
+  špinavá hover 140/150, starý grader 130/130 → reprodukce potvrzena.
+
+DOPAD
+Žádná živá kola, žádná API volání (jen lokální Electron grader, ~6 spawnů, ~3 min celkem).
+Skóre se nemění: loop od iterace 32 uzavřen na 130/130; transfer7 best = kolo 338 (150/150).
+Změny tohoto souboru jsou docs-only; regresní brána suite 9/9 viz zpráva iterace 59.

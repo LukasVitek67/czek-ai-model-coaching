@@ -1,0 +1,56 @@
+=== ROUND preset=5 t=0.7 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 340), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 339)
+round 340: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=5 t=0.7 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 341), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 339)
+round 341: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=5 t=0.7 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 342), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 339)
+round 342: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=5 t=1.0 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 343), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 339)
+round 343: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=5 t=1.0 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 344), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 339)
+round 344: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=5 t=1.2 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 345), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 339)
+round 345: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=8 t=0.7 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 345), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 346)
+round 346: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=8 t=0.7 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 345), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 347)
+round 347: 130/130 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=8 t=1.2 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 345), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 338), transfer8=130/130 (kolo 347)
+round 348: 101/130 kategorie {"layout":29}
+chyby: 639:projectTracks(1/2) 639:featureWidth(560/272) 639:cardWidth(560/272) 640:projectTracks(1/2) 640:featureWidth(561/273) 640:cardWidth(561/273) 958:projectTracks(1/2) 958:featureWidth(879/432) 958:cardWidth(879/432) 959:projectTracks(1/3) 959:projectGap(16px/24px) 959:featureWidth(880/579) 959:cardWidth(880/277) 960:projectTracks(1/3) 960:projectGap(16px/24px) 960:featureWidth(881/579) 960:cardWidth(881/278) 1018:projectTracks(1/3) 1018:projectGap(16px/24px) 1018:featureWidth(939/618) 1018:cardWidth(939/297) 1019:projectTracks(1/3) 1019:projectGap(16px/24px) 1019:featureWidth(940/619) 1019:cardWidth(940/297) 1440:projectTracks(1/3) 1440:projectGap(16px/24px) 1440:featureWidth(940/619) 1440:cardWidth(940/297)
+=== EXIT 0 ===
+=== ROUND preset=7 t=0.7 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 345), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 349), transfer8=130/130 (kolo 347)
+round 349: 150/150 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== ROUND preset=7 t=1.2 ===
+BEST.md: normal=130/130 (kolo 336), transfer3=130/130 (kolo 307), transfer2=130/130 (kolo 279), transfer=130/130 (kolo 278), transfer4=130/130 (kolo 283), transfer5=130/130 (kolo 345), transfer6=130/130 (kolo 333), transfer7=150/150 (kolo 350), transfer8=130/130 (kolo 347)
+round 350: 150/150 kategorie {}
+chyby: zadne
+=== EXIT 0 ===
+=== BATCH DONE ===

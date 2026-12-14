@@ -1,0 +1,81 @@
+# Iterace 45 – forensika report-before.md (judge 44, bod 2: „Opravit proces report-before.md,
+# aby skutečně obsahoval stav před iterací (dnes je kopie after-reportu).")
+# Datum: 2026-12-14 07:10 +0100. Driver: ~/Documents/Strata/Workspace/czek-ai/tools/strata-loop/loop.mjs
+# (sha256 1c7fca5d3cc487e9…, běží jako systemd service strata-loop@czek-coaching, PID 154572 od 23:36).
+
+## 1. Měření – scan všech 44 iteration složek (verbatim výstup)
+
+$ cd loops/czek-coaching/iterations && for d in 0001..0044: porovnat 1. řádek report-before.md a report.md
+
+iter   before     after      stavy    poznamka
+001    (placeholder "(no report yet: this is the first iteration)")  iterace 1  OK
+002    iterace 1  iterace 2  OK
+003    iterace 2  iterace 3  OK
+...   (002–010, 012–027, 029–036, 038–043: všechny OK – before = report předchozí iterace)
+011    CHYBÍ     iterace 11 snapshot chybí – iterace odmítnuta před judge (rejected.patch, bez report-before)
+028    iterace 28 iterace 28 SHODNÉ  PRAKAZENÝ snapshot (before==after kromě trailing newline, diff 5 řádků)
+037    iterace 37 iterace 37 SHODNÉ  PRAKAZENÝ snapshot (before==after kromě trailing newline, diff 5 řádků)
+044    iterace 44 iterace 44 SHODNÉ  PRAKAZENÝ snapshot (before==after kromě trailing newline, diff 5 řádků)
+
+Výsledek: 3/44 snapshotů pokazené (6,8 %) – iterace 28, 37, 44. U všech tří je report-before.md
+bajtově shodný s report.md téže iterace (jen chybí trailing newline, který driver přidává k report.md:
+writeFileSync(cand, result + '\n') vs. read(p.best)).
+
+## 2. Měření – mtime chronologie prakaznených iterací (stat -c "%y %n")
+
+0028: report.md 04:53:39 → report-before.md 04:53:43 (+4 s) → verdict.json 04:54:36 (+53 s)
+0037: report.md 06:23:12 → report-before.md 06:23:21 (+9 s) → verdict.json 06:24:06 (+45 s)
+0044: report.md 07:01:17 → report-before.md 07:01:28 (+11 s) → verdict.json 07:02:34 (+66 s)
+
+report-before.md tedy driver zapsal AŽ PO report.md (po worker turnu + core testech), verdict
+(poté co teprve může dojít k accept) byl zapsán ještě později.
+
+## 3. Root cause – kód driveru (loop.mjs, work mode)
+
+- ř. 495 `iterateWork`: reset worktree → worker turn → extract RESULT → commit zbytku → diff.txt
+  → report.md (ř. 528 `writeFileSync(cand, result + '\n')`) → core tests →
+- ř. 531–532: `const oldReport = join(dir, 'report-before.md');
+  writeFileSync(oldReport, read(p.best) || '(no report yet…)')`  ← snapshot z BEST.md v čase JUDGE,
+  tj. PO doběhnutí workera;
+- ř. 552: `copyFileSync(cand, p.best)` ← BEST.md (loop progress report) driver přepíše AŽ PO accept,
+  tedy po verdict.json (o ~1 min později než snapshot).
+
+Jiné zapisovače loop BEST.md neexistují: grep v repo ukazuje, že coach.mjs:250 píše pouze
+repo BEST.md (ROOT/BEST.md, „nejlepší CSS per preset"), žádný skript v repozitáři nemíří na
+loops/<name>/BEST.md; ostatní soubory driveru (log.jsonl / FEEDBACK.md / SUMMARY.md / state.json) tam nemíří.
+
+Závěr: v iteracích 28, 37 a 44 SAMOTNÝ worker (agent) během své session přepsal loop BEST.md
+(svůj nový report) dříve, než driver v čase judge snapshotoval. Driver tak snapshotoval už nový
+stav a report-before.md == report.md. Driver v ostatních 41 iteracích BEST.md před snapshotem
+neměnil → snapshot byl korektní (before = report předchozí acceptnuté iterace).
+
+Důsledek pro věroučnost: u prakaznených 3 iterací nemohl judge vidět pre-iteration stav z
+report-before.md (fallback na předchozí report.md ale existoval – ř. 603 drivera preferuje
+report-before.md, jinak report.md předchozí iterace, ta na disku je). Čísla itself neutrpěla
+(potvrdil i judge 44); pokazena je jen auditovatelnost „před → po" pro tyto 3 iterace.
+
+## 4. Náprava
+
+(a) AGENT-SIDE – aplikováno tento iteration (NOTES.md, iterace 45): report workeru patří
+    VÝHRADNĚ do RESULT bloku; loop BEST.md se nesmí sahat (nikdy se do ní during iterace
+    neppsát). Driver ji po accept refreshuje sám (ř. 552). Tím se snapshot v čase judge vždy
+    shoduje s pre-iteration stavem. Ověřeno: aktuální pre-state pro iteraci 45 je Intact –
+    loops BEST.md == report iterace 44 (diff jen trailing newline), tj. report-before.md
+    iterace 45 bude obsahovat report iterace 44.
+(b) DRIVER-SIDE – NAVRŽENO, NEAPLIKOVÁNO (vyžaduje úpravu loop.mjs + restart service;
+    TASK §3 „Strata engine ani appku Strata nerestartuj a nepřenastavuj" + loop pravidlo
+    „driver testuje, soudí a pushuje" → mimo pravomoci smyčky). Minimální patch – snapshot
+    před worker turn (v iterateWork, hned po resetu worktree, ř. ~497):
+
+      const oldReport = join(dir, 'report-before.md');
+      writeFileSync(oldReport, read(p.best) || '(no report yet: this is the first iteration)\n');
+
+    a smazat pozdější zápis (ř. 531–532). Snapshot pak nezávisí na chování workera.
+    Aplikace: uživatel/driver příště (po restartu service strata-loop@czek-coaching).
+
+## 5. Kontroly provedené při forensice
+
+- diff report-before.md vs report.md pro 0028/0037/0044: liší se jen trailing newline (diff 5 řádků).
+- 0001/report-before.md == "(no report yet: this is the first iteration)" – placeholder drivera, OK.
+- 0011: bez report-before.md i verdict (odmítnuta před judge, dle NOTES: env bug ozone wayland).
+- Skóre benchmarku se touto iterací nemění (loop formálně uzavřen od iterace 32, 130/130).

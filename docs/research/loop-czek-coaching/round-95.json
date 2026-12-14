@@ -1,0 +1,85 @@
+{
+ "round": 95,
+ "date": "2026-12-13T23:15:06.350Z",
+ "preset": "normal",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": null,
+ "score": {
+  "points": 120,
+  "total": 130
+ },
+ "errorCount": 10,
+ "categories": {
+  "color": 10
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 587,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 588,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 589,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 887,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 888,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 889,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 1167,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 1168,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  },
+  {
+   "width": 1510,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgb(218, 234, 208)"
+  }
+ ]
+}

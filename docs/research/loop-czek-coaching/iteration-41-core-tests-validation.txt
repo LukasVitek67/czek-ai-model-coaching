@@ -1,0 +1,40 @@
+# Iterace 41 – core-tests.json 3 -> 4 testu (pridani test/css-validation.js)
+# Data: 2026-12-14T06:41:25+01:00
+# commit-pred: dd90d2c
+
+===== MODE: normal =====
+--- test/smoke.js (exit 0, 8.185 s) ---
+OK smoke: 390,750,1280 | round records OK (249) | css validace: 245 submisí clean, glitche 2/2 zachyceny, 0 FP | fixture coverage 7/7: normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333 | known-failure round 239: 129/130 pageOverflow@320 | known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130 | known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130
+--- test/smoke-negative.js (exit 0, 1.082 s) ---
+PASS pozitive kontrola (pravý validátor + stub 130/130): exit 0, zpráva obsahuje "OK smoke"
+PASS regrese validátoru (validateCss vrací [], glitche 205/207 nechybí): exit 1, zpráva obsahuje "css validace"
+PASS regrese fixture coverage (stub hlásí 129/130): exit 1, zpráva obsahuje "fixture coverage"
+OK smoke-negative: 3/3 scénářů - smoke genuine spadne na regresi validátoru i coverage
+--- test/grader-fallback.js (exit 0, .9759 s) ---
+OK grader-fallback: A timeout-fallback (2 volání), B signal-fallback (2 volání), C coach-retry (2 volání)
+--- test/css-validation.js (exit 0, .0886 s) ---
+(Use `node --trace-warnings ...` to show where the warning was created)
+raw souboru: 248, glitche zachyceny: 2/2, známé neúspěšné kolo zachyceno: 1, falešné poplachy: 0
+  CHYTNUTO kolo 205: truncated start: closing brace before the first opening brace (CSS begins mid-rule)
+  CHYTNUTO kolo 207: container query styles the container itself: `@container ... { main {...} }` never matches
+  CHYTNUTO (znamé neúspěšné kolo) kolo 96: empty CSS
+OK css-validation: glitche 205/207 zachyceny, ostatní submisie čisté, unit kontroly OK
+
+===== MODE: tmpnull =====
+--- test/smoke.js (exit 0, 10.98 s) ---
+OK smoke: 390,750,1280 | round records OK (249) | css validace: 245 submisí clean, glitche 2/2 zachyceny, 0 FP | fixture coverage 7/7: normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333 | known-failure round 239: 129/130 pageOverflow@320 | known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130 | known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130
+--- test/smoke-negative.js (exit 0, 1.024 s) ---
+PASS pozitive kontrola (pravý validátor + stub 130/130): exit 0, zpráva obsahuje "OK smoke"
+PASS regrese validátoru (validateCss vrací [], glitche 205/207 nechybí): exit 1, zpráva obsahuje "css validace"
+PASS regrese fixture coverage (stub hlásí 129/130): exit 1, zpráva obsahuje "fixture coverage"
+OK smoke-negative: 3/3 scénářů - smoke genuine spadne na regresi validátoru i coverage
+--- test/grader-fallback.js (exit 0, 1.061 s) ---
+OK grader-fallback: A timeout-fallback (2 volání), B signal-fallback (2 volání), C coach-retry (2 volání)
+--- test/css-validation.js (exit 0, .0920 s) ---
+(Use `node --trace-warnings ...` to show where the warning was created)
+raw souboru: 248, glitche zachyceny: 2/2, známé neúspěšné kolo zachyceno: 1, falešné poplachy: 0
+  CHYTNUTO kolo 205: truncated start: closing brace before the first opening brace (CSS begins mid-rule)
+  CHYTNUTO kolo 207: container query styles the container itself: `@container ... { main {...} }` never matches
+  CHYTNUTO (znamé neúspěšné kolo) kolo 96: empty CSS
+OK css-validation: glitche 205/207 zachyceny, ostatní submisie čisté, unit kontroly OK
+

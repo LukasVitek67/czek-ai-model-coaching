@@ -1,0 +1,224 @@
+{
+ "round": 134,
+ "date": "2026-12-14T00:46:00.948Z",
+ "preset": "transfer",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": null,
+ "score": {
+  "points": 97,
+  "total": 130
+ },
+ "errorCount": 33,
+ "categories": {
+  "width": 9,
+  "layout": 24
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 249,
+   "actual": 289
+  },
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 249,
+   "actual": 289
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 249,
+   "actual": 289
+  },
+  {
+   "width": 670,
+   "key": "mainWidth",
+   "expected": 599,
+   "actual": 639
+  },
+  {
+   "width": 670,
+   "key": "heroTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 670,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "24px"
+  },
+  {
+   "width": 670,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "48px"
+  },
+  {
+   "width": 670,
+   "key": "projectTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 670,
+   "key": "featureWidth",
+   "expected": 599,
+   "actual": 312
+  },
+  {
+   "width": 670,
+   "key": "cardWidth",
+   "expected": 599,
+   "actual": 312
+  },
+  {
+   "width": 671,
+   "key": "mainWidth",
+   "expected": 600,
+   "actual": 640
+  },
+  {
+   "width": 671,
+   "key": "featureWidth",
+   "expected": 292,
+   "actual": 312
+  },
+  {
+   "width": 671,
+   "key": "cardWidth",
+   "expected": 292,
+   "actual": 312
+  },
+  {
+   "width": 672,
+   "key": "mainWidth",
+   "expected": 601,
+   "actual": 641
+  },
+  {
+   "width": 672,
+   "key": "featureWidth",
+   "expected": 293,
+   "actual": 313
+  },
+  {
+   "width": 672,
+   "key": "cardWidth",
+   "expected": 293,
+   "actual": 313
+  },
+  {
+   "width": 970,
+   "key": "mainWidth",
+   "expected": 899,
+   "actual": 939
+  },
+  {
+   "width": 970,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 3
+  },
+  {
+   "width": 970,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "24px"
+  },
+  {
+   "width": 970,
+   "key": "featureWidth",
+   "expected": 442,
+   "actual": 618
+  },
+  {
+   "width": 970,
+   "key": "cardWidth",
+   "expected": 442,
+   "actual": 297
+  },
+  {
+   "width": 971,
+   "key": "mainWidth",
+   "expected": 900,
+   "actual": 940
+  },
+  {
+   "width": 971,
+   "key": "featureWidth",
+   "expected": 592,
+   "actual": 619
+  },
+  {
+   "width": 971,
+   "key": "cardWidth",
+   "expected": 284,
+   "actual": 297
+  },
+  {
+   "width": 972,
+   "key": "mainWidth",
+   "expected": 901,
+   "actual": 941
+  },
+  {
+   "width": 972,
+   "key": "featureWidth",
+   "expected": 593,
+   "actual": 619
+  },
+  {
+   "width": 972,
+   "key": "cardWidth",
+   "expected": 284,
+   "actual": 298
+  },
+  {
+   "width": 1235,
+   "key": "mainWidth",
+   "expected": 1164,
+   "actual": 1180
+  },
+  {
+   "width": 1235,
+   "key": "featureWidth",
+   "expected": 768,
+   "actual": 779
+  },
+  {
+   "width": 1235,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 377
+  },
+  {
+   "width": 1236,
+   "key": "mainWidth",
+   "expected": 1165,
+   "actual": 1180
+  },
+  {
+   "width": 1236,
+   "key": "featureWidth",
+   "expected": 769,
+   "actual": 779
+  },
+  {
+   "width": 1236,
+   "key": "cardWidth",
+   "expected": 372,
+   "actual": 377
+  }
+ ]
+}

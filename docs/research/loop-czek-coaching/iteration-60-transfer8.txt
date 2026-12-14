@@ -1,0 +1,51 @@
+Iterace 60 – čerstvá fixture '8' (transfer8) a ověření pravidel mimo původní fixture
+TASK §4: "pokud už model dosahuje 130, přidej čerstvou variantu (CZEK_COURSE_TRANSFER=1) a měř na
+ní, aby se pravidla ověřila mimo původní fixture". Bench je uzavřen na 130/130 od iterace 32,
+proto tento krok: nová fixture '8' + živé kolo na ní. Vytvořeno 2026-12-14.
+
+STAV REPOZITÁŘE
+Commit e8ee4bd (HEAD loop/czek-coaching; driver accept iterace 59), strom čistý před změnou.
+Nový grader: sha256(grade.cjs) = 7f35f5bf1b31e29810ce106741963f72bc200e4b08bd86a4e256c0d3d7c13067
+(== fixtureHash ve všech 9 evidence-*.json po refreshi). Starý grader (iterace 58/59):
+sha256 = d59c095d2b83… (všechny evidence před touto iterací).
+
+DESIGN FIXTURE 8 (CZEK_COURSE_TRANSFER=8, preset transfer8)
+- Nový gutter 64 px (dosud max bylo 56): main { width: min(cap, 100% - 64px) }.
+- Rámeček má height=0 -> svislý scrollbar stojí +15 px, efektivní gutter v viewport prostoru
+  je 79 px (fixture 7 je výjimka: rámeček 2200 px, žádný scrollbar, gutter 56 přesně).
+- Cap 940 px = T2 (880) + 60: hrana capu (viewport 1019) leží STRICTNE uvnitř 3-track pásma;
+  fixture 6 měla cap == T2, fixture 5 12px pásmo – transfer8 je třetí geometrický režim.
+- Prahů container queries [560, 880] (stejné jako fixture 7), viditelné vzorky [420, 800, 1300]
+  (desktop vzorek přesně na capu -> cap odvoditelný z pozorování).
+- Skryté šířky [320, 638, 639, 640, 958, 959, 960, 1018, 1019, 1440] – přepočteno po zjištění
+  scrollbar aritmetiky (+15): první návrh bez ní (623/624/625, 943/944/945, 1003/1004) byl
+  zahozen; každá dvojice straddle reálnou namerovanou hranu (T1: 638->559 container, 639->560;
+  T2: 958->879, 959->880; cap: 1018->939, 1019->940).
+- alter() mění i barvy: pozadí rgb(224, 231, 214), karta rgb(249, 224, 176), cap 1120->940.
+- 13 testů na šířku (130 bodů; fixture 7 má 15/150 thanks hover/active).
+
+MĚŘENÍ (vše běží Electron headless, --ozone-platform=headless)
+1. Referenční self-assert: CZEK_COURSE_TRANSFER=8 node grade.cjs --evidence -> exit 0,
+   výpis {"codex":130,"total":130,"hiddenViewports":10,"failures":[]} – reference = 130/130.
+2. Negativní kontrola (diskriminace): CZEK_COURSE_TRANSFER=8 node grade.cjs --grade
+   submissions/round-336.css (CSS normal presetu) -> 74/130, 56 chyb: mainWidth +16 px na
+   všech 10 skrytých šířkách (gutter 63 vs 79), state flips na 638/958 (heroTracks/projectTracks),
+   všechny barvy špatně. Fixture 8 tedy tvrdě rozlišuje CSS z jiného presetu.
+3. Živé kolo 339: CZEK_COURSE_TRANSFER=8 CZEK_TEMPERATURE=0.2 node coach.mjs -> 130/130 PERFEKT,
+   PRVNÍ POKUS (attempts=1, finish=stop, validationRetries=0, pravidla v10, ~29 s).
+   Model odvodil efektivní gutter 79 px a napsal `width: min(100vw - 79px, 940px)` – algebraicky
+   ekvivalentní referenčnímu `min(940px, 100% - 64px)` při scrollbaru; cap i prahy 560/880
+   správně. gradeOutputHash 6426ea606ccaa70f7d1dc6f7e09c0b77650423d67296efe6d924327e9028031e
+   == baseline (bajtově identický výstup grádu, determinismus).
+   Záznam: docs/research/loop-czek-coaching/round-339.json + submissions/round-339.css.
+4. Evidence cache refresh (změna grade.cjs -> nový fixtureHash): --dry-run přes všech 9 variant;
+   publicRows presetů 0-7 bajtově IDENTICKÉ s before-snapshotem (jen fetchedAt/fixtureHash),
+   evidence-transfer8.json nový (preset/šířky 420/800/1300, 14 klíčů/řádek bez hoverColor).
+
+TESTY (9/9 PASS po iteraci)
+- smoke.js: VARIANTS += ['8','transfer8'] – coverage check nyní ověřuje 9 presetů (kolo 339).
+- smoke-negative.js: stub round-28.json pro transfer8 (3/3 scénářů).
+- evidence-cache.js: PRESETS += transfer8, WIDTHS transfer8 [420,800,1300] (9/9 OK).
+- prompt-hygiene.js: PRESETS += ['8','transfer8'] (9/9 OK – prompt neobsahuje skryté šířky).
+- grader-fallback, css-validation, coach-cli, mutation-audit, hover-capability: PASS bez změny.
+- Known-failure kontroly 239/258/284 v smoke.js procházejí i s novým hashem graderu.

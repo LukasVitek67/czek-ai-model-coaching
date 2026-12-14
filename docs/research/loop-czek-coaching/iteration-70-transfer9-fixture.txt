@@ -1,0 +1,57 @@
+Iterace 70 – nová geometrie fixture '9' (transfer9) – evidence file
+2026-12-14. Splňuje požadavek judge 69 bod 3: „nová geometrie/fixtura (jiný preset než
+transfer5/8) namísto opakování". Loop je od iterace 32 formálně uzavřen (130/130), proto
+jediný sanctionovaný směr je nová geometrie, ne další batch na existujícím presetu.
+
+DESIGN FIXTURE 9 (transfer9)
+Cíl: nové hodnoty, které existence fixture 0–8 ne Kryjí, přičemž v11 rules musí generalizovat:
+- gutter 72 px (doposud 40/48/56/64) → efektivní gutter 87 px kvůli +15 px svislého scrollbaru
+  (frame height 0); verification: width 420 → main 333 = 420 − 87.
+- prahy v container prostoru 640/920 (doposud 540/840, 560/880, 620/880, 700/780, 770/782);
+  2-track pásmo 280 px (širší než 12 px u transfer5, ale jiné než 80/320 u jiných).
+- cap 1040 = T2 + 120 – nový vztah capu (doposul cap == T2 u transfer6, +18/+60 u transfer8);
+  hrana capu leží uvnitř 3-track pásma.
+- viewport edges: T1 @ 727, T2 @ 1007, cap @ 1127 (container = viewport − 87 gutter).
+- visible šířky [420, 860, 1300]: mobil 1 track, tablet 2 tracky, desktop 1300 → main 1040 =
+  cap (model z pozorování odvodí cap, stejný pattern jako transfer8).
+- hidden šířky [320, 726, 727, 728, 1006, 1007, 1008, 1126, 1127, 1440]: každý transition edge
+  straddle (T1 i T2 i cap), plus krajní 320/1440.
+- alter(): 1120px→1040px, 100%−48px→100%−72px, 540→640, 840→920, barvy karetek/featured
+  rgb(212,233,228)/rgb(251,226,182) (#d4e9e4 / #fbe2b6).
+
+SELF-CHECK GRADERU (node grade.cjs, CZEK_COURSE_TRANSFER=9)
+{"codex":130,"total":130,"hiddenViewports":10,"failures":[]}
+Reference assert (grade(reference) == 130) prošel tichem; codex rekonstrukce 130/130 na všech
+10 skrytých šířkách. Geometry ověřena z publicRows evidence-transfer9.json: w=420 main=333
+(gutter 87), 1 track; w=860 main=773, 2 tracky; w=1300 main=1040=cap, 3 tracky.
+
+FIXTURE HASH / EVIDENCE CACHE
+Starý sha256(grade.cjs) = 7f35f5bf1b31e29810ce106741963f72bc200e4b08bd86a4e256c0d3d7c13067.
+Nový sha256(grade.cjs)  = c14a611a3b977f3cbb999305fc7976222b4bb81aad5bc50d3e5514f868d7eb65.
+Změna grade.cjs invaliduje cache VŠECH presetů (established pattern z iterace 60), protože
+fixtureHash je jeden pro vše. Regenerováno všech 10 evidence-*.json; kontrola driftu:
+publicRows presetů 0–8 bajtově identické před/po (cmp, 0 drift), diff každého souboru +2/−2
+jen fetchedAt + fixtureHash. Nový soubor evidence-transfer9.json (10 presetů cache).
+
+ŽIVÁ KOLA (coach.mjs, lokální Strata API, model qwen4-35b-a3b-ud-iq4_xs, v11 rules)
+- round 388: transfer9, t=0.7 → 130/130, attempts=1, finish=stop, validationRetries=0.
+- round 389: transfer9, t=1.5 (stress) → 130/130, attempts=1, finish=stop.
+V11 rules generalizují na novou geometrii bez cílené klauzule (2-track/focusOutline/paren módy
+0×). Pozor during iterace: hex #fbe6b6 vs správné #fbe2b6 pro featured – codex rekonstrukce
+v alter() musí dávat rgb(251,226,182); chybný hex = 120/130 (10× featureColor), opraveno.
+
+TESTY
+- smoke.js: VARIANTS + ['9','transfer9'], fixture coverage 10/10 (transfer9=389), 304 round
+  records, glitche 4/4, known-failures 239/258/284/359 OK.
+- smoke-negative.js: sandbox + kolo 29 transfer9 (ponaučení iterace 62: každý preset coverage
+  potřebuje perfect submisi i v sandboxu); 3/3 scénářů.
+- evidence-cache.js: PRESETS + transfer9, WIDTHS transfer9=[420,860,1300]; 10/10 konzistentní.
+- prompt-hygiene.js: PRESETS + ['9','transfer9']; width regexes z grade.cjs fungují na variant 9.
+- Suite: 9/9 exit 0 (smoke, smoke-negative, grader-fallback, css-validation, evidence-cache,
+  prompt-hygiene, coach-cli, mutation-audit, hover-capability).
+
+STAV
+HEAD iterace začátek: 1efebf8 (loop/czek-coaching). Změny this iteration: grade.cjs (variant 9),
+coach.mjs (preset map/thresholds/usage), 10× evidence-*.json, 4× test/*, results+submissions
+round-388/389, cache round-388/389, BEST.md (transfer9=130/130 kolo 389). Žádná externí API,
+žádné klíče nespotřebovány; push zakázán (commit lokálně).

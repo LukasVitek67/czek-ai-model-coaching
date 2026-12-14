@@ -1,0 +1,47 @@
+Iterace 65 – teplotní stres-test t=1.5 ODHALIL NOVÝ FAILURE MÓD (focusOutline) + pravidlo v11.
+API: lokální Strata qwen4-35b-a3b-ud-iq4_xs, maxTokens 8192. Žádná externí API.
+
+1) STRES-TEST (v10, t=1.5 – teplota nad dosavadní strop 1.2 z iterací 61/64):
+   - 359 transfer5 t=1.5 -> 120/130, 10x focusOutline (expected 3px, actual 1px) = NOVÝ FAILURE MÓD
+   - 360 transfer8 t=1.5 -> 130/130; 361 transfer7 t=1.5 -> 150/150
+   - 362 transfer5 t=1.5 -> 130/130; 363 transfer8 t=1.5 -> 130/130; 364 transfer7 t=1.5 -> 150/150
+   Celkem 5/6 perfect; jediný failure = focusOutline mód.
+
+2) FORENSIKA kola 359:
+   - Model styluje outline JEN .card:focus/.card:focus-visible (3px); odkaz <a> žádný :focus-visible
+     rule nemá -> po CDP Tab (klávesnicová modalita, iterace 51) má UA focus ring 1px -> 10x err.
+   - Verejná pozorování obsahují focusOutline=3px na vsech sirkach (evidence-transfer5.json).
+   - DETERMINISTICKÝ DŮKAZ kauzality: round-359.css + jediná rule
+     `a:focus-visible { outline: 3px solid #111827; outline-offset: 4px }` = 130/130
+     (kontrola bez rule = 120/130, 10x focusOutline; oba grade opakovány v iteraci 65).
+   - v10 pravidla (v5..v10) o focus neobsahují ZÁDNou klauzuli -> model na ní spolehlivě neuspěl
+     jen proto, že jinde generoval a:focus-visible sam (25/26 dosavadních kol); při t=1.5 selhal.
+
+3) PRAVIDLO v11 = v10 + (15): focus ring odkazu je soucast designu - kazdy interaktivni prvek
+   (odkazy) potrebuje :focus-visible outline presne o pozorovane sire (focusOutline z verejnych pozorovani);
+   UA default ring je tenčí; deklarace mimo breakpoint query; zakaz outline:none bez nahrazení.
+   Klauzule je obecná (využívá veřejná pozorování), nespecifikuje cílovou barvu ani opis reference.
+   Od iterace 65 vychozi pravidlo (dříve v10); --rules v10 i --coaching stale k dispozici.
+
+4) MĚŘENÍ v11 (před -> po):
+   - před: v10 t=1.5 transfer5 = 120/130 (kolo 359, focusOutline); v10 t<=1.2 focus mode 0x (25 kol).
+   - po (replikace failing configu): v11 t=1.5 transfer5 x5 (365-367, 370-371): focusOutline 0x,
+     4/5 perfect 130/130; jedina porážka 365 = 121/130 layout (projectTracks/featureWidth/cardWidth
+     na 841/842/852) = ZNÁMÝ mód stredniho 2-track stavu (trida kola 284, miss-rate ~9,4 % od
+     iterace 33), NÍZÍ s v11 nezapricinen (klauzule 15 se layoutu netýká; n=1 nelze kausalitu pripsat).
+   - regresní: v11 t=0.2 transfer5 x2 (368-369) = 2/2 perfect 130/130.
+   - focusOutline mód: 0x ze 7 v11 kol (vč. 5x t=1.5); cauzální důkaz je bod 2 (deterministicky),
+     živá batch je jen korelát.
+   - STATISTIKA PO CTI: 0/5 focus failure pri t=1.5 -> horni mez miss rate ~55 % (rule of three) je
+     slaba; primerny dukaz je deterministicky (bod 2), ne batch.
+
+5) SUITE: pred iteraci 9/9 exit 0; po prepnuti vychoziho pravidla na v11 9/9 exit 0
+   (smoke, negative, fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli,
+   mutation-audit, hover-capability).
+
+6) Kola 359-371: round JSON + submise v results/ a submissions/, cache v docs/research/
+   (round-359.json ... round-371.json). gradeOutputHash kola 359 = 44f59526... (liší se od baseline
+   6426ea60... vlivem focus chyb – baseline hash platí pro perfect submise).
+
+Open: deterministická fixture pro focus mód (round-359.css known-failure + clause-fix 130/130) v
+smoke – vzor iterací 29/35; layout mód 365 (stredni 2-track pri t=1.5) sledovat dal.

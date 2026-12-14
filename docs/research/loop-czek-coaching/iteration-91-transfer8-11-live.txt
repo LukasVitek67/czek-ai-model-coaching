@@ -1,0 +1,44 @@
+Iterace 91 — ŽIVÁ MĚŘENÍ transfer8/9/10/11 pod výchozím v11 (judge 90 bod 3:
+doplnit zbývající v11-unverified presety transfer8/9/10/11 live).
+
+Důvod kroku: pod v11 živě ověřeny transfer1/2/3/4/5/6/7 (iterace 84/86/87/90);
+zbývaly presety fixture 8/9/10/11, které pod v11 měly jen pre-v11 nebo starší kola.
+Tento krok je pokryje.
+
+Před stav: HEAD 0f86ea0 (driver pushnul accepted 90) == origin, tree čistý,
+main nedotčen. Strata API 127.0.0.1:47831/v1/models -> 200 (model loaded,
+context 131072). CZEK_* env proměnné: 0 (jen inline v příkazu).
+
+Živá kola (default budget 8192, vestavěná pravidla v11, t=0.7):
+- kolo 433: preset transfer8 (fixture '8'),  t=0.7 -> 130/130, attempts=1, vr=0,
+  errorCount=0, maxTokens=8192, gradeOutputHash 6426ea60… == baseline, kategorie {}
+- kolo 434: preset transfer9 (fixture '9'),  t=0.7 -> 130/130, stejný profil
+- kolo 435: preset transfer10 (fixture '10'), t=0.7 -> 130/130, stejný profil
+- kolo 436: preset transfer11 (fixture '11'), t=0.7 -> 130/130, stejný profil
+- kolo 437: preset transfer10 podruhé (mód „featured aspect-ratio auto" se v historii
+  transfer10 objevil 1x/2 u t=0.7 — kolo 395, 125/130) -> 130/130, stejný profil
+
+Výsledek: 5/5 perfect (130/130), 0 nových failure modů, vse stop/1/vr=0/err=0,
+hash 6426ea60… == baseline u všech kol. Kumulativní mód-monitor transfer10:
+4/5 perfect pod v11 (395 pre-v11 exception, 435/437 perfect) — klauzula nepotřebná.
+BEST.md: transfer8 -> 433, transfer9 -> 434, transfer10 -> 437, transfer11 -> 436
+(tie-break newest, vše 130/130). Tím je seznam fixture 1–11 pod v11 živě pokryt celý.
+
+Po stav — suite 10/10 PASS (exit 0 na všech 10 testech):
+smoke, smoke-negative, grader-fallback, css-validation, evidence-cache,
+prompt-hygiene, coach-cli, mutation-audit, hover-capability, attempt1-preservation.
+Smoke: 352 rec (347 + 5 nových), 344 clean, glitche 4/4 zachyceny, 0 FP,
+coverage 12/12: transfer8=433 transfer9=434 transfer10=437 transfer11=436.
+fixtureHash sha256(grade.cjs) = f7e9c3bb52f8… == fixtureHash.
+
+6 kritérií incidentu — všechna NE (žádný incident, smyčka zůstává CLOSED):
+1) skóre 130/130 všech 5 kol (433–437), errorCount 0;
+2) finish=stop, maxTokens=8192, attempts=1, vr=0;
+3) gradeOutputHash 6426ea60… == baseline;
+4) suite PASS (10/10), 0 nových glitchů;
+5) validátor fail-close (css-validation PASS);
+6) fixtureHash f7e9c3bb… == sha256(grade.cjs); Strata API 200; CZEK_* env: 0.
+
+Změny: evidence soubor (tento), cache round-433..437.json + raw + submissions,
+BEST.md. Skripty nedotčeny. Živá kola: 5; externí API: 0; klíče nespotřebovány.
+Open zůstává jen driver-side (report-before snapshot, diff cap) a uživatel (PR/retire).

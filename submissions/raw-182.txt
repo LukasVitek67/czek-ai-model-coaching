@@ -1,0 +1,85 @@
+finish_reason: stop attempts: 1
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+main {
+  container-type: inline-size;
+  container-name: page;
+  width: min(100vw - 55px, 1040px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 6cqi, 2.5rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hero a:focus-visible,
+.hero a:focus {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  background: rgb(226, 224, 245);
+  display: flex;
+  align-items: center;
+  padding: 12px;
+}
+
+.card.featured {
+  background: rgb(255, 214, 170);
+}
+
+@container page (min-width: 480px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (min-width: 760px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

@@ -1,0 +1,53 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+main{
+  box-sizing:border-box;
+  width:min(100vw - 63px, 1120px);
+  margin-inline:auto;
+  container-type:inline-size;
+  container-name:page;
+}
+*{box-sizing:border-box}
+.hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  padding:24px;
+}
+.hero h1{margin:0;font-size:2rem}
+.hero a{color:inherit}
+.projects{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+}
+.card{
+  background:rgb(218, 234, 224);
+  aspect-ratio:4 / 3;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.card.featured{background:rgb(255, 222, 155)}
+a:focus-visible,
+.card:focus-visible{
+  outline:3px solid currentColor;
+  outline-offset:2px;
+}
+@container page (min-width: 540px){
+  .hero{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:24px;
+    padding:48px;
+  }
+  .projects{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:16px;
+  }
+}
+@container page (min-width: 840px){
+  .projects{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    gap:24px;
+  }
+  .card.featured{grid-column:span 2}
+}

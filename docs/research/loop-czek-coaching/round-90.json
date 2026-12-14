@@ -1,0 +1,237 @@
+{
+ "round": 90,
+ "date": "2026-12-13T22:54:33.841Z",
+ "preset": "normal",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 2048,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 2
+ },
+ "coaching": null,
+ "score": {
+  "points": 95,
+  "total": 130
+ },
+ "errorCount": 35,
+ "categories": {
+  "width": 9,
+  "color": 20,
+  "layout": 6
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 257,
+   "actual": 305
+  },
+  {
+   "width": 320,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 320,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 587,
+   "key": "mainWidth",
+   "expected": 524,
+   "actual": 572
+  },
+  {
+   "width": 587,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 587,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 588,
+   "key": "mainWidth",
+   "expected": 525,
+   "actual": 573
+  },
+  {
+   "width": 588,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 588,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 589,
+   "key": "mainWidth",
+   "expected": 526,
+   "actual": 574
+  },
+  {
+   "width": 589,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 589,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 887,
+   "key": "mainWidth",
+   "expected": 824,
+   "actual": 872
+  },
+  {
+   "width": 887,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 887,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 888,
+   "key": "mainWidth",
+   "expected": 825,
+   "actual": 873
+  },
+  {
+   "width": 888,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 888,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 889,
+   "key": "mainWidth",
+   "expected": 826,
+   "actual": 874
+  },
+  {
+   "width": 889,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 889,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1167,
+   "key": "mainWidth",
+   "expected": 1104,
+   "actual": 1120
+  },
+  {
+   "width": 1167,
+   "key": "featureWidth",
+   "expected": 728,
+   "actual": 707
+  },
+  {
+   "width": 1167,
+   "key": "cardWidth",
+   "expected": 352,
+   "actual": 341
+  },
+  {
+   "width": 1167,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1167,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1168,
+   "key": "mainWidth",
+   "expected": 1105,
+   "actual": 1120
+  },
+  {
+   "width": 1168,
+   "key": "featureWidth",
+   "expected": 729,
+   "actual": 707
+  },
+  {
+   "width": 1168,
+   "key": "cardWidth",
+   "expected": 352,
+   "actual": 341
+  },
+  {
+   "width": 1168,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1168,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1510,
+   "key": "featureWidth",
+   "expected": 739,
+   "actual": 707
+  },
+  {
+   "width": 1510,
+   "key": "cardWidth",
+   "expected": 357,
+   "actual": 341
+  },
+  {
+   "width": 1510,
+   "key": "featureColor",
+   "expected": "rgb(255, 222, 155)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1510,
+   "key": "cardColor",
+   "expected": "rgb(218, 234, 224)",
+   "actual": "rgba(0, 0, 0, 0)"
+  }
+ ]
+}

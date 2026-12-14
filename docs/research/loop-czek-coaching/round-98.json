@@ -1,0 +1,308 @@
+{
+ "round": 98,
+ "date": "2026-12-13T23:21:54.482Z",
+ "preset": "transfer3",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 0.2,
+  "maxTokens": 8192,
+  "coaching": "no",
+  "finishReason": "stop",
+  "attempts": 1
+ },
+ "coaching": null,
+ "score": {
+  "points": 83,
+  "total": 130
+ },
+ "errorCount": 47,
+ "categories": {
+  "width": 9,
+  "layout": 38
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 249,
+   "actual": 305
+  },
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 249,
+   "actual": 265
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 249,
+   "actual": 265
+  },
+  {
+   "width": 575,
+   "key": "mainWidth",
+   "expected": 504,
+   "actual": 560
+  },
+  {
+   "width": 575,
+   "key": "heroTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 575,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "24px"
+  },
+  {
+   "width": 575,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "48px"
+  },
+  {
+   "width": 575,
+   "key": "featureWidth",
+   "expected": 504,
+   "actual": 520
+  },
+  {
+   "width": 575,
+   "key": "cardWidth",
+   "expected": 504,
+   "actual": 520
+  },
+  {
+   "width": 576,
+   "key": "mainWidth",
+   "expected": 505,
+   "actual": 561
+  },
+  {
+   "width": 576,
+   "key": "heroTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 576,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "24px"
+  },
+  {
+   "width": 576,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "48px"
+  },
+  {
+   "width": 576,
+   "key": "featureWidth",
+   "expected": 505,
+   "actual": 521
+  },
+  {
+   "width": 576,
+   "key": "cardWidth",
+   "expected": 505,
+   "actual": 521
+  },
+  {
+   "width": 577,
+   "key": "mainWidth",
+   "expected": 506,
+   "actual": 562
+  },
+  {
+   "width": 577,
+   "key": "heroTracks",
+   "expected": 1,
+   "actual": 2
+  },
+  {
+   "width": 577,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "24px"
+  },
+  {
+   "width": 577,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "48px"
+  },
+  {
+   "width": 577,
+   "key": "featureWidth",
+   "expected": 506,
+   "actual": 522
+  },
+  {
+   "width": 577,
+   "key": "cardWidth",
+   "expected": 506,
+   "actual": 522
+  },
+  {
+   "width": 1035,
+   "key": "mainWidth",
+   "expected": 964,
+   "actual": 1000
+  },
+  {
+   "width": 1035,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1035,
+   "key": "featureWidth",
+   "expected": 474,
+   "actual": 960
+  },
+  {
+   "width": 1035,
+   "key": "cardWidth",
+   "expected": 474,
+   "actual": 960
+  },
+  {
+   "width": 1036,
+   "key": "mainWidth",
+   "expected": 965,
+   "actual": 1000
+  },
+  {
+   "width": 1036,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1036,
+   "key": "featureWidth",
+   "expected": 475,
+   "actual": 960
+  },
+  {
+   "width": 1036,
+   "key": "cardWidth",
+   "expected": 475,
+   "actual": 960
+  },
+  {
+   "width": 1037,
+   "key": "mainWidth",
+   "expected": 966,
+   "actual": 1000
+  },
+  {
+   "width": 1037,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1037,
+   "key": "featureWidth",
+   "expected": 475,
+   "actual": 960
+  },
+  {
+   "width": 1037,
+   "key": "cardWidth",
+   "expected": 475,
+   "actual": 960
+  },
+  {
+   "width": 1055,
+   "key": "mainWidth",
+   "expected": 984,
+   "actual": 1000
+  },
+  {
+   "width": 1055,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1055,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1055,
+   "key": "featureWidth",
+   "expected": 648,
+   "actual": 960
+  },
+  {
+   "width": 1055,
+   "key": "cardWidth",
+   "expected": 312,
+   "actual": 960
+  },
+  {
+   "width": 1056,
+   "key": "mainWidth",
+   "expected": 985,
+   "actual": 1000
+  },
+  {
+   "width": 1056,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1056,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1056,
+   "key": "featureWidth",
+   "expected": 649,
+   "actual": 960
+  },
+  {
+   "width": 1056,
+   "key": "cardWidth",
+   "expected": 312,
+   "actual": 960
+  },
+  {
+   "width": 1600,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1600,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "16px"
+  },
+  {
+   "width": 1600,
+   "key": "featureWidth",
+   "expected": 659,
+   "actual": 960
+  },
+  {
+   "width": 1600,
+   "key": "cardWidth",
+   "expected": 317,
+   "actual": 960
+  }
+ ]
+}
