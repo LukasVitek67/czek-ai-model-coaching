@@ -1,18 +1,18 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 53)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 54)
 
-## Co se v této iteraci změnilo (iterace 53)
-1. **coach.mjs: usage output + guard proti neznámým flagům (open item iterace 52, judge 52 bod 2) – splněno.**
-   - Dřívější chování (před): `--help`/`-h`/kýmkoliv neznámý flag tichem ignorován → skript spustil **platné Normální kolo** (důkaz: iterace 52 – kolo 335 spustil příkaz `node coach.mjs --help`; v této iteraci nég. kontrola against HEAD spawnula 4 reálná placená kola round-336..339, než test failnul – vedlejší produkty smazány jako artefakty, git status po úklidu potvrzuje jen zamýšlené soubory).
-   - Nyní (po): `--help`/`-h` → usage na stdout, **exit 0**; neznámý flag → err „neznámý flag" + usage, **exit 2**; value-flag bez hodnoty (`--rules`) → err „vyžaduje hodnotu", **exit 2**. Žádný z těch spinů nesmí vytvořit round soubory – měřeno: počet round souborů (cache+submissions+results) **1002 → 1002** napříč všemi spiny.
-   - `--dry-run` funguje jak před: exit 0, prompt 6558 B. Legitimní flagy (--coaching/--rules/--model/--round s hodnotou, --dry-run, --no-cache, --refresh-best) se chovají jako před – guard je aditivní (+39 řádků v coach.mjs, nic smazáno).
-2. **Nový test `test/coach-cli.js`, začleněn do `test/core-tests.json` (6 → 7 testů).**
-   - PASS s novým coach.mjs (exit 0); **nég. kontrola:** se starým coach.mjs (HEAD) test FAIL exit 1 – přesně ten failure mód, který guard odstraňuje. Po obnovení nového coach.mjs exit 0.
-3. **Suite po změně 7/7 exit 0** (dřív 6/6): smoke (251 rec, coverage 7/7 normal=335, known-fail 239=129/130 pageOverflow@320 / 258=120/130 featureColor / 284=121/130 2-track, fixtury clause13/two-track/focus-outline-2px-mut 130/130 + mutace 2px → 120/130, css validace 247 clean, glitche 2/2, 0 FP), smoke-negative 3/3, grader-fallback 3/3, css-validation, evidence-cache 7/7, prompt-hygiene 7/7, coach-cli PASS. **Čísla identická s iterací 52.**
-4. **Konzistence reportu (judge 52 bod 1):** tento commit **nemění repo BEST.md** (ověřeno `git status`/`git diff --stat`: mění se jen coach.mjs, test/core-tests.json, test/coach-cli.js + evidence) – tvrzení odpovídá diffu; ponaučení iterace 45 respektováno (report jen do RESULT).
-5. **Stav:** commit `55c10db` (`feat(loop): coach.mjs usage output + unknown-flag guard (exit 2), new test/coach-cli.js in core-tests (6->7)`) na `loop/czek-coaching`, strom čistý, **1 unpushed commit** (push dělá driver). Evidence `docs/research/loop-czek-coaching/iteration-53-coach-cli-usage.txt`. Secret scan diffu čistý. Živá kola tato iterace negenerovala (jen guard + test); **skóre se nemění – benchmark je od iterace 32 uzavřen na 130/130.**
+## Co se v této iteraci změnilo (iterace 54)
+1. **Mutační audit všech 13 graderových assertion – open item judge 51 bod 3 splněn** (iterace 52 z assertion udělala jen přehled bez mutací; tento audit je completes methodou iterace 51).
+   - Baseline: `submissions/round-334.css` (130/130, preset normal). 13 cílených mutací, každá míří na právě jednu assertion graderu (`node grade.cjs --grade`, 14 spawnů, ~19 s).
+   - **Výsledek: 13/13 assertion discriminační – žádná slepá skříň.** Skóre po mutacích a cílové errors:
+     mainWidth (cap 1120→1119) 128/130, 1 err; heroTracks 124/130, 6 err; heroGap 124/130, 6 err; heroPadding 124/130, 6 err; projectTracks 121/130, 3 err; projectGap 124/130, 3 err; featureWidth (span 2→1) 127/130, 3 err; cardWidth (margin 2px) 120/130, 10 err; cardRatio 120/130, 10 err; featureColor 120/130, 10 err; cardColor 120/130, 10 err; focusOutline (3px→2px) 120/130, 10 err; pageOverflow (bez overflow-wrap) 129/130, 1 err@320 (známý pattern kola 239). Kaskády vedlejších keys (featureWidth/cardWidth u layout mutací) jsou očekávané.
+   - **Negative control:** dočasně starý `grade.cjs` (`git show '100790d^:grade.cjs'`, před CDP Tab fixem) → mutace focusOutline dala 130/130 a audit FAIL exit 1 s hlášením „SLEPÁ SKŘÍŇ". Po obnovení PASS exit 0; sha256(grade.cjs) = `6c051481…` == fixtureHash baseline iterace 51, grade.cjs v gitu nedotčen (ověрено hash + status).
+2. **Nový test `test/mutation-audit.js`, začleněn do `test/core-tests.json` (7 → 8 testů).** Audit je tak trvalý – případná nová slepá skříň v graderu/bytu v mutacích spadne test.
+3. **Suite po změně 8/8 exit 0** (dřív 7/7): smoke (251 rec, coverage 7/7 normal=335…transfer6=333, known-fail 239=129/130 pageOverflow@320 / 258=120/130 featureColor / 284=121/130 2-track, fixtury clause13/two-track/focus-outline-2px-mut 130/130 + mutace 2px→120/130, css validace 247 clean, glitche 2/2, 0 FP), smoke-negative 3/3, grader-fallback 3/3, css-validation, evidence-cache 7/7, prompt-hygiene 7/7, coach-cli PASS, mutation-audit PASS. **Čísla identická s iterací 53.**
+4. **Stav:** commit `570d78b` (`test(loop): mutation audit for all 13 grader assertions, wire into core-tests (7->8)`) na `loop/czek-coaching`, strom čistý, **1 unpushed commit** (push dělá driver). Evidence `docs/research/loop-czek-coaching/iteration-54-mutation-audit.txt`. Secret scan diffu čistý. Živá kola tato iterace negenerovala (jen lokální grader); **skóre se nemění – benchmark je od iterace 32 uzavřen na 130/130.**
 
 ## Historie (předchozí iterace)
-- **Iterace 52:** live ověření zpřísněného graderu – kolo 335 (normal, v10, t=0.2) = 130/130, gradeOutputHash `6426ea60…` == baseline; audit assertion (hover/active neexistují); finding: `--help` spustí kolo → open item. Commit `0d4f763`.
+- **Iterace 53:** coach.mjs usage + guard proti neznámým flagům (exit 2), test/coach-cli.js (core 6→7); `--help` dřív tichem spustil placené kolo. Commit `55c10db`.
+- **Iterace 52:** live ověření zpřísněného graderu – kolo 335 (normal, v10, t=0.2) = 130/130, gradeOutputHash `6426ea60…` == baseline; audit: hover/active neexistují. Commit `0d4f763`.
 - **Iterace 51:** grader fix – focusOutline slepá skřína (programový focus() v Electron headless nespustí `:focus-visible`); CDP Tab keydown/keyup; m8 mutace 130/130 → 120/130 (10× focusOutline); fixture focus-outline-2px-mut.css. Commit `100790d`.
 - **Iterace 50:** regresní brána před uzavřením – suite 6/6 exit 0, čísla identická s iterací 49; commit `4c64e82`.
 - **Iterace 49:** konvence `gradeOutputHash` v coach.mjs; determinismus 3/3 bajtově identický; suite 6/6 (`1869eb6`). Erratum iterace 48 („25 runů" bez záznamu).
@@ -44,13 +44,14 @@
 | 48 | opakovatelnost grádu (REJECTED) | v10 | – | determinismus 0 rozptylu, ale „25 runů" bez záznamu → erratum v 49 |
 | 49 | konvence gradeOutputHash | v10 (bez změny) | – | před 0/250 → konvence + baseline hash v testu; suite 6/6 |
 | 50 | regresní brána před uzavřením (bez živých kol) | v10 (bez změny) | – | suite 6/6 exit 0, čísla shodná s iterací 49 |
-| 51 | grader fix: focusOutline slepá skřína (bez živých kol) | v10 (pravidla bez změny) | – | m8 mutace před 130/130 → po 120/130 (10× focusOutline); round-334 130/130; 7 best kol 130/130; known-fail 129/120/121 beze změny; publicRows 7/7 bajtově identické; codex 7/7; suite 6/6; fixtureHash `6c051481…` |
-| 52 | live ověření zpřísněného graderu end-to-end | v10 (bez změny) | 0.2 | kolo 335 = 130/130 perfect, gradeOutputHash `6426ea60…` == baseline; suite 6/6; audit: hover/active neexistují |
-| **53 (tato iterace)** | **coach.mjs usage + guard proti neznámým flagům (bez živých kol)** | **v10 (pravidla bez změny)** | – | **před: `--help` tichem spustil placené kolo (důkaz kolo 335 + nég. kontrola 4 kola 336–339, smazáno) → po: --help/-h exit 0 + usage, neznámý flag/bez hodnoty exit 2, round soubory 1002→1002; nový test/coach-cli.js (core 6→7), nég. kontrola exit 1; suite 7/7 exit 0, čísla identická s iterací 52; skóre se nemění (130/130)** |
+| 51 | grader fix: focusOutline slepá skřína (bez živých kol) | v10 (pravidla bez změny) | – | m8 mutace před 130/130 → po 120/130 (10× focusOutline); suite 6/6; fixtureHash `6c051481…` |
+| 52 | live ověření zpřísněného graderu end-to-end | v10 (bez změny) | 0.2 | kolo 335 = 130/130 perfect, gradeOutputHash `6426ea60…` == baseline; suite 6/6 |
+| 53 | coach.mjs usage + guard proti neznámým flagům (bez živých kol) | v10 (bez změny) | – | před: `--help` spustil placené kolo → po: exit 2 na neznámý flag; test/coach-cli.js (core 6→7); suite 7/7 |
+| **54 (tato iterace)** | **mutační audit všech 13 assertion (bez živých kol)** | **v10 (pravidla bez změny)** | – | **před: audit jen přehled (iter 52) → po: 13/13 assertion detekováno cílenou mutací (baseline 130/130, tabulka výše), žádná slepá skříň; nég. kontrola against před-CDP grade.cjs → focusOutline mutace 130/130 → FAIL exit 1; nový test/mutation-audit.js (core 7→8), suite 8/8 exit 0, čísla identická s iterací 53; skóre se nemění (130/130)** |
 
 ## Commits
-`55c10db` (`feat(loop): coach.mjs usage output + unknown-flag guard (exit 2), new test/coach-cli.js in core-tests (6->7)`) na `loop/czek-coaching`
-– lokální, push dělá driver (1 unpushed); dříve `0d4f763`, `100790d`, `4c64e82`, `853b2a3`, `1869eb6`, `a4ab67a`, `55b34f2`,
+`570d78b` (`test(loop): mutation audit for all 13 grader assertions, wire into core-tests (7->8)`) na `loop/czek-coaching`
+– lokální, push dělá driver (1 unpushed); dříve `55c10db`, `0d4f763`, `100790d`, `4c64e82`, `853b2a3`, `1869eb6`, `a4ab67a`, `55b34f2`,
 `92a2bd8`, `e5a8ca8`, `998ed58`, `cdaf3d8`, `2f5efbe`, `ccd6e4c`, `9f7526a`, `2a0b641`, `dd90d2c`,
 `c50a2b8`, `425ba94`, `2e73e95`, `d7f823f`, `19b168b`, `9e78449`, `efda7df`, `8e1ddcb`, `1230b69`,
 `ce94fa7`, `44d0ab9`, `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `83c6f0a`, `12acf90`,
@@ -59,19 +60,18 @@
 Strom čistý.
 
 ## Co je OTVŘENÉ příště
-- **Loop považovat za dokončený (judge 48/49; iterace 51–53 grader fix + live ověření + CLI guard).** Zbývá jen mimo pravomoc smyčky:
-  (a) push commitu `55c10db` (a formálně `strata-loop stop` / PR) – rozhodnutí drivera/uživatele;
+- **Loop považovat za dokončený (judge 48/49; iterace 51–54 grader fix + live ověření + CLI guard + plný mutační audit).** Zbývá jen mimo pravomoc smyčky:
+  (a) push commitu `570d78b` (a formálně `strata-loop stop` / PR) – rozhodnutí drivera/uživatele;
   (b) driver-side patch report-before.md v `iterateWork` (připraven v evidenci iterace 45) – vyžaduje restart
   service strata-loop@czek-coaching, mimo pravomoc smyčky (TASK §3); historické snapshoty 0028/0037/0044 se
   samy neopraví.
-- **Nový směr jen pokud driver najde nový failure mód**, ten pak ošetřit deterministickým fixturem (judge 49).
-  Pattern z iterace 51: assertion na focus-stavy musí posílat reálnou klávesnici přes CDP `Input.dispatchKeyEvent`.
-  Audit iterace 52: v sadi 13 klíčů není další známá slepá skříň; hover/active assertion grader nemá.
-- **Ponaučení iterace 53:** nég. kontrola against starý kód smí spawnout placená kola – antes commitu nového
-  guardu se testAgainst starého kódu spouští opatrně (nebo se emulate na stubu), jinak vznikají round-336..339
-  artefakty (tyto byly smazány, zapsáno v evidenci).
-- Suite **7/7** (known-failure kontroly 239/258/284, fixtury clause13/two-track/focus-outline-2px-mut, CLI guard
-  coach-cli a integrita evidence cache trvale pokryty testy). NOTES smyčky má 119/120 řádků.
+- **Nový směr jen pokud driver najde nový failure mód**, ten pak ošetřit deterministickou fixturou (judge 49/53).
+  **Mutační audit jetouto iterací dokončen (13/13 assertion) – další auditting assertion nemá co hledat;**
+  pattern z iterace 51 zůstává platný: assertion na stavové interakce musí posílat reálnou klávesnici/myš přes CDP.
+- **Ponaučení iterace 53** platí i nadále: nég. kontrola against starý kód smí spawnout placená kola – v této
+  iteraci byl nég. control čistě lokální (grader, žádná API), proto safe.
+- Suite **8/8** (known-failure kontroly 239/258/284, fixtury clause13/two-track/focus-outline-2px-mut, CLI guard
+  coach-cli, integrita evidence cache a trvalý mutační audit assertion pokryty testy). NOTES smyčky má 119/120 řádků.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless);
 testy vyžadující Windows se v repozitáři nejsou.
