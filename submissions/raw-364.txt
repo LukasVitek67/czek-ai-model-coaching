@@ -1,0 +1,21 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+:root{--feature:rgb(250, 214, 165);--card:rgb(210, 228, 240);--hover:rgb(180, 214, 198);--active:rgb(255, 190, 140);}
+body{margin:0;font-family:sans-serif;}
+main{box-sizing:border-box;width:min(100vw - 56px, 1040px);margin-inline:auto;container-type:inline-size;}
+.hero{display:grid;grid-template-columns:1fr;gap:12px;padding:24px;background:#eee;}
+.hero h1{margin:0;font-size:2rem;}
+.hero a:focus-visible{outline:3px solid currentColor;}
+.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+.card{background:var(--card);aspect-ratio:4/3;overflow-wrap:anywhere;padding:12px;box-sizing:border-box;}
+.card.featured{background:var(--feature);}
+.card:hover{background:var(--hover);}
+.card:active{background:var(--active);}
+@container (min-width:560px){
+.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:48px;}
+.projects{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@container (min-width:880px){
+.projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+.card.featured{grid-column:span 2;}
+}

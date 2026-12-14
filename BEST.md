@@ -397,97 +397,29 @@ body {
 
 ## preset: transfer5
 
-- Skóre: **130/130** (kolo 345, 2026-12-14)
+- Skóre: **130/130** (kolo 371, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-345.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-371.css` (neupravená odpověď modelu)
 
 ```css
-main{
-  box-sizing: border-box;
-  width: min(100vw - 71px, 800px);
-  margin-inline: auto;
-  container-type: inline-size;
-  container-name: page;
-}
-
-*,
-*::before,
-*::after{
-  box-sizing: border-box;
-}
-
-.hero{
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 24px;
-  background: rgb(219, 230, 245);
-}
-
-.hero h1{
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.hero a{
-  justify-self: start;
-  padding: 8px 12px;
-  background: rgb(252, 216, 168);
-  color: rgb(20, 26, 34);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.hero a:focus-visible{
-  outline: 3px solid rgb(20, 26, 34);
-  outline-offset: 2px;
-}
-
-.projects{
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-
-.card{
-  min-width: 0;
-  aspect-ratio: 4 / 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgb(219, 230, 245);
-  color: rgb(20, 26, 34);
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.card.featured{
-  background: rgb(252, 216, 168);
-}
-
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#fff}
+main{width:min(100vw - 71px, 800px);margin-inline:auto;container-type:inline-size;container-name:page}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:24px;align-items:start}
+.hero h1{margin:0;font-size:2rem;overflow-wrap:anywhere}
+.hero a{display:inline-block;justify-self:start;padding:8px 14px;background:#1b2a3a;color:#fff;text-decoration:none;border-radius:6px}
+a:focus-visible{outline:3px solid #1f6feb;outline-offset:3px}
+.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card{aspect-ratio:4 / 3;width:100%;min-width:0;background:rgb(219, 230, 245);color:#16212e;padding:16px;overflow-wrap:anywhere;overflow:hidden;display:flex;align-items:center}
+.card.featured{background:rgb(252, 216, 168)}
 @container page (min-width: 770px){
-  .hero{
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    padding: 48px;
-  }
-
-  .projects{
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:48px}
+.hero a{justify-self:end;align-self:center}
+.projects{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
-
 @container page (min-width: 782px){
-  .projects{
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .card.featured{
-    grid-column: span 2;
-  }
+.projects{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:24px}
+.card.featured{grid-column:span 2}
 }
 ```
 
@@ -577,90 +509,106 @@ a:focus-visible,
 
 ## preset: transfer7
 
-- Skóre: **150/150** (kolo 358, 2026-12-14)
+- Skóre: **150/150** (kolo 364, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-358.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-364.css` (neupravená odpověď modelu)
 
 ```css
-main {
-  width: min(100vw - 56px, 1040px);
-  margin-inline: auto;
-  container-type: inline-size;
-  container-name: page;
+:root{--feature:rgb(250, 214, 165);--card:rgb(210, 228, 240);--hover:rgb(180, 214, 198);--active:rgb(255, 190, 140);}
+body{margin:0;font-family:sans-serif;}
+main{box-sizing:border-box;width:min(100vw - 56px, 1040px);margin-inline:auto;container-type:inline-size;}
+.hero{display:grid;grid-template-columns:1fr;gap:12px;padding:24px;background:#eee;}
+.hero h1{margin:0;font-size:2rem;}
+.hero a:focus-visible{outline:3px solid currentColor;}
+.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+.card{background:var(--card);aspect-ratio:4/3;overflow-wrap:anywhere;padding:12px;box-sizing:border-box;}
+.card.featured{background:var(--feature);}
+.card:hover{background:var(--hover);}
+.card:active{background:var(--active);}
+@container (min-width:560px){
+.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:48px;}
+.projects{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
-
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 24px;
-}
-
-.projects {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-
-.card {
-  background: rgb(210, 228, 240);
-  aspect-ratio: 4 / 3;
-  overflow-wrap: anywhere;
-}
-
-.card.featured {
-  background: rgb(250, 214, 165);
-}
-
-.card:hover {
-  background: rgb(180, 214, 198);
-}
-
-.card:active {
-  background: rgb(255, 190, 140);
-}
-
-a:focus-visible {
-  outline: 3px solid rgb(30, 90, 120);
-  outline-offset: 2px;
-}
-
-@container page (min-width: 560px) {
-  .hero {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    padding: 48px;
-  }
-  .projects {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container page (min-width: 880px) {
-  .projects {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .card.featured {
-    grid-column: span 2;
-  }
+@container (min-width:880px){
+.projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+.card.featured{grid-column:span 2;}
 }
 ```
 
 ## preset: transfer8
 
-- Skóre: **130/130** (kolo 354, 2026-12-14)
+- Skóre: **130/130** (kolo 363, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-354.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-363.css` (neupravená odpověď modelu)
 
 ```css
-main{container-type:inline-size;container-name:page;width:min(100vw - 79px,940px);margin-inline:auto;}
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:24px;}
-.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
-.card{background:rgb(224,231,214);aspect-ratio:4 / 3;overflow-wrap:anywhere;}
-.card.featured{background:rgb(249,224,176);}
-.hero h1{overflow-wrap:anywhere;margin:0;}
-a:focus-visible{outline:3px solid currentColor;}
-@container page (min-width:560px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:48px;}.projects{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@container page (min-width:880px){.projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}.card.featured{grid-column:span 2;}}
+main{
+  box-sizing:border-box;
+  inline-size:min(100vw - 79px, 940px);
+  margin-inline:auto;
+  container-type:inline-size;
+  container-name:page;
+}
+*,*::before,*::after{box-sizing:border-box}
+.hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  padding:24px;
+}
+.hero h1{
+  margin:0;
+  font-size:clamp(1.5rem, 1rem + 3vw, 2.5rem);
+  overflow-wrap:anywhere;
+}
+.hero a{
+  font-weight:600;
+  text-decoration:underline;
+}
+.hero a:focus-visible{
+  outline:3px solid currentColor;
+  outline-offset:3px;
+}
+.projects{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+  padding:0;
+  margin:0;
+}
+.card{
+  min-width:0;
+  aspect-ratio:4 / 3;
+  padding:20px;
+  display:flex;
+  align-items:flex-end;
+  background:rgb(224, 231, 214);
+  color:rgb(24, 32, 28);
+  font-size:1.125rem;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.card.featured{
+  background:rgb(249, 224, 176);
+}
+@container page (min-width: 560px){
+  .hero{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:24px;
+    padding:48px;
+  }
+  .projects{
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:16px;
+  }
+}
+@container page (min-width: 880px){
+  .projects{
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:24px;
+  }
+  .card.featured{
+    grid-column:span 2;
+  }
+}
 ```
