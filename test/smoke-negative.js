@@ -28,13 +28,19 @@ for (const n of ['205', '207']) {
 }
 // known-failure regresní kontrola (iterace 27) potřebuje submissions/round-239.css
 fs.copyFileSync(path.join(ROOT, 'submissions', 'round-239.css'), path.join(SANDBOX, 'submissions', 'round-239.css'));
+// known-failure round 258 (iterace 29) potřebuje submissions/round-258.css a fixture clause (13)
+fs.copyFileSync(path.join(ROOT, 'submissions', 'round-258.css'), path.join(SANDBOX, 'submissions', 'round-258.css'));
+fs.mkdirSync(path.join(SANDBOX, 'test', 'fixtures'), { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'test', 'fixtures', 'round-258-clause13-fix.css'),
+  path.join(SANDBOX, 'test', 'fixtures', 'round-258-clause13-fix.css'));
 // pravý validátor pro scénáře 1 a 3; poškozený validátor (vždy []) pro scénář 2
 const VALIDATOR = fs.readFileSync(path.join(ROOT, 'cssvalidate.mjs'), 'utf8');
 const BROKEN_VALIDATOR = 'export function validateCss() { return []; }\n';
 
 // stub grade.cjs: --evidence -> 3 veřejné šířky; --grade -> codex/points z CZEK_NEG_POINTS (výcho 130).
 // Pro round-239.css vždy vrací known-failure výsledek (129/130, jediná chyba pageOverflow@320),
-// aby known-failure kontrola smoke v sandboxu projela.
+// pro round-258.css known-failure barevného módu (120/130, 10x featureColor) - iterace 29.
+// Fixture round-258-clause13-fix.css spadá do výchozí větve (130/130).
 const STUB_GRADER = `// stub pro negative test - žádný Chromium
 const args = process.argv.slice(2);
 if (args[0] === '--evidence') {
@@ -42,6 +48,9 @@ if (args[0] === '--evidence') {
 } else if ((args[args.length - 1] || '').endsWith('round-239.css')) {
   console.log(JSON.stringify({ codex: 130, total: 130, hiddenViewports: 10, failures: [] }));
   console.log(JSON.stringify({ points: 129, total: 130, errors: [{ width: 320, key: 'pageOverflow', expected: false, actual: true }] }));
+} else if ((args[args.length - 1] || '').endsWith('round-258.css')) {
+  const widths = [320, 575, 576, 577, 1035, 1036, 1037, 1279, 1280, 1400];
+  console.log(JSON.stringify({ points: 120, total: 130, errors: widths.map((w) => ({ width: w, key: 'featureColor', expected: 'rgb(252, 220, 180)', actual: 'rgb(208, 232, 222)' })) }));
 } else {
   const pts = Number(process.env.CZEK_NEG_POINTS || 130);
   console.log(JSON.stringify({ codex: pts, total: 130 }));

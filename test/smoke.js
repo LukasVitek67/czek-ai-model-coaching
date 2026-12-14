@@ -148,7 +148,42 @@ for (const [variant, preset] of VARIANTS) {
   }
 }
 
+// Iterace 29: known-failure regresní kontrola kola 258 (transfer3, 120/130, všech 10 chyb
+// featureColor - bazní .card.featured background vůbec chybí) + deterministický fixture
+// test/fixtures/round-258-clause13-fix.css, který dokazuje mechanismus klauzule (13):
+// jediný diff oproti submisi je bazová rule .card.featured s background mimo breakpoint
+// query a výsledek je 130/130. Tím je barevný mód dokázán bez čekání na nový výskyt u modelu.
+{
+  if (!fs.existsSync(path.join(ROOT, 'submissions', 'round-258.css'))) {
+    console.error('known-failure: submissions/round-258.css chybí'); process.exit(1);
+  }
+  const g = spawnSync(process.execPath, ['grade.cjs', '--grade', 'submissions/round-258.css'], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: '3' },
+  });
+  const scoreLine = (g.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!scoreLine) { console.error('known-failure: grader nevrátil skóre pro round-258'); process.exit(1); }
+  const score = JSON.parse(scoreLine);
+  const ok = score.points === 120 && score.total === 130 && score.errors.length === 10
+    && score.errors.every((e) => e.key === 'featureColor'
+      && e.expected === 'rgb(252, 220, 180)' && e.actual === 'rgb(208, 232, 222)');
+  if (!ok) {
+    console.error(`known-failure round 258: očekáváno 120/130 se 10x featureColor, je ${score.points}/${score.total}`);
+    process.exit(1);
+  }
+  const f = spawnSync(process.execPath, ['grade.cjs', '--grade', 'test/fixtures/round-258-clause13-fix.css'], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: '3' },
+  });
+  const fLine = (f.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!fLine) { console.error('clause13 fixture: grader nevrátil skóre'); process.exit(1); }
+  const fixed = JSON.parse(fLine);
+  if (fixed.points !== 130 || fixed.total !== 130) {
+    console.error(`clause13 fixture: očekáváno 130/130, je ${fixed.points}/${fixed.total}`);
+    process.exit(1);
+  }
+}
+
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
   `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
   `| fixture coverage 4/4: ${covered.join(' ')}`,
-  '| known-failure round 239: 129/130 pageOverflow@320');
+  '| known-failure round 239: 129/130 pageOverflow@320',
+  '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130');
