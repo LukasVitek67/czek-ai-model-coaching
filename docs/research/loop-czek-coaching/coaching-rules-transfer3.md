@@ -239,3 +239,36 @@ Měření (`node test/css-validation.js`): 2/2 známých glitchů zachyceno, 0 f
 kontrol. Sanity kola 245 (normal) a 246 (transfer3), t=0.2, pravidlo v7: obě 130/130,
 validationRetries=0, finish=stop. Pravidlová verze (12) v COACH_RULES tedy není potřeba –
 validátor zachytí oba glitche spolehlivěji než coachingová věta.
+
+## Iterace 22 – fallback graderu na timeout/signal (nikoliv jen spawn error)
+
+Poslední dlouhodobá hygiene položka z judge feedbacku. `grade.cjs` retryoval s headless flagem jen
+při `result.error`; signal bez timeoutu (OOM kill, `error=null`) ale fallback nespustil – a `coach.mjs`
+u mrtvého graderu retry neměl vůbec.
+
+Změny:
+- `grade.cjs`: podmínka fallbacku `result.error` → `result.error || result.signal`; timeout
+  přepnitelný přes `CZEK_GRADER_TIMEOUT_MS` (default 25000).
+- `coach.mjs`: helper `runGrader()` – jedno zopakování při `r.error || r.signal`, timeout
+  `CZEK_GRADER_TIMEOUT_MS` (default 120000); používá ho `publicRows()` i `grade()`.
+- Nový test `test/grader-fallback.js` (deterministický, fake electron přes
+  `ELECTRON_OVERRIDE_DIST_PATH`): A) hang→timeout fallback, B) self-SIGKILL→signal fallback,
+  C) coach `--dry-run` s fake, který zabije rodice SIGKILLem → runGrader retry.
+
+Měření (Node 26.13.1, spawnSync probe: timeout = `{status:null, signal:'SIGTERM',
+error:'ETIMEDOUT'}`, self-kill = `{status:null, signal:'SIGKILL', error:null}`):
+- PŘED: A projela (exit 0, 2 volání, ~25 s – timeout na Node 26 nastavuje error); **B selhala
+  (exit 1, 1 volání)**; **C selhala (exit 1, 1 volání, 0,2 s**; varianta hang: exit 1, 2 volání,
+  50,2 s – grade.cjs vycerpá internal retry 2×25 s a coach retry nemá).
+- PO: A/B/C všechna pass, celý test 1,0 s (timeouty sníženy přes env na 400/500 ms).
+
+Ponaučení z testování: (1) stub Strata server musí běžet v samostatném procesu – `spawnSync`
+blokuje event loop testu a `fetch(/models)` by nikdy nedostala odpověď (naměřeno: 180 s
+deadlock, 0 volání). (2) stdout falešného electronu unika přes zděděné fd (stdio:'inherit') i po
+zabití rodice – fake po kill nesmí vypsat `publicRows`, jinak by starý coach „uspěl" z výstupu,
+který unikal přes fd (naměřeno: exit 0 při killparent bez `exit 1`).
+
+Sanity: kolo 247 (normal) = **130/130**, finish=stop, attempts=1; evidence cache invalidated
+změnou grade.cjs (fixtureHash) a znovu stažena. Smoke OK (163 round records), grep diffu na
+klíče prázdný. Otevřené: cssvalidate.mjs jako součást smoke jedním příkazem, fixture-variant
+coverage v smoke.

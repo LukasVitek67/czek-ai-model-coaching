@@ -95,9 +95,14 @@ if (!process.versions.electron) {
     // pro vsech 4 fixture variant a přegrádování best CSS (130/130) headless = headed.
     // Kdyby headless platforma neběhla, zkusíme to bez flagu (předchozí chování).
     const headlessFlag = process.platform === 'linux' ? ['--ozone-platform=headless'] : [];
-    let result = spawnSync(require('electron'), [...headlessFlag, __filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: 25000 });
-    if (result.error && headlessFlag.length) {
-      result = spawnSync(require('electron'), [__filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: 25000 });
+    // Timeout je prepinatelny prostredim, aby ho test/grader-fallback.js mohl snizit (jinak 25 s).
+    const timeoutMs = parseInt(process.env.CZEK_GRADER_TIMEOUT_MS || '25000', 10);
+    let result = spawnSync(require('electron'), [...headlessFlag, __filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: timeoutMs });
+    // Fallback (bez headless flagu) pri LIBOVOLNEM neuspechu prvniho pokusu: spawn failure,
+    // timeout (error ETIMEDOUT + signal SIGTERM) i usmrceni signalem bez timeoutu (napr. OOM kill -
+    // spawnSync v tom pripade ma error=null a signal!=null; overeno na Node 26, test/grader-fallback.js).
+    if (headlessFlag.length && (result.error || result.signal)) {
+      result = spawnSync(require('electron'), [__filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: timeoutMs });
     }
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;

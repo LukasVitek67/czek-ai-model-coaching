@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const STRATA = process.env.CZEK_STRATA_URL || 'http://127.0.0.1:47831/v1';
 const GRADER_ENV = { ...process.env, ELECTRON_DISABLE_SANDBOX: '1' };
+// Timeout graderu (node grade.cjs) je prepinatelny prostredim; vychozi 120 s.
+const GRADER_TIMEOUT_MS = parseInt(process.env.CZEK_GRADER_TIMEOUT_MS || '120000', 10);
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 // Fixture varianty: '0' normal, '1' transfer, '2' transfer2, '3' transfer3 (hardere prahy v container prostoru).
 const VARIANT = process.env.CZEK_COURSE_TRANSFER || '0';
@@ -55,15 +57,25 @@ const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] :
 function fixtureHash() {
   return createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'grade.cjs'))).digest('hex');
 }
+// Grader muze byt zabijen signalem: timeout (signal SIGTERM + error ETIMEDOUT) nebo usmrceni
+// bez timeoutu (OOM; error=null). Drive to tady padalo bez retry ("nevratil publicRows") a cele
+// kolo tim padem zahodilo; ted da jeden novy pokus az pak throw. Overeno testem C v
+// test/grader-fallback.js (pred: exit 1 po 50 s, po: retry uspesny).
+function runGrader(graderArgs) {
+  const opts = { cwd: ROOT, encoding: 'utf8', timeout: GRADER_TIMEOUT_MS, env: GRADER_ENV };
+  let r = spawnSync(process.execPath, ['grade.cjs', ...graderArgs], opts);
+  if (r.error || r.signal) {
+    r = spawnSync(process.execPath, ['grade.cjs', ...graderArgs], opts);
+  }
+  return r;
+}
 function publicRows() {
   const cacheFile = path.join(CACHE, `evidence-${PRESET}.json`);
   if (!args.includes('--no-cache') && fs.existsSync(cacheFile)) {
     const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
     if (cached.fixtureHash === fixtureHash()) return cached.publicRows;
   }
-  const r = spawnSync(process.execPath, ['grade.cjs', '--evidence'], {
-    cwd: ROOT, encoding: 'utf8', timeout: 120000, env: GRADER_ENV,
-  });
+  const r = runGrader(['--evidence']);
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('{"publicRows"'));
   if (!line) throw new Error('grader --evidence nevratil publicRows: ' + (r.stderr || '').slice(-300));
   const parsed = JSON.parse(line);
@@ -171,9 +183,7 @@ function extractCss(text) {
 }
 
 function grade(cssFile) {
-  const r = spawnSync(process.execPath, ['grade.cjs', '--grade', cssFile], {
-    cwd: ROOT, encoding: 'utf8', timeout: 120000, env: GRADER_ENV,
-  });
+  const r = runGrader(['--grade', cssFile]);
   const line = (r.stdout || '').split('\n').reverse().find((l) => l.startsWith('{') && l.includes('"points"'));
   if (!line) throw new Error('grader --grade nevratil vysledek: ' + ((r.stderr || r.stdout) || '').slice(-300));
   return JSON.parse(line);

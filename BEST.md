@@ -6,49 +6,49 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 245, 2026-12-14)
+- Skóre: **130/130** (kolo 247, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-245.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-247.css` (neupravená odpověď modelu)
 
 ```css
 main {
   container-type: inline-size;
   container-name: page;
+  box-sizing: border-box;
   width: min(100vw - 63px, 1120px);
   margin-inline: auto;
 }
 
 .hero {
   display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
 }
 
 .projects {
   display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  margin: 0;
-  padding: 0;
 }
 
 .card {
+  box-sizing: border-box;
   min-width: 0;
   aspect-ratio: 4 / 3;
-  background-color: rgb(218, 234, 224);
+  background: rgb(218, 234, 224);
   overflow-wrap: anywhere;
 }
 
-.card.featured {
-  background-color: rgb(255, 222, 155);
+.featured {
+  background: rgb(255, 222, 155);
 }
 
-:focus-visible {
-  outline: 3px solid #111827;
+a:focus-visible {
+  outline: 3px solid rgb(255, 222, 155);
 }
 
-@container page (min-width: 540px) {
+@container page (width >= 540px) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
@@ -57,17 +57,16 @@ main {
 
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
   }
 }
 
-@container page (min-width: 840px) {
+@container page (width >= 840px) {
   .projects {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
 
-  .card.featured {
+  .featured {
     grid-column: span 2;
   }
 }
