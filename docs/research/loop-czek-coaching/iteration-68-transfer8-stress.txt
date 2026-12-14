@@ -1,0 +1,34 @@
+Iterace 68 – STRESS BATCH NA JINÉM PRESETU (judge 67 bod 3: rozšířit statistiku na jiný preset/teplotu
+místo dalšího opakování transfer5 t=1.5). Batch: 8 živých kol 380–387, preset transfer8 (gutter 64
+→ efektivně 79, cap 940, prahy 560/880), pravidla v11, t=1.5 (CZEK_TEMPERATURE=1.5), maxTokens 8192.
+API: lokální Strata qwen4-35b-a3b-ud-iq4_xs. Žádná externí API, žádná změna skriptů (čistě měření).
+
+POUKAZ PROČ TRANSFER8: transfer8 dosud běžel jen při t≤1.2 (iterace 60/61/64); jediná porážka presetu
+kolo 348 (t=1.2, v10) = 101/130 glyph `repeat(2, minmax(0, 1fr)` bez closing `)` → invalidni deklarace
+strhne OBA CQ bloky (iterace 61; od theno chytá cssvalidate kontrola rovnováhy `()` + mustCatch 2/348).
+Vysoká teplota na nepůvodní geometrii testuje, zda pravidla v11 generalizují i na cizí gutter/cap.
+
+1) BATCH (před -> po): 8/8 perfect 130/130; všechna kola finish=stop / 1 pokus / 0 validačních retry;
+   gradeOutputHash 6426ea60… == baseline; errorCount 0; kategorie {} ve všech 8 JSON.
+   2-track mód (třída 284/365): 0×. focusOutline mód (třída 359): 0×. paren mód (třída 348): 0×.
+   Žádný nový failure mód. BEST.md (repo) auto-aktualizován: transfer8 best = kolo 387.
+
+2) KUMULATIVNÍ STATISTIKA transfer8 (z docs/research cache, 18 kol): 17/18 perfect, jediná porážka
+   348 (paren mód, t=1.2, v10 – před validátorem rovnováhy `()`).
+   Concentrated na stres: t=1.5 transfer8 = 10 kol (360, 363 v10 + 380–387 v11) = 10/10 perfect.
+   Samotný v11 batch 8/8 → horní mez miss-rate ~31,8 % (rule of three 3/8 → 37,5 %); n=8 je slabé,
+   berme jako korelát (stejné ponaučení jako iterace 67).
+
+3) ZÁVĚR: pravidla v11 generalizují na cizí geometrii (gutter 64/cap 940) při stresové teplotě 1,5 –
+   0 recidiv žádného ze tří známých failure módů (2-track, focusOutline, paren). Cílená klauzule
+   nepotřebná. Loop zůstává formálně uzavřen na 130/130 (od iterace 32).
+
+4) SUITE PO BATCHU (žádná změna skriptů, jen +8 submisí/round JSON): 9/9 exit 0.
+   smoke: 302 rec (dřív 294), css validace 297 clean + glitche 4/4 + 0 FP, coverage 9/9
+   (transfer8=387), known-failures 239/258/284/359 + fixtury 130/130, focus mutace 2px -> 120/130.
+   negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli,
+   mutation-audit, hover-capability – vše exit 0.
+
+5) ARTEFAKTY: results/round-380..387.json + cache docs/research/loop-czek-coaching/round-380..387.json;
+   submissions/round-380..387.css + raw-380..387.txt. Živá kola: 8. Externí API: 0.
+   Klíče: nespotřebovány (jen lokální Strata).

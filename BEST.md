@@ -538,78 +538,88 @@ main{box-sizing:border-box;width:min(100vw - 56px, 1040px);margin-inline:auto;co
 
 ## preset: transfer8
 
-- Skóre: **130/130** (kolo 363, 2026-12-14)
+- Skóre: **130/130** (kolo 387, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-363.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-387.css` (neupravená odpověď modelu)
 
 ```css
-main{
-  box-sizing:border-box;
-  inline-size:min(100vw - 79px, 940px);
-  margin-inline:auto;
-  container-type:inline-size;
-  container-name:page;
+main {
+  --gutter: 79px;
+  box-sizing: border-box;
+  width: min(100vw - 79px, 940px);
+  margin-inline: auto;
+  container-name: page;
+  container-type: inline-size;
 }
-*,*::before,*::after{box-sizing:border-box}
-.hero{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:12px;
-  padding:24px;
+
+html {
+  overflow-x: hidden;
 }
-.hero h1{
-  margin:0;
-  font-size:clamp(1.5rem, 1rem + 3vw, 2.5rem);
-  overflow-wrap:anywhere;
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+  padding: 24px;
+  box-sizing: border-box;
 }
-.hero a{
-  font-weight:600;
-  text-decoration:underline;
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-.hero a:focus-visible{
-  outline:3px solid currentColor;
-  outline-offset:3px;
+
+.card {
+  box-sizing: border-box;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  padding: 20px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  background: rgb(224, 231, 214);
+  color: rgb(28, 32, 28);
 }
-.projects{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:16px;
-  padding:0;
-  margin:0;
+
+.card.featured {
+  background: rgb(249, 224, 176);
 }
-.card{
-  min-width:0;
-  aspect-ratio:4 / 3;
-  padding:20px;
-  display:flex;
-  align-items:flex-end;
-  background:rgb(224, 231, 214);
-  color:rgb(24, 32, 28);
-  font-size:1.125rem;
-  overflow-wrap:anywhere;
-  word-break:normal;
+
+.hero a {
+  color: rgb(28, 32, 28);
 }
-.card.featured{
-  background:rgb(249, 224, 176);
+
+.hero a:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgb(28, 32, 28);
+  outline-offset: 3px;
 }
-@container page (min-width: 560px){
-  .hero{
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:24px;
-    padding:48px;
+
+@container page (min-width: 560px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
   }
-  .projects{
-    grid-template-columns:repeat(2, minmax(0,1fr));
-    gap:16px;
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
-@container page (min-width: 880px){
-  .projects{
-    grid-template-columns:repeat(3, minmax(0,1fr));
-    gap:24px;
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
-  .card.featured{
-    grid-column:span 2;
+
+  .card.featured {
+    grid-column: span 2;
   }
 }
 ```
