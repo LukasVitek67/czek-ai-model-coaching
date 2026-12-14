@@ -626,9 +626,9 @@ a:focus-visible {
 
 ## preset: transfer9
 
-- Skóre: **130/130** (kolo 389, 2026-12-14)
+- Skóre: **130/130** (kolo 393, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-389.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-393.css` (neupravená odpověď modelu)
 
 ```css
 main {
@@ -637,12 +637,15 @@ main {
   margin-inline: auto;
 }
 
+body {
+  margin: 0;
+}
+
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  align-items: center;
 }
 
 .projects {
@@ -653,36 +656,35 @@ main {
 
 .card {
   aspect-ratio: 4 / 3;
-  background: rgb(212, 233, 228);
-  min-width: 0;
+  background-color: rgb(212, 233, 228);
   overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .card.featured {
-  background: rgb(251, 226, 182);
+  background-color: rgb(251, 226, 182);
 }
 
-a:focus-visible,
-[href]:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
+a:focus-visible {
+  outline: 3px solid rgb(212, 233, 228);
+  outline-offset: 2px;
 }
 
 @container (min-width: 640px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
   }
 
   .projects {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @container (min-width: 920px) {
   .projects {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
 
