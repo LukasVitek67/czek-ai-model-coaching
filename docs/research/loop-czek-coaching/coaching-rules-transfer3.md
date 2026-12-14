@@ -76,6 +76,12 @@ v1: 2/3, 119,67; baseline bez coachingu: 104). Všech 7 kol: `min(100vw - 71px, 
 `minmax(0, 1fr)`, 0 chyb, finish=stop, attempts=1. Cílené failure modes (přeskočený middle
 stav, holé 1fr → overflow) se neobjevily ani v jednom kole.
 
+Stabilita (iterace 13): transfer3 t=0.7, kola 119–126 = **8/8 perfect (průměr 130,00)**; t=0.2
+kola 127–129 = 3/3 → celkem v4: t=0.2 **10/10**, t=0.7 **8/8**, průměr 130,00 při obou teplotách.
+Na lehčích fixturech (normal, transfer2, t=0.2) v4 coaching občas uškodí oproti baseline 130:
+kolo 130 normal = 120 (cardColor 218,234,208 vs 224), kolo 133 transfer2 = 120 (chybí 2-track stav
+na 799–801 + pageOverflow na 320). Transfer3 zůstává meritelný preset pro pravidla.
+
 Poznámka k měření: kola 112–118 běží po opravě graderu na ozone headless (`--ozone-platform=
 headless`, grade.cjs) – headless publicRows jsou bajtove identické s headed evidence pro všech
 4 fixture variant a přegrádování best CSS dává stejná skóra (130/130), takže série je srovnatelná

@@ -1,0 +1,120 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --ink: #16302b;
+  --paper: #f6f4ee;
+  --accent: #1f5c4d;
+  --feature: rgb(252, 220, 180);
+  --card: rgb(208, 232, 222);
+  --gutter: 71px;
+  --cap: 1000px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  inline-size: min(100vw - 71px, 1000px);
+  margin-inline: auto;
+  container-name: main;
+  container-type: inline-size;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+  justify-items: start;
+}
+
+.hero h1 {
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(1.75rem, 6cqi, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  display: inline-block;
+  max-width: 100%;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.hero a:focus,
+.hero a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 8px 40px;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--card);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.card.featured {
+  background: var(--feature);
+}
+
+@container main (min-width: 520px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container main (min-width: 980px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

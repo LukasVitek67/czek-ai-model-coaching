@@ -6,9 +6,9 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 92, 2026-12-13)
+- Skóre: **130/130** (kolo 131, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-92.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-131.css` (neupravená odpověď modelu)
 
 ```css
 * { box-sizing: border-box; }
@@ -17,59 +17,77 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  padding-inline: 24px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #fff;
-  color: #1b1b1b;
+  min-height: 100%;
+  background: #f6f3ec;
+  color: #1d2a22;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
 }
 
 main {
   container-type: inline-size;
   container-name: page;
-  max-width: 1120px;
+  width: min(100vw - 63px, 1120px);
   margin-inline: auto;
+  padding-block: 24px 64px;
 }
 
 .hero {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
+  align-items: center;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(29, 42, 34, 0.08);
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 6cqi, 3rem);
+  font-size: clamp(1.75rem, 7cqw, 3.25rem);
   line-height: 1.1;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
 .hero a {
   justify-self: start;
-  color: inherit;
-  text-decoration-thickness: 2px;
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #1d2a22;
+  color: #ffde9b;
+  font-weight: 600;
+  text-decoration: none;
 }
 
+.hero a:hover { background: #2f4436; }
+
+.hero a:focus,
 .hero a:focus-visible {
-  outline: 3px solid #1b4d3e;
+  outline: 3px solid #1d2a22;
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .projects {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  margin-top: 24px;
 }
 
 .card {
-  aspect-ratio: 4 / 3;
   min-width: 0;
-  padding: 16px;
+  aspect-ratio: 4 / 3;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 16px;
   background: rgb(218, 234, 224);
-  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -84,6 +102,8 @@ main {
     gap: 24px;
     padding: 48px;
   }
+
+  .hero a { justify-self: end; }
 
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -228,11 +248,21 @@ main {
 
 ## preset: transfer2
 
-- Skóre: **130/130** (kolo 94, 2026-12-13)
-- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=no
-- Zdroj: `submissions/round-94.css` (neupravená odpověď modelu)
+- Skóre: **130/130** (kolo 132, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
+- Zdroj: `submissions/round-132.css` (neupravená odpověď modelu)
 
 ```css
+:root {
+  --gutter: 55px;
+  --cap: 1040px;
+  --ink: #1c1b2e;
+  --muted: #56536f;
+  --feature: #ffd6aa;
+  --card: #e2e0f5;
+  --ring: #2f2c52;
+}
+
 *,
 *::before,
 *::after {
@@ -245,16 +275,18 @@ html {
 
 body {
   margin: 0;
-  padding: 0 20px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   line-height: 1.5;
-  color: #1c1b2e;
-  background: #ffffff;
+  color: var(--ink);
+  background: #fbfaff;
 }
 
 main {
-  max-width: 1040px;
+  width: min(100vw - var(--gutter), var(--cap));
   margin-inline: auto;
+  padding-block: 32px 56px;
   container-type: inline-size;
   container-name: page;
 }
@@ -264,35 +296,41 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  border-radius: 16px;
-  background: #f4f2fb;
   align-items: center;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #eceeff 0%, #f8f3ff 100%);
+  box-shadow: 0 1px 0 rgba(28, 27, 46, 0.06);
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 7cqi, 3rem);
-  line-height: 1.1;
+  min-width: 0;
+  font-size: clamp(1.75rem, 7cqw, 3.25rem);
+  line-height: 1.08;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
 .hero a {
   justify-self: start;
   display: inline-block;
-  padding: 12px 20px;
+  max-width: 100%;
+  padding: 0.7em 1.2em;
   border-radius: 999px;
-  background: #1c1b2e;
-  color: #ffffff;
+  background: var(--ink);
+  color: #fff;
   font-weight: 600;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-.hero a:focus,
+.hero a:hover {
+  background: #33305a;
+}
+
 .hero a:focus-visible {
-  outline: 3px solid #4b3fd0;
-  outline-offset: 3px;
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
 }
 
 .projects {
@@ -303,29 +341,37 @@ main {
 }
 
 .card {
+  align-self: start;
   min-width: 0;
+  min-height: 0;
   aspect-ratio: 4 / 3;
+  display: grid;
+  align-content: end;
   padding: 20px;
-  border-radius: 14px;
-  background: rgb(226, 224, 245);
-  font-weight: 600;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
 .card.featured {
-  background: rgb(255, 214, 170);
+  background: var(--feature);
 }
 
 @container page (min-width: 480px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
     padding: 48px;
   }
 
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
@@ -343,30 +389,34 @@ main {
 
 ## preset: transfer3
 
-- Skóre: **130/130** (kolo 118, 2026-12-14)
+- Skóre: **130/130** (kolo 129, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-118.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-129.css` (neupravená odpověď modelu)
 
 ```css
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background: #f6f2ec;
-  color: #16241f;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #14231f;
+  background: #f7f5f0;
   line-height: 1.5;
 }
 
 main {
-  width: min(100vw - 71px, 1000px);
-  margin-inline: auto;
-  padding-block: 32px;
   container-type: inline-size;
   container-name: page;
+  width: min(100vw - 71px, 1000px);
+  margin-inline: auto;
 }
 
 .hero {
@@ -374,15 +424,15 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #12352b, #1f5c4a);
-  color: #f6f2ec;
   align-items: center;
+  background: #ffffff;
+  border-radius: 16px;
+  margin-block: 24px;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 7cqw, 3rem);
+  font-size: clamp(1.75rem, 6cqi, 3rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -393,19 +443,15 @@ main {
   display: inline-block;
   padding: 12px 20px;
   border-radius: 999px;
-  background: #fcdcb4;
-  color: #16241f;
-  font-weight: 600;
+  background: #14231f;
+  color: #ffffff;
   text-decoration: none;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  font-weight: 600;
 }
-
-.hero a:hover { background: #ffe9cd; }
 
 .hero a:focus,
 .hero a:focus-visible {
-  outline: 3px solid #fcdcb4;
+  outline: 3px solid #0f6b52;
   outline-offset: 3px;
 }
 
@@ -413,27 +459,25 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  margin-top: 24px;
+  padding-bottom: 48px;
 }
 
 .card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
   min-width: 0;
   aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
   padding: 16px;
-  border-radius: 16px;
-  background: #d0e8de;
-  color: #16241f;
+  border-radius: 14px;
+  background: rgb(208, 232, 222);
   font-weight: 600;
+  text-align: center;
   overflow-wrap: anywhere;
-  word-break: normal;
+  word-break: break-word;
 }
 
 .card.featured {
-  background: #fcdcb4;
+  background: rgb(252, 220, 180);
 }
 
 @container page (min-width: 520px) {
@@ -441,6 +485,10 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
+  }
+
+  .hero a {
+    justify-self: end;
   }
 
   .projects {
