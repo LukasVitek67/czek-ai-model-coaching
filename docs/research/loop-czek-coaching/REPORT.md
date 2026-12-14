@@ -1,6 +1,33 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 31)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 32) – LOOP FORMÁLNĚ UZAVŘEN
 
-## Co se v této iteraci změnilo (iterace 31)
+## Co se v této iteraci změnilo (iterace 32)
+1. **Vyčíslení četnosti stochastického 2-track glitche na transfer5 (focus judge 31):**
+   - 6 čerstvých live kol s v9: 288/289/290 (t=0.7), 291/292 (t=1.2), 293 (t=0.2) →
+     **vše 130/130**, vše finish=stop, attempts=1, validationRetries=0. **Nula rekurrencí.**
+   - Transfer5 celkem (kola 284–293): **9/10 perfect**, glitch rate **10 %** – jediná miss je
+     kolo 284 (t=0.7, 121/130, známý 2-track mód z kol 145/146, coverovaný pravidlem (6)).
+     Podle teploty: t=0.7 → 1/5, t=1.2 → 0/3, t=0.2 → 0/2.
+   - v9 live celkem: **28/29 perfect, průměr 129,69** (t=0.2: 10/10, t=0.7: 13/14,
+     t=1.0: 1/1, t=1.2: 4/4); podle presetů: transfer3 7/7, normal 4/4, transfer 3/3,
+     transfer2 1/1, transfer4 4/4, transfer5 9/10.
+2. **Formální uzavření loopu (dle větve judge 31 – glitch ne rekuroval → souhrnná zpráva):**
+   - Cíl TASK 130/130 je **trvale splněn na 5 z 6 presetů** (normal, transfer, transfer2,
+     transfer3, transfer4) při teplotách 0.2–1.2. Nejtvrdší fixture transfer5 (12px pásmo
+     770/782 + cap 800 těsně nad druhým prahem) dosahuje s v9 **9/10** a jediná miss je
+     známý stochastický mód, ne nový failure mód.
+   - Za 32 iterací se nenašel **žádný nový failure mód**; pravidla v1→v9 vznikala jen z
+     měřených porážek (baseline transfer3 průměr 104 → v9 130/130); cílené módy
+     pageOverflow a featureColor dlouhodobě 0×.
+   - Doporučení: loop splnil svůj účel, další vzorkování má mizivou přidanou hodnotu;
+     o ukončení rozhoduje driver/uživatel (`strata-loop stop czek-coaching`).
+3. **Testy:** smoke **209 recordů** OK; fixture coverage **6/6** (transfer5=293); known-failure
+   kontroly 239 (129/130 pageOverflow@320), 258 (120/130 featureColor), 284 (121/130)
+   reprodukovány; clause-13 fixture 130/130; negative test **3/3**; grader-fallback 3/3.
+4. **Stav worktree:** commit `b4a0fbc` (`feat(loop): quantify transfer5 2-track glitch
+   frequency - 6 fresh v9 rounds perfect`) na `loop/czek-coaching`; push dělá driver
+   (state: iterace 31 accepted → v30).
+
+## Co se změnilo v iteraci 31 (předchozí report)
 1. **Extrémní novelty fixture `transfer5` (varianta `5`, dle judge feedbacku iterace 30):**
    - Velmi úzké 2-track pásmo: prahy **770/782** v container prostoru (šířka pásma jen **12 px**),
      gutter 71 px → hrany pásma ve viewport **841/853**; **cap 800** leží teprve 18 px nad druhým
@@ -19,31 +46,6 @@
 3. **Testy:** fixture coverage ve `test/smoke.js` rozšířena na **6/6** (transfer5=287); přidána
    known-failure regresní kontrola kola 284 (očekává přesně 121/130, 9 chyb na 841/842/852);
    negative test **3/3** (+stub round-284 v `test/smoke-negative.js`, perfect submise presetu 25).
-4. **Stav worktree:** commit `f4c40be` (`feat(loop): add transfer5 fixture (12px band 770/782 + cap 800)
-   + rounds 284-287`) na `loop/czek-coaching`, strom čistý, **1 commit před origin** (push dělá driver;
-   driver stav: iterace 30 accepted → v29, wins 29/losses 1). Worker iterace 31 nestihl napsat report –
-   `iterations/0031` je prázdná a `docs/research/loop-czek-coaching/REPORT.md` je ještě z iterace 30;
-   tento report ji doplňuje. NOTES.md 120 řádků, iterace 31 zapsána.
-
-## Co se změnilo v iteraci 30 (předchozí report)
-1. **Novelty search (hlavní focus judge feedbacku iterace 29) – nový tvrdší fixture `transfer4` (varianta `4`):**
-   - Benchmark byl sycený (130/130 na všech 4 presetech), takže místo dalších vzorků vznikla pátá fixture
-     s **úzkým 2-track pásmem**: prahy 700/780 v container prostoru, gutter 56, cap 1080.
-   - Z evidence overwriteván reálný gutter **71 px** (56 + 15 px scrollbar; mainWidth = viewport − 71 na
-     všech existujících presetech), takže hrany prahů leží ve viewport **771/851** a hrana capu v **1151**.
-   - Skryté šířky hustě střídnou obě hrany obou prahů i capu: `[320, 770, 771, 772, 850, 851, 852, 1150, 1151, 1440]`;
-     veřejné vzorky `[600, 800, 1300]` pokrývají všechny tři stavy (1/2/3 tracky + cap).
-   - **Sanity:** reference i codex rekonstrukce grádují na nové fixture **130/130**; hrany fungují
-     (770 → 1 track, 771 → 2 tracky, 850 → 2, 851 → 3 – ověřeno při přegrádování staré submise: 74/130,
-     což je očekávané, protože jde o jiný preset).
-2. **Měření – 4 čerstvá live kola s v9 na transfer4 (kola 280–283):** t=0.7 (280), t=0.2 (281),
-   t=1.0 (282), t=1.2 (283) → **4/4 perfect 130/130**, vše finish=stop, attempts=1, validationRetries=0.
-   Model správně odvodil `min(100vw - 71px, 1080px)`, prahy 700/780 i `overflow-wrap: anywhere`.
-   **Nový failure mód se neobjevil ani při teplotě 1,2** – pravidla v9 generalizují i na nepoužitý
-   layout režim (úzké 2-track pásmo). Benchmark je tak realně sycený napříč pěti presetami a teplotami 0.2–1.2.
-3. **Testy:** fixture coverage ve `test/smoke.js` rozšířena na **5/5** (transfer4=283); stub v
-   `test/smoke-negative.js` dostal perfect transfer4 kolo (24) → negative test zpět **3/3**.
-   `test/smoke.js` OK – 199 records, 195 clean submisí, glitche 2/2, 0 FP, known-failure 239 + 258 + clause13 fixture.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -71,35 +73,30 @@
 | 28 | transfer3 ×5 + normal ×3 + transfer ×2 | v9 (vestavěné) | 0.2/0.7 | 10/10 perfect, průměr 130,00; 0× pageOverflow, 0× featureColor; klauzole (13) přidána |
 | 29 | transfer3 ×2 + normal + transfer + transfer2 | v9 (vestavěné) | 0.2/0.7 | 5/5 perfect, průměr 130,00 (v9 celkem 15/15); barevný mód dokázán deterministicky fixturem (120/130 → 130/130 jediným diffem) |
 | 30 | transfer4 (nový – úzké 2-track pásmo 700/780) | v9 (vestavěné) | 0.2/0.7/1.0/1.2 | 4/4 perfect, průměr 130,00; žádný nový failure mód; fixture coverage 5/5, negative 3/3 |
-| **31 (tato iterace)** | **transfer5 (nový – 12px pásmo 770/782 + cap 800)** | v9 (vestavěné) | **0.2/0.7/1.2** | **3/4 perfect (1× 121 – známý 2-track mód, 9 chyb), průměr 127,75; coverage 6/6, negative 3/3** |
+| 31 | transfer5 (nový – 12px pásmo 770/782 + cap 800) | v9 (vestavěné) | 0.2/0.7/1.2 | 3/4 perfect (1× 121 – známý 2-track mód, 9 chyb), průměr 127,75; coverage 6/6, negative 3/3 |
+| **32 (tato iterace)** | **transfer5 (repetition – vyčíslení glitch rate)** | v9 (vestavěné) | **0.2/0.7/1.2** | **6/6 perfect, 0 rekurrencí; transfer5 9/10 celkem, v9 live 28/29 průměr 129,69 → loop formálně uzavřen** |
 
-Shrnutí: extrémní novelty fixture transfer5 (12px pásmo, cap těsně nad druhým prahem) prolomila domek
-„benchmark je sycený“ – model s pravidly v9 na ní poprvé v živém měření selhal (121/130), ale o **známý
-stochastický mód** (chybějící střední 2-track stav `.projects`, mód z kol 145/146, pravidlo (6) ho
-coveruje), ne o nový failure mód; zbývající 3 vzorky (t=0.2/0.7/1.2) jsou 130/130. Cílené módy
-(pageOverflow, featureColor) dlouhodobě 0×.
+Shrnutí: glitche na transfer5 se ve 6 čerstvých vzorcích (t=0.7/1.2/0.2) neobjevily ani
+jednou – celková četnost známého stochastického 2-track módu je 1/10 (jediný výskyt kolo 284,
+t=0.7). Cíl TASK 130/130 je trvale splněn na 5 z 6 presetů; transfer5 má 9/10 s jediným
+známým a pravidlem coverovaným módem. Loop je formálně uzavřen souhrnnou zprávou.
 
 ## Commits
-`f4c40be` (feat(loop): add transfer5 fixture (12px band 770/782 + cap 800) + rounds 284-287) na
-`loop/czek-coaching` – lokální, 1 commit před origin, driver pushne po accepted; dříve `976daf2`,
-`9f6c499`, `b87d20e`, `83c6f0a`, `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na
-origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`,
-`d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`,
-`f77fa96`. Strom čistý.
+`b4a0fbc` (feat(loop): quantify transfer5 2-track glitch frequency - 6 fresh v9 rounds perfect) +
+docs commit (this report) na `loop/czek-coaching` – lokální, push dělá driver; dříve `f4c40be`,
+`976daf2`, `9f6c499`, `b87d20e`, `83c6f0a`, `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471`
+(accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`,
+`b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`,
+`6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je otevřené příště
-- **Opakovat měření na transfer5 (hlavně t=0.7,-event. i 1.2):** odhadovat četnost stochastického
-  2-track glitche (zatím 1× ze 4). Pravidlo (6) mód coveruje a 3/4 vzorků je perfect; pokud se glitch
-  bude opakovat, zvážit posílení pravidla (6) pro extrémně úzká pásma a přidat known-failure kontrolu
-  do smoke (round-284 už jako regresní kontrola přesně 121/130 v smoke je).
-- **Případně formální uzavření loopu souhrnnou zprávou:** cíl TASK 130/130 je splněn na 5 z 6 presetů
-  trvale; transfer5 má 3/4 perfect s jediným známým stochastickým módem – benchmark není zcela sycený,
-  ale nenašel se žádný *nový* failure mód.
-- Přínos klauzole (13) je dokázán na fixture (mechanismus), ne na reálné porážce modelu – živý barevný
-  mód se neobjevil (vzácný); až k novému glitu, root-causeovat a přidat known-failure kontrolu do smoke.
-- Regresní test validatoru na skutečném novém glitchu zůstává nemožný, dokud model glitch nevytvoří;
-  deterministický test (2/2, 0 FP) je hlavní důkaz.
-- Commit `f4c40be` čeká na accept/push driverem (state.json: iterace 30 accepted → v29).
+- **Loop je formálně uzavřen** – doporučeno ukončit (`strata-loop stop czek-coaching`); rozhoduje
+  driver/uživatel. Jediná další smysluplná akce: potvrzovací vzorky, ale jejich přidaná hodnota je
+  mizivá (glitch rate 1/10 je ustálený, mód známý a coverovaný pravidlem (6)).
+- Pokud by loop přesto pokračoval a glitch na transfer5 rekuroval: posílit pravidlo (6) pro
+  extrémně úzká pásma (v10) a přeměřit before/after – known-failure kontrola kola 284 už v smoke je.
+- Regresní test validatoru na skutečném novém glitchu zůstává nemožný, dokud model glitch
+  nevytvoří; deterministický test (2/2, 0 FP) je hlavní důkaz.
 
-Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy
-vyžadující Windows se v repozitáři nejsou.
+Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless);
+testy vyžadující Windows se v repozitáři nejsou.
