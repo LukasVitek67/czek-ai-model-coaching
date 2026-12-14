@@ -1,1 +1,9 @@
-{"tests":["test/smoke.js","test/smoke-negative.js","test/grader-fallback.js","test/css-validation.js"]}
+{
+  "tests": [
+    "test/smoke.js",
+    "test/smoke-negative.js",
+    "test/grader-fallback.js",
+    "test/css-validation.js",
+    "test/evidence-cache.js"
+  ]
+}
