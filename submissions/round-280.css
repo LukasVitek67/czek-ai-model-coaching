@@ -1,0 +1,55 @@
+main {
+  container-name: main;
+  container-type: inline-size;
+  width: min(100vw - 71px, 1080px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  min-width: 0;
+  background: rgb(225, 227, 244);
+  aspect-ratio: 4 / 3;
+  overflow-wrap: anywhere;
+}
+
+.card.featured {
+  background: rgb(248, 205, 219);
+}
+
+a:focus-visible {
+  outline: 3px solid currentColor;
+}
+
+@container main (min-width: 700px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container main (min-width: 780px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .card.featured {
+    grid-column: span 2;
+  }
+}

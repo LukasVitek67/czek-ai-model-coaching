@@ -1,0 +1,55 @@
+{
+ "preset": "transfer4",
+ "fetchedAt": "2026-12-14T04:06:00.176Z",
+ "fixtureHash": "3ab7bef431d8fb98adfdc133fb656d4f625b111403521c52894ccc640e26a072",
+ "publicRows": [
+  {
+   "width": 600,
+   "mainWidth": 529,
+   "heroTracks": 1,
+   "heroGap": "12px",
+   "heroPadding": "24px",
+   "projectTracks": 1,
+   "projectGap": "16px",
+   "featureWidth": 529,
+   "cardWidth": 529,
+   "cardRatio": "4 / 3",
+   "featureColor": "rgb(248, 205, 219)",
+   "cardColor": "rgb(225, 227, 244)",
+   "focusOutline": "3px",
+   "pageOverflow": false
+  },
+  {
+   "width": 800,
+   "mainWidth": 729,
+   "heroTracks": 2,
+   "heroGap": "24px",
+   "heroPadding": "48px",
+   "projectTracks": 2,
+   "projectGap": "16px",
+   "featureWidth": 357,
+   "cardWidth": 357,
+   "cardRatio": "4 / 3",
+   "featureColor": "rgb(248, 205, 219)",
+   "cardColor": "rgb(225, 227, 244)",
+   "focusOutline": "3px",
+   "pageOverflow": false
+  },
+  {
+   "width": 1300,
+   "mainWidth": 1080,
+   "heroTracks": 2,
+   "heroGap": "24px",
+   "heroPadding": "48px",
+   "projectTracks": 3,
+   "projectGap": "24px",
+   "featureWidth": 712,
+   "cardWidth": 344,
+   "cardRatio": "4 / 3",
+   "featureColor": "rgb(248, 205, 219)",
+   "cardColor": "rgb(225, 227, 244)",
+   "focusOutline": "3px",
+   "pageOverflow": false
+  }
+ ]
+}

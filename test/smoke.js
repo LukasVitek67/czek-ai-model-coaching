@@ -4,7 +4,7 @@
 // retry pipeline - dřívější kola 1-5 před retry vznikla a mají lower schéma záměrně.)
 // Od iterace 23 běží v tom samém příkazu i CSS validace (cssvalidate.mjs): glitche 205/207
 // musí být zachyceny a submise se skóre nesmí vyvolat falešný poplach.
-// Od iterace 24 sem spada i fixture-variant coverage: vsech 4 fixture variant (reference +
+// Od iterace 24 sem spada i fixture-variant coverage: vsech 5 fixture variant (reference +
 // codex rekonstrukce + nejlepší modelová submise presetu) se přegrádovávají v tom samém běhu.
 // Od iterace 27 sem spada i known-failure regresní kontrola kola 239 (129/130, pageOverflow@320).
 const { spawnSync } = require('child_process');
@@ -88,11 +88,12 @@ if (caught !== Object.keys(mustCatch).length) {
   process.exit(1);
 }
 
-// Iterace 24: fixture-variant coverage - vsech 4 fixture variant musi projit gradrem v jednom
+// Iterace 24: fixture-variant coverage - vsech 5 fixture variant musi projit gradrem v jednom
 // prikazu. Kazda spusteni grade.cjs --grade overi reference CSS (assert uvnitr grade.cjs,
 // 130/130), vestanou codex rekonstrukci (radek {"codex":...}) a nejlepsi modelovou submise
 // daneho presetu (vyber z round records: nejvyssí skóre, remiza -> novejsi kolo).
-const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3']];
+// Iterace 30: pridan transfer4 (varianta '4', useke 2-track pasmo 700/780) - perfect submise 280-283.
+const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4']];
 const covered = [];
 for (const [variant, preset] of VARIANTS) {
   let bestRound = 0;
@@ -184,6 +185,6 @@ for (const [variant, preset] of VARIANTS) {
 
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
   `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
-  `| fixture coverage 4/4: ${covered.join(' ')}`,
+  `| fixture coverage ${covered.length}/5: ${covered.join(' ')}`,
   '| known-failure round 239: 129/130 pageOverflow@320',
   '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130');
