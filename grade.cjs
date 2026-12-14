@@ -116,10 +116,25 @@ function coachingFor(failureTypes) {
 }
 // argv u electronu muze obsahovat i additional flagy (napr. --ozone-platform), tak mode hledame v celém argv.
 const mode = process.argv.includes('--evidence') ? '--evidence' : process.argv.includes('--grade') ? '--grade' : null;
+// Temp adresar pro profil graderu: os.tmpdir() (recti TMPDIR), ale kdyz neni pouzitelny
+// (napr. read-only /tmp v reviewer sandboxu - EROFS/ENOTDIR na mkdtemp), spocitame do
+// repo-local .tmp-czek/, aby slo grader spustit i tam. Electron child zdedi TMPDIR=tento
+// base, aby mel Chromium tiez zapiselny temp.
+function makeTempDir(prefix) {
+  const bases = [os.tmpdir(), path.join(__dirname, '.tmp-czek')];
+  let lastErr;
+  for (let i = 0; i < bases.length; i++) {
+    try {
+      if (i === 1) fs.mkdirSync(bases[1], { recursive: true });
+      return { dir: fs.mkdtempSync(path.join(bases[i], prefix)), base: bases[i] };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
 if (!process.versions.electron) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'czek-reconstruct-'));
+  const { dir: tmp, base: tmpBase } = makeTempDir('czek-reconstruct-');
   try {
-    const env = { ...process.env, CZEK_RECON_PROFILE: tmp };
+    const env = { ...process.env, CZEK_RECON_PROFILE: tmp, TMPDIR: tmpBase };
     delete env.ELECTRON_RUN_AS_NODE;
     // Na Linuxu bez root nemame SUID chrome-sandbox; grader i tak blokuje external requests.
     if (process.platform === 'linux') env.ELECTRON_DISABLE_SANDBOX = '1';
