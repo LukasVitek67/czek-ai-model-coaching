@@ -1,8 +1,8 @@
 # BEST.md – nejlepší CSS per preset
 
-Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů; skóre se ručně neupravuje).
+Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů, transfer7 150 testů; skóre se ručně neupravuje).
 Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.
-Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5` a transfer6 s `=6` (jinak se měří proti jiné fixture).
+Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6` a transfer7 s `=7` (jinak se měří proti jiné fixture).
 
 ## preset: normal
 
@@ -521,6 +521,88 @@ a:focus-visible,
 
   .projects {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```
+
+## preset: transfer7
+
+- Skóre: **150/150** (kolo 338, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
+- Zdroj: `submissions/round-338.css` (neupravená odpověď modelu)
+
+```css
+main {
+  box-sizing: border-box;
+  width: min(100vw - 56px, 1040px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  box-sizing: border-box;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  background: rgb(210, 228, 240);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured {
+  background: rgb(250, 214, 165);
+}
+
+.card:hover {
+  background: rgb(180, 214, 198);
+}
+
+.card:active {
+  background: rgb(255, 190, 140);
+}
+
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+@container page (min-width: 560px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
   }
 }
 

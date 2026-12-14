@@ -19,8 +19,11 @@ const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 // extremni novelty - 12px 2-track pasmo 770/782 + cap 800 tesne nad druhym prahem),
 // '6' transfer6 (iterace 36: cap spliva presne s druhym prahem - cap == T2 == 880, prahy 620/880;
 // prechod 2->3 tracku nastava presne na hrane capu, skryte sirky 950/951/952 testuji presnost capu).
+// '7' transfer7 (iterace 58: prvni fixture s :hover/:active stavy - layout jako transfer1 (prahy
+// 560/880), ramek 2200px vysoky bez vnitniho scrollbaru; grader meri barvu karty 2 pod CDP mysí
+// (hoverColor/activeColor), 15 testu na sirku oproti 13 u fixture 0-6).
 const VARIANT = process.env.CZEK_COURSE_TRANSFER || '0';
-const PRESET = VARIANT === '1' ? 'transfer' : VARIANT === '2' ? 'transfer2' : VARIANT === '3' ? 'transfer3' : VARIANT === '4' ? 'transfer4' : VARIANT === '5' ? 'transfer5' : VARIANT === '6' ? 'transfer6' : 'normal';
+const PRESET = VARIANT === '1' ? 'transfer' : VARIANT === '2' ? 'transfer2' : VARIANT === '3' ? 'transfer3' : VARIANT === '4' ? 'transfer4' : VARIANT === '5' ? 'transfer5' : VARIANT === '6' ? 'transfer6' : VARIANT === '7' ? 'transfer7' : 'normal';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -46,7 +49,7 @@ const USAGE = [
   '  --refresh-best      přegeneruje BEST.md z existujících kol (bez volání modelu)',
   '  --help, -h          tato nápověda (exit 0)',
   '',
-  'Prostředí: CZEK_COURSE_TRANSFER (fixture 0-6), CZEK_STRATA_URL, CZEK_COACH_RULE,',
+  'Prostředí: CZEK_COURSE_TRANSFER (fixture 0-7), CZEK_STRATA_URL, CZEK_COACH_RULE,',
   '  CZEK_GRADER_TIMEOUT_MS. Neznámý flag končí chybou (exit 2), aby omylem neběhalo placené kolo.',
 ].join('\n');
 const VALUE_FLAGS = new Set(['--coaching', '--rules', '--model', '--round']);
@@ -114,7 +117,7 @@ const dryRun = args.includes('--dry-run');
 // Markup a prahy ctreme ze zdroje grade.cjs (jeden zdroj pravdy, nic netvrdime navic).
 const gradeSrc = fs.readFileSync(path.join(ROOT, 'grade.cjs'), 'utf8');
 const markup = gradeSrc.match(/const markup = '([^']+)';/)[1];
-const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] : VARIANT === '3' ? [520, 980] : VARIANT === '4' ? [700, 780] : VARIANT === '5' ? [770, 782] : VARIANT === '6' ? [620, 880] : [540, 840];
+const thresholds = VARIANT === '1' ? [600, 900] : VARIANT === '2' ? [480, 760] : VARIANT === '3' ? [520, 980] : VARIANT === '4' ? [700, 780] : VARIANT === '5' ? [770, 782] : VARIANT === '6' ? [620, 880] : VARIANT === '7' ? [560, 880] : [540, 840];
 
 // Verejna pozorovani: drte z graderu (--evidence). Cache plati, dokud se nezmeni fixture (grade.cjs);
 // o stalem stavu rozhoduje hash obsahu grade.cjs (ne mtime - ten po git checkoutu lze), takze se
@@ -153,8 +156,11 @@ function buildPrompt(rows) {
   const obs = rows.map((r) =>
     `width ${r.width}px: main=${r.mainWidth}px heroTracks=${r.heroTracks} heroGap=${r.heroGap} heroPadding=${r.heroPadding} ` +
     `projectTracks=${r.projectTracks} projectGap=${r.projectGap} featureWidth=${r.featureWidth}px cardWidth=${r.cardWidth}px ` +
-    `cardRatio=${r.cardRatio} featureColor=${r.featureColor} cardColor=${r.cardColor} focusOutline=${r.focusOutline} overflow=${r.pageOverflow}`
+    `cardRatio=${r.cardRatio} featureColor=${r.featureColor} cardColor=${r.cardColor} focusOutline=${r.focusOutline} overflow=${r.pageOverflow}` +
+    // Iterace 58: fixture 7 z privrku meri i stavy :hover/:active karty 2 pres CDP mys.
+    ('hoverColor' in r ? ` hoverColor=${r.hoverColor} activeColor=${r.activeColor}` : '')
   ).join('\n');
+  const hasHover = rows.length > 0 && 'hoverColor' in rows[0];
   return [
     'You write the stylesheet for a small marketing page. Reply with CSS only: no prose, no markdown fences.',
     '',
@@ -167,6 +173,10 @@ function buildPrompt(rows) {
     'Public observations of the target stylesheet at the three public widths (exact browser measurements):',
     obs,
     '',
+    // Iterace 58: bez vety by model nevedel, co hoverColor/activeColor means a ze se maji
+    // implementovat jako :hover/:active stavy (obsahovy odpoved nededikujeme - barvy jsou
+    // v pozorovani, veta jen vysvetli, co ktere mereni je).
+    ...(hasHover ? ['hoverColor/activeColor are the background colors of the second project card measured with the pointer resting on it (:hover) and held down on it (:active). Reproduce both interactive states with :hover and :active rules; the checker measures them exactly like the colors above.', ''] : []),
     'Write one stylesheet that reproduces these measurements at every width, including widths between and beyond the samples.',
     coaching ? '\nCoaching from the previous attempt:\n' + coaching : '',
   ].join('\n');
@@ -278,9 +288,9 @@ function updateBest() {
     if (better) best[r.preset] = { round: parseInt(m[1], 10), rec: r };
   }
   let md = '# BEST.md – nejlepší CSS per preset\n\n' +
-    'Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů; skóre se ručně neupravuje).\n' +
+    'Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů, transfer7 150 testů; skóre se ručně neupravuje).\n' +
     'Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.\n' +
-    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5` a transfer6 s `=6` (jinak se měří proti jiné fixture).\n';
+    'Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6` a transfer7 s `=7` (jinak se měří proti jiné fixture).\n';
   for (const preset of Object.keys(best).sort()) {
     const { round, rec } = best[preset];
     const css = fs.readFileSync(path.join(ROOT, 'submissions', `round-${round}.css`), 'utf8').trim();

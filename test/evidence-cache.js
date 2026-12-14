@@ -1,9 +1,10 @@
-// Test evidence cache integrity (iterace 42): všech 7 cached evidence JSON v
+// Test evidence cache integrity (iterace 42): všech 8 cached evidence JSON v
 // docs/research/loop-czek-coaching/ musí (a) nést fixtureHash == sha256(grade.cjs),
 // (b) mít preset pole odpovídající názvu souboru, (c) publicRows se 3 řádky v
-// očekávaných veřejných šířkách daného presetu a se všemi 13 pozorovacími klíči,
-// které grader vrací. Cíl: odhalit drift graderu/fixture vůči cache dřív, než ho
-// odhalí nesrovnalost v kolacích. Spouští se: node test/evidence-cache.js.
+// očekávaných veřejných šířkách daného presetu a se všemi pozorovacími klíči,
+// které grader vrací (13 standardně; transfer7 od iterace 58 i hoverColor/activeColor).
+// Cíl: odhalit drift graderu/fixture vůči cache dřív, než ho odhalí nesrovnalost
+// v kolacích. Spouští se: node test/evidence-cache.js.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -12,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 
-const PRESETS = ['normal', 'transfer', 'transfer2', 'transfer3', 'transfer4', 'transfer5', 'transfer6'];
+const PRESETS = ['normal', 'transfer', 'transfer2', 'transfer3', 'transfer4', 'transfer5', 'transfer6', 'transfer7'];
 
 // Veřejné (promptem sdílené) šířky per preset – tytéž hodnoty vidí model.
 const WIDTHS = {
@@ -23,7 +24,11 @@ const WIDTHS = {
   transfer4: [600, 800, 1300],
   transfer5: [790, 845, 1300],
   transfer6: [420, 800, 1300],
+  transfer7: [390, 800, 1300],
 };
+
+// Klíče navíc mimo standardních 13 (iterace 58: transfer7 meri i :hover/:active).
+const EXTRA_ROW_KEYS = { transfer7: ['hoverColor', 'activeColor'] };
 
 // width + 13 pozorovacích klíčů, které grader (--evidence) ukládá do publicRows.
 const ROW_KEYS = [
@@ -45,9 +50,10 @@ function checkEvidence(obj, preset, hash) {
     return errs;
   }
   const want = WIDTHS[preset];
+  const keys = [...ROW_KEYS, ...(EXTRA_ROW_KEYS[preset] || [])];
   obj.publicRows.forEach((row, i) => {
     if (row.width !== want[i]) errs.push(`publicRows[${i}].width: čekal ${want[i]}, dostal ${row.width}`);
-    for (const k of ROW_KEYS) if (!(k in row)) errs.push(`publicRows[${i}] postrádá klíč "${k}"`);
+    for (const k of keys) if (!(k in row)) errs.push(`publicRows[${i}] postrádá klíč "${k}"`);
   });
   return errs;
 }
@@ -78,7 +84,7 @@ for (const preset of PRESETS) {
     errs.push('v grade.cjs se nenašla definice `visible`');
   }
   if (errs.length) { for (const e of errs) console.error(`FAIL ${preset}: ${e}`); fail++; }
-  else console.log(`OK ${preset}: fixtureHash ${hash.slice(0, 12)}…, šířky ${WIDTHS[preset].join('/')}, ${ROW_KEYS.length} klíčů/řádek`);
+  else console.log(`OK ${preset}: fixtureHash ${hash.slice(0, 12)}…, šířky ${WIDTHS[preset].join('/')}, ${ROW_KEYS.length + (EXTRA_ROW_KEYS[preset] || []).length} klíčů/řádek`);
 }
 
 // Round records – konvence od iterace 49 (judge 48 bod 2): každý nový kolo v coach.mjs nese
@@ -125,4 +131,4 @@ for (const [name, got, want] of unit) {
 }
 
 if (fail) { console.error(`evidence-cache: FAIL (${fail})`); process.exit(1); }
-console.log('OK evidence-cache: 7/7 presetů konzistentní s sha256(grade.cjs), round-334 gradeOutputHash = baseline, unit kontroly OK');
+console.log(`OK evidence-cache: ${PRESETS.length}/${PRESETS.length} presetů konzistentní s sha256(grade.cjs), round-334 gradeOutputHash = baseline, unit kontroly OK`);

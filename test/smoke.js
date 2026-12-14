@@ -97,7 +97,10 @@ if (caught !== Object.keys(mustCatch).length) {
 // Iterace 31: pridan transfer5 (varianta '5', 12px pasmo 770/782 + cap 800) - perfect submise 285-287.
 // Iterace 36: pridan transfer6 (varianta '6', cap spliva s druhym prahem: cap == T2 == 880,
 // prahy 620/880; prechod 2->3 tracku presne na hrane capu) - perfect submise 328-333.
-const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6']];
+// Iterace 58: pridan transfer7 (varianta '7', prvni fixture s :hover/:active - 15 testu na
+// sirku, CDP mys; prahy 560/880, cap 1040, ramek 2200px bez vnitniho scrollbaru) - perfect
+// submise 338.
+const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6'], ['7', 'transfer7']];
 const covered = [];
 for (const [variant, preset] of VARIANTS) {
   let bestRound = 0;

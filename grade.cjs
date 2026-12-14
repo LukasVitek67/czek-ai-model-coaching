@@ -56,8 +56,16 @@ let codexReconstruction = `
 // vzorek leží přesně na capu (mainWidth 880 = cap), aby cap šel z pozorování odvodit.
 const variant = process.env.CZEK_COURSE_TRANSFER || '0';
 const transfer = variant === '1';
-const thresholds = variant === '1' ? [600, 900] : variant === '2' ? [480, 760] : variant === '3' ? [520, 980] : variant === '4' ? [700, 780] : variant === '5' ? [770, 782] : variant === '6' ? [620, 880] : [540, 840];
-const visible = variant === '1' ? [420, 810, 1330] : variant === '2' ? [360, 700, 1400] : variant === '3' ? [360, 720, 1440] : variant === '4' ? [600, 800, 1300] : variant === '5' ? [790, 845, 1300] : variant === '6' ? [420, 800, 1300] : [390, 750, 1280];
+// '7' transfer7 (iterace 58): prvni fixture s :hover/:active stavy - layout jako transfer1
+// (prahy 560/880 v container prostoru, cap 1040, gutter 56). Ramek je vysoky 2200px, aby
+// CDP mys trefila kartu 2 (vychozi 150px by merovany element schovala) a obsah
+// 1-sloupcoveho pasma (~1850 px) dale nepretekl - bez vnitniho scrollbaru je mainWidth
+// = viewport - 56 presne, bez +15 px. Reference i codex
+// rekonstrukce obsahuji .card:hover/.card:active barvy; grader je meri pres CDP
+// Input.dispatchMouseEvent (capability z iterace 55): 15 testu na sirku (13 + hoverColor
+// + activeColor), oproti 13 u fixture 0-6.
+const thresholds = variant === '1' ? [600, 900] : variant === '2' ? [480, 760] : variant === '3' ? [520, 980] : variant === '4' ? [700, 780] : variant === '5' ? [770, 782] : variant === '6' ? [620, 880] : variant === '7' ? [560, 880] : [540, 840];
+const visible = variant === '1' ? [420, 810, 1330] : variant === '2' ? [360, 700, 1400] : variant === '3' ? [360, 720, 1440] : variant === '4' ? [600, 800, 1300] : variant === '5' ? [790, 845, 1300] : variant === '6' ? [420, 800, 1300] : variant === '7' ? [390, 800, 1300] : [390, 750, 1280];
 const hidden = variant === '1'
   ? [320, 670, 671, 672, 970, 971, 972, 1235, 1236, 1530]
   : variant === '2'
@@ -70,7 +78,11 @@ const hidden = variant === '1'
           ? [320, 840, 841, 842, 852, 853, 854, 870, 871, 1440]
           : variant === '6'
             ? [320, 690, 691, 692, 950, 951, 952, 990, 1200, 1440]
-            : [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
+            // transfer7: hrany prahu ve viewport 616/936 a hrana capu v 1096 (gutter 56,
+            // bez scrollbaru - ramek 2200px vysoky); stridave obě hrany + 320/1440.
+            : variant === '7'
+              ? [320, 615, 616, 617, 935, 936, 937, 1095, 1096, 1440]
+              : [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
 if (variant !== '0') {
   const alter = variant === '1'
     ? (css) => css.replace('1120px', '1180px').replace('100% - 48px', '100% - 56px')
@@ -97,6 +109,18 @@ if (variant !== '0') {
             .replaceAll('540px', '620px').replaceAll('840px', '880px')
             .replace('218, 234, 224', '223, 229, 246').replace('#daeae0', '#dfe5f6')
             .replace('255, 222, 155', '251, 213, 188').replace('#ffde9b', '#fbd5bc')
+      : variant === '7'
+        ? (css) => css.replace('1120px', '1040px').replace('100% - 48px', '100% - 56px')
+            .replaceAll('540px', '560px').replaceAll('840px', '880px')
+            .replace('218, 234, 224', '210, 228, 240').replace('#daeae0', '#d2e4f0')
+            .replace('255, 222, 155', '250, 214, 165').replace('#ffde9b', '#fad6a5')
+            // Hover/active stavy (iterace 58): prvni replacement cili referencni CSS
+            // (detail layer), druhy codex rekonstrukci (flat CSS) - kazdy zasahne jen
+            // jeden z obou stringu, druhy na referenci nalezne jen kdyz by tam byl.
+            .replace('.card { transition: transform 160ms ease }',
+              '.card { transition: transform 160ms ease }\n    .card:hover { background: rgb(180, 214, 198) }\n    .card:active { background: rgb(255, 190, 140) }')
+            .replace('gap: 24px } .featured { grid-column-end: span 2 } }',
+              'gap: 24px } .featured { grid-column-end: span 2 } }\n.card:hover { background: rgb(180, 214, 198) }\n.card:active { background: rgb(255, 190, 140) }')
       : (css) => css.replace('1120px', '1000px').replace('100% - 48px', '100% - 56px')
           .replaceAll('540px', '520px').replaceAll('840px', '980px')
           .replace('218, 234, 224', '208, 232, 222').replace('#daeae0', '#d0e8de')
@@ -145,7 +169,10 @@ if (!process.versions.electron) {
     // Kdyby headless platforma neběhla, zkusíme to bez flagu (předchozí chování).
     const headlessFlag = process.platform === 'linux' ? ['--ozone-platform=headless'] : [];
     // Timeout je prepinatelny prostredim, aby ho test/grader-fallback.js mohl snizit (jinak 25 s).
-    const timeoutMs = parseInt(process.env.CZEK_GRADER_TIMEOUT_MS || '25000', 10);
+    // Iterace 58: fixture 7 meri i hover/active pres CDP mys a na 10 skrytych sirkach trva
+    // mereni i self-check vetsne (~35-45 s), tak ma vychozi timeout navyseny na 90 s;
+    // fixture 0-6 zustava na 25 s (hang detekce z iterace 22).
+    const timeoutMs = parseInt(process.env.CZEK_GRADER_TIMEOUT_MS || (variant === '7' ? '90000' : '25000'), 10);
     let result = spawnSync(require('electron'), [...headlessFlag, __filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: timeoutMs });
     // Fallback (bez headless flagu) pri LIBOVOLNEM neuspechu prvniho pokusu: spawn failure,
     // timeout (error ETIMEDOUT + signal SIGTERM) i usmrceni signalem bez timeoutu (napr. OOM kill -
@@ -179,9 +206,14 @@ if (!process.versions.electron) {
       await dbg.sendCommand('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
     };
     const observe = async (css, width) => {
-      await win.webContents.executeJavaScript(`(${async ({ css, width, markup }) => {
+      await win.webContents.executeJavaScript(`(${async ({ css, width, markup, height }) => {
         const frame = document.createElement('iframe');
         frame.style.width = width + 'px';
+        // Iterace 58: fixture 7 posila ramek 2200px vysoky, aby karta 2 byla uvnitr
+        // viditelne a CDP mys do ni trefila; obsah 1-sloupcoveho pasma (~1850 px)
+        // dale nepretece, tak bez vnitniho scrollbaru a mainWidth = viewport - gutter
+        // bez +15 px. Ostatni varianty: height = 0.
+        if (height) frame.style.height = height + 'px';
         frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">' + markup;
         const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
         document.body.append(frame);
@@ -191,16 +223,21 @@ if (!process.versions.electron) {
         sheet.textContent = css;
         doc.head.append(sheet);
         return true;
-      }})(${JSON.stringify({ css, width, markup })})`);
+      }})(${JSON.stringify({ css, width, markup, height: variant === '7' ? 2200 : 0 })})`);
+      // Iterace 58: fixture 7 mersi :hover/:active pres CDP mys (Input.dispatchMouseEvent)
+      // - pattern z iterace 51/55. Skryte okno v ozone headless ma viewport 1x1, tak setSize
+      // i pri show:false (finding B iterace 55). Ostatni varianty hover nemeri - ich se
+      // netyka a jejich mereni zustava bajtove identicke.
+      if (variant === '7') win.setSize(width + 120, 1500);
       await tabKey();
-      return win.webContents.executeJavaScript(`(${async (width) => {
+      const base = await win.webContents.executeJavaScript(`(${async (width) => {
         const frame = document.querySelector('iframe');
         const doc = frame.contentDocument;
         const $ = (s) => doc.querySelector(s);
         const style = (s) => frame.contentWindow.getComputedStyle($(s));
         const box = (s) => Math.round($(s).getBoundingClientRect().width);
         $('a').focus();
-        const values = {
+        return {
           mainWidth: box('main'), heroTracks: style('.hero').gridTemplateColumns.split(' ').length,
           heroGap: style('.hero').gap, heroPadding: style('.hero').paddingTop,
           projectTracks: style('.projects').gridTemplateColumns.split(' ').length, projectGap: style('.projects').gap,
@@ -209,24 +246,48 @@ if (!process.versions.electron) {
           cardColor: style('.card:nth-child(2)').backgroundColor, focusOutline: style('a').outlineWidth,
           pageOverflow: doc.documentElement.scrollWidth > width,
         };
-        frame.remove();
-        return values;
       }})(${width})`);
+      const removeFrame = () => win.webContents.executeJavaScript(`(() => { const f = document.querySelector('iframe'); if (f) f.remove(); return true; })()`);
+      if (variant !== '7') { await removeFrame(); return base; }
+      // Stred karty 2 v souradnicich okna (pozice ramku + element uvnitr ramku).
+      const center = await win.webContents.executeJavaScript(`(() => {
+        const f = document.querySelector('iframe');
+        const fr = f.getBoundingClientRect();
+        const r = f.contentDocument.querySelector('.card:nth-child(2)').getBoundingClientRect();
+        return { x: Math.round(fr.x + r.x + r.width / 2), y: Math.round(fr.y + r.y + r.height / 2) };
+      })()`);
+      const bg2 = () => win.webContents.executeJavaScript(`(() => {
+        const doc = document.querySelector('iframe').contentDocument;
+        return getComputedStyle(doc.querySelector('.card:nth-child(2)')).backgroundColor;
+      })()`);
+      await dbg.sendCommand('Input.dispatchMouseEvent', { type: 'mouseMoved', x: center.x, y: center.y });
+      const hoverColor = await bg2();
+      await dbg.sendCommand('Input.dispatchMouseEvent', { type: 'mousePressed', x: center.x, y: center.y, button: 'left', buttons: 1, clickCount: 1 });
+      const activeColor = await bg2();
+      await dbg.sendCommand('Input.dispatchMouseEvent', { type: 'mouseReleased', x: center.x, y: center.y, button: 'left', buttons: 0, clickCount: 1 });
+      // Vynulovat hover (mys prec pres ramku), aby dalsi observe nezarazila karty pod
+      // kurzorem do base mereni.
+      await dbg.sendCommand('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+      await removeFrame();
+      return { ...base, hoverColor, activeColor };
     };
     const publicRows = [];
     for (const width of visible) publicRows.push({ width, ...await observe(reference, width) });
     if (mode === '--evidence') console.log(JSON.stringify({ publicRows }));
     const targets = new Map();
     for (const width of hidden) targets.set(width, await observe(reference, width));
+    // Iterace 58: pocet testu na sirku je dynamicky - 13 u fixture 0-6, 15 u fixture 7
+    // (hoverColor + activeColor). Porovnavaji se vsechny klice, ktere observe vraci.
+    const keysPerWidth = Object.keys(targets.values().next().value).length;
     const grade = async (css) => {
       const errors = [];
       for (const [width, expected] of targets) {
         const actual = await observe(css, width);
         for (const [key, value] of Object.entries(expected)) if (actual[key] !== value) errors.push({ width, key, expected: value, actual: actual[key] });
       }
-      return { points: hidden.length * 13 - errors.length, total: hidden.length * 13, errors };
+      return { points: hidden.length * keysPerWidth - errors.length, total: hidden.length * keysPerWidth, errors };
     };
-    assert.equal((await grade(reference)).points, 130);
+    assert.equal((await grade(reference)).points, hidden.length * keysPerWidth);
     const codex = await grade(codexReconstruction);
     console.log(JSON.stringify({ codex: codex.points, total: codex.total, hiddenViewports: hidden.length, failures: codex.errors }));
     if (mode === '--grade') {
