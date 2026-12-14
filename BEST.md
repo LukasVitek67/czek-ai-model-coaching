@@ -6,77 +6,51 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 277, 2026-12-14)
+- Skóre: **130/130** (kolo 334, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-277.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-334.css` (neupravená odpověď modelu)
 
 ```css
 main {
   box-sizing: border-box;
-  container-type: inline-size;
   width: min(100vw - 63px, 1120px);
   margin-inline: auto;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+  container-type: inline-size;
+  container-name: page;
 }
 
 .hero {
   display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  background: #f4f1ea;
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: 1.75rem;
-}
-
-.hero a {
-  color: #1b3a2f;
-  font-weight: 600;
-}
-
-.hero a:focus-visible {
-  outline: 3px solid #1b3a2f;
-  outline-offset: 3px;
+  box-sizing: border-box;
 }
 
 .projects {
   display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: 0;
-  margin: 0;
 }
 
 .card {
-  background: rgb(218, 234, 224);
+  box-sizing: border-box;
   aspect-ratio: 4 / 3;
-  min-width: 0;
-  overflow: hidden;
+  background: rgb(218, 234, 224);
   overflow-wrap: anywhere;
-  word-break: break-word;
-  padding: 16px;
-  display: flex;
-  align-items: flex-end;
+  min-width: 0;
 }
 
 .card.featured {
   background: rgb(255, 222, 155);
 }
 
-@container (min-width: 540px) {
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+@container page (min-width: 540px) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
@@ -89,7 +63,7 @@ body {
   }
 }
 
-@container (min-width: 840px) {
+@container page (min-width: 840px) {
   .projects {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
