@@ -1,0 +1,20 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+main{box-sizing:border-box;width:min(100vw - 79px,940px);margin:0 auto;container-type:inline-size;padding:0}
+body{margin:0;font-family:system-ui,sans-serif}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:24px}
+.hero h1{margin:0;font-size:2rem;overflow-wrap:anywhere}
+.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.card{background:rgb(224,231,214);aspect-ratio:4/3;min-width:0;overflow-wrap:anywhere;box-sizing:border-box}
+.card.featured{background:rgb(249,224,176)}
+a{display:inline-block;overflow-wrap:anywhere}
+a:focus-visible{outline:3px solid #1f2933;outline-offset:2px}
+@container (min-width:560px){
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:48px}
+.hero h1{grid-column:span 2}
+.projects{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@container (min-width:880px){
+.projects{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:24px}
+.card.featured{grid-column:span 2}
+}

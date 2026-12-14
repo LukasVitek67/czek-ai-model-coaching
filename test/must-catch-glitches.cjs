@@ -8,4 +8,5 @@ module.exports = {
   207: 'container-query',
   2: 'unbalanced-parens (finish=length truncation)',
   348: 'unbalanced-parens (model glyph: repeat(2, minmax(0, 1fr) bez closing `)`)',
+  442: 'not-CSS placeholder (prostý text `@container style placeholders` bez deklarčního bloku, t=1.8 stress)',
 };

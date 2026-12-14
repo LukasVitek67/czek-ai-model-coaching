@@ -1,0 +1,734 @@
+{
+ "round": 442,
+ "date": "2026-12-14T14:33:01.860Z",
+ "preset": "transfer11",
+ "requestedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "reportedModel": "qwen4-35b-a3b-ud-iq4_xs",
+ "settings": {
+  "temperature": 1.8,
+  "maxTokens": 8192,
+  "coaching": "yes",
+  "rules": "v11",
+  "finishReason": "stop",
+  "attempts": 1,
+  "validationRetries": 0
+ },
+ "coaching": "Previous submission missed width and layout tests. General rules: (1) The two thresholds apply to the main container inline size, not the viewport. Container size = viewport width minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile sample and the cap from the desktop sample; test one pixel below and exactly at each threshold. (2) Measure the gutter against the viewport, not against percentages of the parent: a vertical scrollbar costs roughly 15 px, and percentage widths of a containing block are computed without the scrollbar, which makes the container about 15 px wider at every viewport. Build the main width from a viewport-based length such as min(100vw - <gutter>px, <cap>). (3) Set track count, gap and hero padding separately per breakpoint: one column below the first threshold (smaller gap and padding), two columns between the thresholds, three columns with the wider gap above the second. The project grid must contain all three column states as separate steps - never skip the middle two-column state between the thresholds. (4) A featured item spans two tracks only when three tracks exist; its measured width includes the internal grid gap. (5) Size tracks with minmax(0, 1fr) instead of bare 1fr, so grid items can shrink below their min-content width; a bare 1fr lets long unbreakable content widen a track past the container and overflow the page. (6) The middle two-column state belongs to the project grid itself: in the public samples projectTracks goes 1, then 2, then 3 as the container grows, and between the two thresholds the two project cards sit side by side. Declare that step explicitly for the project grid - giving the middle state only to the hero is not enough. (7) Do not add horizontal padding or margin to the project grid: in the one-card-per-row sample cardWidth equals mainWidth, so the grid spans the full inline size of the container. (8) Copy the observed colors exactly: the samples list cardColor and featureColor as exact rgb() values - reuse them verbatim in the stylesheet. The checker compares exact RGB triples, so shifting the hue, adjusting saturation or rounding the values fails even when the color looks almost right. (9) Implement every breakpoint as a container query on the container inline size at the two given thresholds - never as viewport media queries. The container is narrower than the viewport by the gutter, so a viewport breakpoint fires about one gutter late near each threshold: a viewport slightly above the first threshold can still have a container below it. (10) Below the first threshold (in container space) the project grid is exactly one column - the mobile sample shows projectTracks=1 and cardWidth equal to mainWidth. In the one- and two-column states the featured item stays in a single track (there featureWidth equals cardWidth); it spans two tracks only in the three-column state. (11) Derive the gutter arithmetically: gutter = sample viewport width minus sample mainWidth, and the same gutter must come out of every sample that is not capped. Then verify before finishing: plugging each sample width into your main-width formula must reproduce that sample's mainWidth exactly. A wrong gutter shifts every width measurement by the same amount and flips layout states one threshold early or late. (12) Shrinkable tracks alone do not solve long unbreakable words: the markup contains a project name without spaces, and a minmax(0, 1fr) track cannot wrap text - the word stays on one line, spills out of the card box and widens the page, which fails the overflow check at the narrowest viewport. Let card text wrap inside the card width (for example overflow-wrap: anywhere on the cards) and check that at the narrowest sample width no text spills outside the main container. (13) A card state that is true at every container width must be declared on the base rule, outside any breakpoint query: a featured card with a distinct background has that background on its base .card.featured rule, not only inside the query where it spans two tracks. If the featured background exists only inside the wide breakpoint query, every narrower width falls back to the normal card color and the color check fails at all widths. (14) Every element's state change must fire exactly at the threshold where the public observations show it changing. Before finishing, build a table from the samples: for each sample width note the observed hero column count and the observed project column count, then check that your stylesheet produces each observed state at the correct threshold. In particular, if a sample whose container width lies between the two thresholds shows the project grid in a two-column state, the query that gives the project grid two columns must fire at the first threshold - never delay the project grid's change to the second threshold, and never let the project grid jump directly from one column to three. (15) The samples report the focus ring width the page links get under keyboard focus (focusOutline). Keyboard focus styling is part of the design: every interactive element in the markup (links) needs a :focus-visible style that draws an outline of exactly that observed width. The browser default focus ring is thinner than the design value, so relying on the default fails the focus check at every width. Declare the focus style on the base rule outside the breakpoint queries, and never erase the default outline (outline: none) without replacing it with a visible outline of the observed width.",
+ "score": {
+  "points": 13,
+  "total": 130
+ },
+ "gradeOutputHash": "6a605cfe9b5bbe083a1d8cc7c87b2b3d635f1cffe0404a1c4499773154d4d91a",
+ "errorCount": 117,
+ "categories": {
+  "width": 10,
+  "layout": 76,
+  "color": 20,
+  "border": 10,
+  "overflow": 1
+ },
+ "errors": [
+  {
+   "width": 320,
+   "key": "mainWidth",
+   "expected": 225,
+   "actual": 289
+  },
+  {
+   "width": 320,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "normal"
+  },
+  {
+   "width": 320,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "0px"
+  },
+  {
+   "width": 320,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "normal"
+  },
+  {
+   "width": 320,
+   "key": "featureWidth",
+   "expected": 225,
+   "actual": 289
+  },
+  {
+   "width": 320,
+   "key": "cardWidth",
+   "expected": 225,
+   "actual": 289
+  },
+  {
+   "width": 320,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 320,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 320,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 320,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 320,
+   "key": "pageOverflow",
+   "expected": false,
+   "actual": true
+  },
+  {
+   "width": 674,
+   "key": "mainWidth",
+   "expected": 579,
+   "actual": 643
+  },
+  {
+   "width": 674,
+   "key": "heroGap",
+   "expected": "12px",
+   "actual": "normal"
+  },
+  {
+   "width": 674,
+   "key": "heroPadding",
+   "expected": "24px",
+   "actual": "0px"
+  },
+  {
+   "width": 674,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "normal"
+  },
+  {
+   "width": 674,
+   "key": "featureWidth",
+   "expected": 579,
+   "actual": 643
+  },
+  {
+   "width": 674,
+   "key": "cardWidth",
+   "expected": 579,
+   "actual": 643
+  },
+  {
+   "width": 674,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 674,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 674,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 674,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 675,
+   "key": "mainWidth",
+   "expected": 580,
+   "actual": 644
+  },
+  {
+   "width": 675,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 675,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 675,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 675,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 675,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "normal"
+  },
+  {
+   "width": 675,
+   "key": "featureWidth",
+   "expected": 282,
+   "actual": 644
+  },
+  {
+   "width": 675,
+   "key": "cardWidth",
+   "expected": 282,
+   "actual": 644
+  },
+  {
+   "width": 675,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 675,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 675,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 675,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 676,
+   "key": "mainWidth",
+   "expected": 581,
+   "actual": 645
+  },
+  {
+   "width": 676,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 676,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 676,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 676,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 676,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "normal"
+  },
+  {
+   "width": 676,
+   "key": "featureWidth",
+   "expected": 283,
+   "actual": 645
+  },
+  {
+   "width": 676,
+   "key": "cardWidth",
+   "expected": 283,
+   "actual": 645
+  },
+  {
+   "width": 676,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 676,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 676,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 676,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 1014,
+   "key": "mainWidth",
+   "expected": 919,
+   "actual": 983
+  },
+  {
+   "width": 1014,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1014,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1014,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 1014,
+   "key": "projectTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1014,
+   "key": "projectGap",
+   "expected": "16px",
+   "actual": "normal"
+  },
+  {
+   "width": 1014,
+   "key": "featureWidth",
+   "expected": 452,
+   "actual": 983
+  },
+  {
+   "width": 1014,
+   "key": "cardWidth",
+   "expected": 452,
+   "actual": 983
+  },
+  {
+   "width": 1014,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 1014,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1014,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1014,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 1015,
+   "key": "mainWidth",
+   "expected": 920,
+   "actual": 984
+  },
+  {
+   "width": 1015,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1015,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1015,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 1015,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1015,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1015,
+   "key": "featureWidth",
+   "expected": 605,
+   "actual": 984
+  },
+  {
+   "width": 1015,
+   "key": "cardWidth",
+   "expected": 291,
+   "actual": 984
+  },
+  {
+   "width": 1015,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 1015,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1015,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1015,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 1016,
+   "key": "mainWidth",
+   "expected": 921,
+   "actual": 985
+  },
+  {
+   "width": 1016,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1016,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1016,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 1016,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1016,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1016,
+   "key": "featureWidth",
+   "expected": 606,
+   "actual": 985
+  },
+  {
+   "width": 1016,
+   "key": "cardWidth",
+   "expected": 291,
+   "actual": 985
+  },
+  {
+   "width": 1016,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 1016,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1016,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1016,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 1104,
+   "key": "mainWidth",
+   "expected": 1009,
+   "actual": 1073
+  },
+  {
+   "width": 1104,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1104,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1104,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 1104,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1104,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1104,
+   "key": "featureWidth",
+   "expected": 665,
+   "actual": 1073
+  },
+  {
+   "width": 1104,
+   "key": "cardWidth",
+   "expected": 320,
+   "actual": 1073
+  },
+  {
+   "width": 1104,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 1104,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1104,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1104,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 1105,
+   "key": "mainWidth",
+   "expected": 1010,
+   "actual": 1074
+  },
+  {
+   "width": 1105,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1105,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1105,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 1105,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1105,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1105,
+   "key": "featureWidth",
+   "expected": 665,
+   "actual": 1074
+  },
+  {
+   "width": 1105,
+   "key": "cardWidth",
+   "expected": 321,
+   "actual": 1074
+  },
+  {
+   "width": 1105,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 1105,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1105,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1105,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  },
+  {
+   "width": 1440,
+   "key": "mainWidth",
+   "expected": 1010,
+   "actual": 1409
+  },
+  {
+   "width": 1440,
+   "key": "heroTracks",
+   "expected": 2,
+   "actual": 1
+  },
+  {
+   "width": 1440,
+   "key": "heroGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1440,
+   "key": "heroPadding",
+   "expected": "48px",
+   "actual": "0px"
+  },
+  {
+   "width": 1440,
+   "key": "projectTracks",
+   "expected": 3,
+   "actual": 1
+  },
+  {
+   "width": 1440,
+   "key": "projectGap",
+   "expected": "24px",
+   "actual": "normal"
+  },
+  {
+   "width": 1440,
+   "key": "featureWidth",
+   "expected": 665,
+   "actual": 1409
+  },
+  {
+   "width": 1440,
+   "key": "cardWidth",
+   "expected": 321,
+   "actual": 1409
+  },
+  {
+   "width": 1440,
+   "key": "cardRatio",
+   "expected": "4 / 3",
+   "actual": "auto"
+  },
+  {
+   "width": 1440,
+   "key": "featureColor",
+   "expected": "rgb(250, 216, 230)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1440,
+   "key": "cardColor",
+   "expected": "rgb(226, 228, 244)",
+   "actual": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "width": 1440,
+   "key": "focusOutline",
+   "expected": "3px",
+   "actual": "1px"
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+main {
+  box-sizing: border-box;
+  width: min(100vw - 79px, 940px);
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: page;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  background: #f3f1ea;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.hero a {
+  font-family: system-ui, sans-serif;
+  color: #1b3a2b;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  background: rgb(224, 231, 214);
+  color: #22331f;
+  font-family: system-ui, sans-serif;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.card.featured {
+  background: rgb(249, 224, 176);
+}
+
+a:focus-visible {
+  outline: 3px solid #1b3a2b;
+  outline-offset: 3px;
+}
+
+@container page (min-width: 560px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (min-width: 880px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

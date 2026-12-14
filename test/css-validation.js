@@ -60,6 +60,9 @@ const unit = [
   // kolo 348: neuzavřená `(` uvnitř CQ bloku - `{}` vyvážené, `()` ne.
   ['neuzavřená závorka (kolo 348)', validateCss('@container studio (width >= 560px){.projects{grid-template-columns:repeat(2, minmax(0, 1fr)}}'), 1],
   ['vyvážené repeat() uvnitř CQ', validateCss('@container studio (width >= 560px){.projects{grid-template-columns:repeat(2, minmax(0, 1fr))}}'), 0],
+  // kolo 442 (t=1.8 stress): prostý text bez deklarčního bloku - žádná rule.
+  ['not-CSS placeholder (kolo 442)', validateCss('@container style placeholders'), 1],
+  ['CSS jen v komentáři', validateCss('/* nic */'), 1],
 ];
 
 let fail = 0;
@@ -76,4 +79,4 @@ for (const d of knownFailCaught) console.log('  CHYTNUTO (znamé neúspěšné k
 for (const fp of falsePositives) { console.error('  FALSE POSITIVE ' + fp); fail++; }
 if (caught !== Object.keys(mustCatch).length) { console.error('FAIL: some known glitch not caught'); fail++; }
 if (fail) { console.error(`css-validation: FAIL (${fail})`); process.exit(1); }
-console.log('OK css-validation: glitche 205/207/2/348 zachyceny, ostatní submisie čisté, unit kontroly OK');
+console.log(`OK css-validation: glitche ${Object.keys(mustCatch).join('/')} zachyceny, ostatní submisie čisté, unit kontroly OK`);

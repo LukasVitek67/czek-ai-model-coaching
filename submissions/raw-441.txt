@@ -1,0 +1,22 @@
+finish_reason: stop attempts: 1 validationRetries: 0
+
+:root{--gutter:79px;--cap:940px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f6f4ef;color:#1c1a17}
+main{width:min(100vw - 79px, 940px);margin-inline:auto;container-type:inline-size;container-name:page}
+.hero{display:grid;grid-template-columns:1fr;gap:12px;padding:24px;background:#f6f4ef;align-items:center}
+.hero h1{margin:0;font-size:2rem;line-height:1.1;overflow-wrap:anywhere;min-width:0}
+.hero a{display:inline-block;padding:12px 20px;border-radius:999px;background:#1c1a17;color:#f6f4ef;text-decoration:none;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.projects{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;padding:0;border:0}
+.card{background:rgb(224, 231, 214);aspect-ratio:4 / 3;min-width:0;padding:20px;overflow:hidden;display:flex;align-items:flex-end;font-size:1.25rem;font-weight:700;overflow-wrap:anywhere;word-break:break-word}
+.card.featured{background:rgb(249, 224, 176);aspect-ratio:auto;min-height:100%}
+a:focus-visible,.card:focus-visible{outline:3px solid #1c1a17;outline-offset:2px}
+a:focus-visible{outline-width:3px}
+@container page (min-width:560px){
+  .hero{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;padding:48px}
+  .projects{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@container page (min-width:880px){
+  .projects{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .card.featured{grid-column:span 2;aspect-ratio:auto}
+}

@@ -10,6 +10,10 @@
 //       `)` uvnitř @container bloku) - vyvážené `{}` ale nevyvážené `()`; taková deklarace
 //       je neplatná a parser tím zabi následné rules (v kolo 348 to srazilo oba CQ bloky:
 //       101/130, 29 layout chyb; doplněním jediného `)` 130/130).
+//   (d) degenerovaná odpověď bez deklarčního bloku (kolo 442, t=1.8 stress: model vrátí
+//       prostý text `@container style placeholders` místo CSS, 13/130) - `{}` i `()` jsou
+//       sice vyvážené (prázdné), ale bez jediného `{` to není CSS; kontroly (a)-(c)
+//       hledají poškozené CSS, ne absenci CSS, a tady prolétla.
 // Zvrat: pole chyb (prázdné = OK). žÁDNÉ skóre nemění - validaci volá coach.mjs a pri
 // chybe regenerate odpoved (max 1 retry), vysledek se zapise do round JSON.
 const CONTAINER_TAG = 'main'; // kontejner je `<main>` dle markupu fixture (grade.cjs).
@@ -29,6 +33,13 @@ export function validateCss(css) {
     errors.push('truncated start: closing brace before the first opening brace (CSS begins mid-rule)');
   } else if (firstOpen !== -1 && stripped.slice(0, firstOpen).includes(';')) {
     errors.push('truncated start: declarations appear before the first selector');
+  }
+
+  // (d) degenerovaná odpověď bez jediného deklarčního bloku (kolo 442: `@container style
+  //     placeholders` - žádná rule, grader z toho dá odpad; vyvážené prázdné `{}`/`()`
+  //     kontroly (a)-(c) ho nezachytily).
+  if (firstOpen === -1) {
+    errors.push('not CSS: response contains no declaration block `{...}` (degenerate/placeholder output)');
   }
 
   // (b) @container block, jehož selector je kontejner samotny.
