@@ -1,30 +1,24 @@
-iteration: 75
+iteration: 76
 branch: loop/czek-coaching
-commit: 18f2383 — `test(loop): iteration 75 - final stress batch transfer11 t=1.5, rounds 403-410 8/8 perfect 130/130, validator caught+fixed 1 glitch (round 406), suite 9/9`
-unpushed: 2 (f8f00d1, 18f2383; push dělá driver) | working tree: čistý | REPORT.md: bez změny (accepted report patří driverovi)
+commit: 0aa0426 — `feat(loop): iteration 76 - preserve validator-rejected first attempt as raw-N.attemptK.txt`
+unpushed: 1 (0aa0426; push dělá driver, edb3cc7 už je na originu) | working tree: čistý | REPORT.md: bez změny (accepted report patří driverovi)
 
-## Splněný bod judge 74 (bod 1: finální stress batch na transfer11 při t=1.5)
-Transfer11 (gutter 80/ef. 95, prahy 580/920, cap 1010 = T2+90) běžel dosud jen při t=0.2/0.7 (kola 401/402). Iterace 75 provedla 8 živých kol 403–410 při t=1.5, pravidla v11, maxTokens 8192, lokální Strata qwen4-35b-a3b-ud-iq4_xs (žádná externí API, žádné změny skriptů — čistě měření).
+## Splněné body judge 75
+- **Bod 2 (hlavní):** open item iterace 75 vyřízený — první (validátorom chybený) pokus se už ztrácí přepsáním regenerace. `generateWithRetry` v coach.mjs vrací pole `rejected` (validací chycené odpovědi) a `main()` je ukládá jako `raw-<kolo>.attempt<k>.txt` s hlavičkou `finish_reason + validation_problems`. Scan čísel kol (`^raw-\d+\.txt$`) attempt soubory ignoruje, takže round numbering ani stávající testy se nemění.
+- **Bod 1:** rozpor BEST.md best-round oficiálně urovnán v NOTES — repo BEST.md (auto-refresh) pro transfer11 uvádí best = **kolo 410** (tie-break novější, řádky 241/243), report iterace 75 „406“ byl nepřesný detail, ne fabrikovaný výsledek.
 
 ## Měření před → po
-- Batch: **8/8 perfect 130/130**; gradeOutputHash 6426ea60… == baseline ve všech 8 JSON; errorCount 0; kategorie {} ; finishReason=stop ve všech.
-- Nový data point: kolo **406** — attempts=2, validationRetries=1; validátor (iterace 21) při t=1.5 poprvé ve stress batchích reálně chytil glitch na prvním pokusu a nechal regenerovat → finální submise 130/130 (1 pokus z 8 = 12,5 %; iterace 67/68 měly všechny stop/1/0vr). Glitch prvního pokusu není samostatně dochován (raw-406 přepsán) → open item.
-- Sledované módy: „featured aspect-ratio: auto" **0×/8** (grep v submisích prázdný; kumulativně transfer10 zůstává 1×/6 — prah pro klauzulu ≥2/6 nedosažen), 2-track 0×, focusOutline 0×, paren 0× — **žádný nový failure mód**.
-- Kumulativně transfer11 (v11): **10/10 perfect** přes tři teploty (t=0.7: 401, t=0.2: 402, t=1.5: 403–410); miss-rate 0 %, horní mez při 0/8 ~37,5 % (rule of three, slabé n — korelát).
-- Skóre benchmarku: strop **130/130 od iterace 32 nezměněn** (před i po).
-- BEST.md auto-refresh: transfer11 best = kolo 406 (tie-break novější).
+- **Před:** kolo 406 (iterace 75) — validátor při t=1.5 chytil glitch prvního pokusu (attempts=2, vr=1), finální submise 130/130, ale raw prvního pokusu byl přepsán → glitch data nenávratně ztracena.
+- **Po:** nový offline test `test/attempt1-preservation.js` (stub callModel, **0 volání Strata, 0 živých kol**): **4/4 scénářů OK** — (1) glitch+regenerace: rejected=1, text rejectu == první odpověď, vr=1, attempts=2; (2) platna od prvního: rejected=0; (3) obě neplatné: retry cap, rejected=1; (4) writeAttemptFiles zapíše `raw-406.attempt1.txt` s hlavičkou a scan regex attempt soubor ignoruje / `raw-406.txt` dál čte.
+- **Regrese:** suite **10/10 exit 0** (dřív 9/9; +attempt1-preservation): smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability. CLI guard beze změny: `--help` exit 0, neznámý flag exit 2, `--dry-run` OK.
+- Skóre benchmarku: strop **130/130 od iterace 32 nezměněn** (pred i po; žádná新的 geometrie dle judge 74).
 
-## Testy (suite 9/9, exit 0)
-- smoke: **325 round records** (dříve 317, +8), css validace **320 submisí clean** (+8), glitche 4/4 zachyceny, 0 FP, fixture coverage **12/12** (transfer11=410), known-failures 239/258/284/359 OK, fixtury 130/130
-- PASS: smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability
-
-## Změny v repozitáři (commit 18f2383, 26 souborů, +1305/−20)
-- 8× round-403..410.json (cache docs/research), 8× submissions/round-*.css + raw-*.txt, BEST.md (auto-refresh), evidence docs/research/loop-czek-coaching/iteration-75-transfer11-stress.txt
-- Žádná změna skriptů; secret-scan nových souborů čistý; klíče nespotřebovány (private/keys.json nečteno)
+## Změny v repozitáři (commit 0aa0426, 4 soubory, +138/−6)
+- coach.mjs (+33/−6: rejected + writeAttemptFiles + export/isMain guard), test/core-tests.json (9→10), test/attempt1-preservation.js, evidence docs/research/loop-czek-coaching/iteration-76-attempt1-preservation.txt
+- Secret-scan nových/změněných souborů čistý; klíče nespotřebovány (private/keys.json nečteno); externí API: 0.
 
 ## Stav a open items
-- Loop je dle judge 74 **formálně uzavírán**: score strop 130/130, generalizace dokázána na 12 fixturách; další nové fixture geometrie se už nepridávají (judge 74 bod 1) — další iterace by měly zůstat v údržbovém režimu (monitoring jen při incidentu, jinak idle).
-- Open (mimo pravomoc smyčky): push f8f00d1 + 18f2383 a accepted report (driver); driver-side patch report-before.md v iterateWork a objemový cap ~120 kB na diff.txt (eskalováno dříve); formální stop/PR rozhoduje uživatel.
-- Open drobnost: raw prvního (validátorom chybeného) pokusu kola 406 není dochován — coach.mjs ho přepíše regenerací; případně zachovávat jako raw-406.attempt1.
-- Živá kola tato iterace: 8; externí API: 0.
-<<<
+- Loop zůstává v **údržbovém režimu** dle judge 74/75: score strop 130/130, generalizace dokázána na 12 fixturách, nové fixture geometrie se nepridávají; další iterace jen monitoring při incidentu, jinak idle.
+- Open drobnost vyřízena touto iterací (raw attempt preservation); **raw prvního pokusu kola 406 zůstává ztracen** (data před opravou) — oprava platí od dalších kol s validačním retry.
+- Open (mimo pravomoc smyčky): push 0aa0426 a accepted report (driver); driver-side patch report-before.md v iterateWork a objemový cap ~120 kB na diff.txt (eskalováno dříve); formální stop/PR rozhoduje uživatel.
+- Živá kola tato iterace: 0; externí API: 0.
