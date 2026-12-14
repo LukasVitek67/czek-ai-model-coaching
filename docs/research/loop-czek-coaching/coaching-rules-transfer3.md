@@ -224,3 +224,18 @@ proto v6/v7 měříme na normal (kde failure modes vznikají) + regrese na trans
 - Smoke OK (160 round records), grep diffu na klíče prázdný (jen `maxTokens`), commit 530fef6.
 - Otevřené: pravidlo (12) cílené na glitche (container query jen na potomky; validace useklého začátku CSS),
   fixture-variant coverage v smoke jedním příkazem, fallback graderu na timeout/signal.
+
+## Iterace 21 – statická validace CSS namísto pravidla (12)
+
+Glitche z iterace 18 (kolo 205 useklý začátek CSS, kolo 207 `@container studio { main {} }`) řeší
+tentokrát nicht prompt, ale deterministická validace odpoled: `cssvalidate.mjs` detekuje (a) `}`
+dřív než první `{` nebo deklarace před prvním selektorem (useklý začátek) a (b) selektor `main`
+uvnitř `@container` bloku (CQ platí jen pro potomky kontejneru). `coach.mjs` po vygenerování
+validuje a při chybě regenerate odpoved od začátku (max 1 retry); round JSON zaznamenává
+`settings.validationRetries`/`validationErrors`.
+
+Měření (`node test/css-validation.js`): 2/2 známých glitchů zachyceno, 0 falešných poplachů na
+159 raw submisí (jediné další flagy = známé neúspěšné kolo 96 s prázdnou odpovědí), 5/5 unit
+kontrol. Sanity kola 245 (normal) a 246 (transfer3), t=0.2, pravidlo v7: obě 130/130,
+validationRetries=0, finish=stop. Pravidlová verze (12) v COACH_RULES tedy není potřeba –
+validátor zachytí oba glitche spolehlivěji než coachingová věta.
