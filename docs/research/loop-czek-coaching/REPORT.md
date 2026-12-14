@@ -1,6 +1,30 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 36)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 37)
 
-## Co se v této iteraci změnilo (iterace 36)
+## Co se v této iteraci změnilo (iterace 37)
+1. **Evidence parity pro iteraci 36 (focus judge 36, bod 2):** nový
+   `docs/research/loop-czek-coaching/iteration-36-smoke-validation.txt` – iterace 36 nestihla
+   zapsat verbatim výstup smoke (parity s iterací 35 chyběla). Soubor vznikl **re-runem
+   `node test/smoke.js` na commitu `bcb7552`** (obsahuje commit iterace 36 `8e1ddcb`):
+   - smoke PASS: 249 round records, css validace **245 submisí clean, glitche 2/2 zachyceny, 0 FP**,
+     fixture coverage **7/7** (normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283
+     transfer5=327 transfer6=333), known-failures **239 (129/130 pageOverflow@320), 258 (120/130
+     10x featureColor), 284 (121/130 chybí 2-track stav)** reprodukovány, clause13 fixture 130/130,
+     two-track fixture 130/130.
+   - `node test/smoke-negative.js` PASS 3/3 scénářů.
+   - Navíc v iteraci 37 ověřeno: `fixtureHash` v `evidence-transfer6.json`
+     (`a83c2b5ae04f…`) se rovná `sha256` stávajícího `grade.cjs` → evidence je synchronní s kódem.
+   - Kola 328–333 přímo z round JSON: všechna transfer6, 130/130, finish=stop, attempts=1,
+     validationRetries=0, errorCount=0, pravidla v10 (t=0.7 ×4, t=0.2 ×2) – tvrzení iterace 36
+     potvrzena nezávislým během.
+2. **Bez změny kódu pravidel ani benchmarku** – čistě měřicí/evidence iterace. Skóre se nemění
+   (loop je formálně uzavřen od iterace 32); přínos je verifikovatelnost: reviewer má v docs/research
+   verbatim čísla iterace 36 bez spouštění Electrona (results/ je v .gitignore).
+3. **Stav worktree:** commit `efda7df` (`docs(loop): add iteration-36 smoke validation evidence for
+   reviewers`) na `loop/czek-coaching`, strom čistý (1 commit před origin, push dělá driver).
+   Diff bez klíčů (jen textový evidence soubor; skenováno).
+4. **NOTES.md** sloučen do iterace 36–37 (118 řádků, pod limitem 120).
+
+## Co se změnilo v iteraci 36 (předchozí report)
 1. **Nový fixture „6" transfer6 (focus judge 35, bod 1 – nový těžký preset místo dalšího vzorkování):**
    cap splývá přesně s druhým prahem (`cap == T2 == 880` v container prostoru, prahy 620/880, gutter
    56+15=71). Přechod 2→3 tracků tak nastává přesně na hraně capu: viewport 950 (container 879) jsou
@@ -18,20 +42,15 @@
    540→620, 840→880, barvy), `coach.mjs` (preset + prahy varianty 6), `test/smoke.js` (coverage
    7/7, transfer6 kryt perfect submisí 328–333), `test/smoke-negative.js` (+transfer6 stub), repo
    `BEST.md` (sekce preset: transfer6 – nejlepší CSS kolo 333, 130/130, neupravená odpověď modelu).
-4. **Testy:** `node test/smoke.js` PASS – 249 round records, coverage **7/7** (normal=277 transfer=278
-   transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333), validace 245 submisí clean,
-   glitche 2/2 zachyceny, 0 FP; known-failures 239 (129/130), 258 (120/130), 284 (121/130)
+4. **Testy:** `node test/smoke.js` PASS – 249 round records, coverage **7/7**, validace 245 submisí
+   clean, glitche 2/2 zachyceny, 0 FP; known-failures 239 (129/130), 258 (120/130), 284 (121/130)
    reprodukovány, clause13 fixture 130/130, two-track fixture 130/130; `node test/smoke-negative.js`
-   PASS 3/3. (Čísla dle commitu 8e1ddcb a NOTES – worker je změřil před commitem.)
+   PASS 3/3.
 5. **Stav worktree:** commit `8e1ddcb` (`test(loop): add transfer6 fixture (cap == T2 edge geometry)
-   - 6/6 perfect live rounds, smoke coverage 7/7`) na `loop/czek-coaching`, strom čistý (1 commit
-   před origin, push dělá driver). Diff bez klíčů (skenováno, jediné hody je `maxTokens` v nastavení
-   kol); žádná změna skriptů pravidel ani benchmarku – jen fixture + testy + evidence.
-6. **Poznámka:** iterace 36 nestihla zapsat report (BEST.md v loops/ zůstal na iteraci 35); NOTES.md
-   iteraci 36 už obsahuje. Evidence pro reviewery jsou `evidence-transfer6.json`, round JSON 328–333
-   a commit message (samostatný `iteration-36-smoke-validation.txt` jako v iteraci 35 chybí).
+   - 6/6 perfect live rounds, smoke coverage 7/7`) na `loop/czek-coaching`; žádná změna skriptů
+   pravidel ani benchmarku – jen fixture + testy + evidence.
 
-## Co se změnilo v iteraci 35 (předchozí report)
+## Co se změnilo v iteraci 35
 1. **Deterministický fixture reprodukcce módu kola 284 jako aktivní test (focus judge 34, bod 2):**
    nový `test/fixtures/round-284-two-track-fix.css` = `submissions/round-284.css` + jediný diff – přidán
    chybějící střední 2-track stav `.projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }`
@@ -90,27 +109,26 @@
 | 33 | transfer5 + transfer3 (regrese) | v10 (+14) | 0.2/0.7/1.2 | transfer5 12/12 perfect, průměr 130,00 (před: v9 9/10); transfer3 2/2; transfer5 celkem 21/22 |
 | 34 | transfer5 (repetition – glitch rate) | v10 | 0.7 | 20/20 perfect, průměr 130,00; v10 transfer5 celkem 32/32, horní mez miss rate ~9,4 % |
 | 35 | transfer5 – deterministický fixture módu 284 | v10 (beze změny) | – | fixture 121 → 130/130; aktivní kontrola v smoke; evidence pro reviewery |
-| **36 (tato iterace)** | **transfer6 (nový – cap == T2 == 880, hrana capu = přechod 2→3)** | **v10** | **0.7 ×4, 0.2 ×2** | **reference + codex 130/130; 6/6 live perfect, průměr 130,00; smoke coverage 7/7, 249 rec** |
+| 36 | transfer6 (nový – cap == T2 == 880, hrana capu = přechod 2→3) | v10 | 0.7 ×4, 0.2 ×2 | reference + codex 130/130; 6/6 live perfect, průměr 130,00; smoke coverage 7/7, 249 rec |
+| **37 (tato iterace)** | **transfer6 – evidence parity (bez změny pravidel)** | **v10 (beze změny)** | – | **re-run smoke na bcb7552 PASS: 249 rec, 7/7, 245 clean/2-2/0 FP, known-failures 239/258/284, fixtury 130/130, negative 3/3; fixtureHash == sha256(grade.cjs)** |
 
 ## Commits
-`8e1ddcb` (test(loop): add transfer6 fixture (cap == T2 edge geometry) - 6/6 perfect live rounds,
-smoke coverage 7/7) na `loop/czek-coaching` – lokální, push dělá driver; dříve `1230b69`,
-`ce94fa7`, `44d0ab9`, `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `b87d20e`, `83c6f0a`,
-`12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`),
-`95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`,
-`990c9e9`, `6bc3d6a`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
+`efda7df` (docs(loop): add iteration-36 smoke validation evidence for reviewers) na
+`loop/czek-coaching` – lokální, push dělá driver; dříve `8e1ddcb`, `1230b69`, `ce94fa7`, `44d0ab9`,
+`ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `b87d20e`, `83c6f0a`, `12acf90`, `82aff1d`,
+`594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`,
+`1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`,
+`4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je OTVŘENÉ příště
-- Loop zůstává formálně uzavřen (iterace 32); iterace 36 splnila judge 35 bod 1: nový těžký preset
-  transfer6 (cap splývá s druhým prahem) místo dalšího vzorkování – 6/6 perfect, žádný nový failure
-  mód, coverage smoke 7/7. Prostor edge geometrií je agora pokryt (transfer4 úzké pásmo, transfer5
-  12px pásmo, transfer6 cap == T2), další novely (preset 7+) mají mizivou přidanou hodnotu.
-- zbývá jen: (a) formální ukončení (`strata-loop stop czek-coaching`), nebo (b) root-cause nového
-  živého glitche, pokud driver najde jiný mód; další vzorkování transfer5/transfer6 nedoporucuji.
+- Loop zůstává formálně uzavřen (iterace 32); judge 36 bod 2 (evidence parity) je touto iterací
+  splněn – chybějící `iteration-36-smoke-validation.txt` existuje a obsahuje re-runem ověřená
+  čísla. Prostor edge geometrií je pokryt (transfer4 úzké pásmo, transfer5 12px pásmo,
+  transfer6 cap == T2), další novely (preset 7+) mají mizivou přidanou hodnotu.
+- zbývá jen: (a) formální ukončení (`strata-loop stop czek-coaching` – decision drivera/uživatele),
+  nebo (b) root-cause nového živého glitche, pokud driver najde jiný mód; další vzorkování
+  transfer5/transfer6 nedoporucuji (řekl i judge 36).
 - Known-failure kontroly 239/258/284 a fixtury clause13 + two-track zůstávají v smoke.
-- Drobnost: chybí `iteration-36-smoke-validation.txt` (evidence pro reviewery jsou
-  `evidence-transfer6.json` + round JSON 328–333 + commit message); doplnit jen pokud judge trvá
-  na formátu iterace 35.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless);
 testy vyžadující Windows se v repozitáři nejsou.
