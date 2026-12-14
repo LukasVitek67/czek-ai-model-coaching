@@ -1,0 +1,45 @@
+Iterace 36 - evidence smoke/validace pro reviewery (focus judge 36, bod 2 - parity s iterací 35).
+Soubor vytvořen v iteraci 37 (2026-12-14) přegrádkovacím během na commitu bcb7552, který obsahuje
+commit iterace 36 8e1ddcb (fixture transfer6). Strom v době běhu: loop/czek-coaching, čistý.
+Poznámka: results/ je v .gitignore, takže tento soubor je pro reviewery verifikovatelný bez spouštění Electrona.
+
+## Průběh příkazů
+1) node test/smoke.js  -> PASS (výstup níže, exit 0)
+2) node test/smoke-negative.js -> PASS 3/3 scénářů (exit 0)
+
+## Výstup node test/smoke.js (verbatim, 1 řádek)
+OK smoke: 390,750,1280 | round records OK (249) | css validace: 245 submisí clean, glitche 2/2 zachyceny, 0 FP | fixture coverage 7/7: normal=277 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333 | known-failure round 239: 129/130 pageOverflow@320 | known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130 | known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130
+
+## Výstup node test/smoke-negative.js (verbatim, tail)
+PASS pozitive kontrola (pravý validátor + stub 130/130): exit 0, zpráva obsahuje "OK smoke"
+PASS regrese validátoru (validateCss vrací [], glitche 205/207 nechybí): exit 1, zpráva obsahuje "css validace"
+PASS regrese fixture coverage (stub hlásí 129/130): exit 1, zpráva obsahuje "fixture coverage"
+OK smoke-negative: 3/3 scénářů - smoke genuine spadne na regresi validátoru i coverage
+
+## Čísla (ověřeno v běhu iterace 37)
+- Round records v cache (docs/research/loop-czek-coaching/round-*.json): 249 (z toho transfer6: 328-333).
+- CSS validace (cssvalidate.mjs): 245 submisí clean (0 false positive), glitche 2/2 zachyceny
+  (kolo 205 useklý začátek, kolo 207 CQ na kontejner main).
+- Fixture coverage 7/7 presetů; nejlepší submise každého presetu přegrádována graderem (Electron
+  headless, --ozone-platform=headless), všechna 130/130.
+- Known-failure kontroly (přegrádovány v běhu smoke):
+  - round 239 (transfer3): 129/130, jediná chyba pageOverflow@320 (chybí overflow-wrap na .card).
+  - round 258 (transfer3): 120/130, 10x featureColor (chybí bazová .card.featured barva mimo query).
+  - round 284 (transfer5): 121/130, 9 chyb na šířkách 841/842/852 (projectTracks/featureWidth/cardWidth).
+- Fixtury: test/fixtures/round-258-clause13-fix.css -> 130/130;
+  test/fixtures/round-284-two-track-fix.css -> 130/130 (aktivní regresní kontroly obou módu).
+
+## Transfer6 (iterace 36, commit 8e1ddcb)
+- Geometrie: cap == T2 == 880 v container prostoru, prahy 620/880, gutter 56+15=71; přechod
+  2->3 tracků nastává přesně na hraně capu (viewport 950 = 2 traky, 951 = 3 traky).
+- Evidence fixture: docs/research/loop-czek-coaching/evidence-transfer6.json,
+  fixtureHash a83c2b5ae04f… - v iteraci 37 ověřeno, že se rovná sha256 stávajícího grade.cjs
+  (a83c2b5ae04f…), tj. evidence je synchronní s kódem fixture.
+- Live kola (round-328..333.json, pravidla v10, finish=stop, attempts=1, validationRetries=0,
+  errorCount=0, přímo z JSON): t=0.7 ×4 (328-331), t=0.2 ×2 (332-333) = 6/6 perfect,
+  všechna 130/130, průměr 130,00. Žádný nový failure mód na této geometrii.
+- Reference CSS a codex baseline na transfer6: 130/130 (měřeno v iteraci 36, viz BEST.mditerace 36).
+
+## Závěr
+Iterace 36 tvrzení (6/6 perfect transfer6, coverage 7/7, known-failures reprodukovatelné) jsou
+tímto během nezávisle opakována na aktuálním stromu; čísla reportu iterace 36 souhlasí.
