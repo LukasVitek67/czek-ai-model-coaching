@@ -1,0 +1,96 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #14312a;
+  background: #f7f5f0;
+}
+
+main {
+  container-name: main;
+  container-type: inline-size;
+  width: min(100vw - 71px, 1000px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.hero a {
+  justify-self: start;
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #14312a;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero a:focus,
+.hero a:focus-visible {
+  outline: 3px solid #0b6b5a;
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-block-start: 24px;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgb(208, 232, 222);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured {
+  background: rgb(252, 220, 180);
+}
+
+@container main (min-width: 520px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container main (min-width: 980px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

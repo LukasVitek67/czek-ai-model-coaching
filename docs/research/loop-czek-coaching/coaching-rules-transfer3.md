@@ -112,6 +112,18 @@ Výsledek (preset transfer, CZEK_COURSE_TRANSFER=1):
 - Všech 7 kol: finish=stop, attempts=1, 0 chyb, stejný hlášený model; CSS používá container queries
   na `main` se třemi stavy pro obě mřížky.
 
-Poznámka: v5 se měřila jen tam, kde má co překonat (transfer, baseline 108,8). Na transfer3 už v4
-dávalo 18/18 perfect, takže v5 tam nemůže přidat; přínos na lehčích fixturech (normal/transfer2,
-baseline 130) není od šumu oddelititelný.
+## Iterace 16 – potvrzení stability v5 (větší vzorek + regression check na transfer3)
+
+Navazuje na open focus iterace 15 (zvětšit vzorek v5, ověřit regressi tam, kde v4 dávalo 130):
+- **transfer t=0.2, kola 155–160 (dalších 6):** 130 ×6 → celkem **10/10 perfect, průměr 130,00**
+  (kola 148–151 + 155–160).
+- **transfer t=0.7, kola 161–167 (dalších 7):** 130 ×7 → celkem **10/10 perfect, průměr 130,00**
+  (kola 152–154 + 161–167).
+- **transfer3 t=0.2 regression check, kola 168–170 (3 kola):** 130 ×3 → v5 tu nic nepokazila
+  (v4 tam mělo 18/18 perfect; baseline 130, přínos od šumu nelze oddělit, ale regrese také 0).
+- Všech 16 nových kol: finish=stop, attempts=1, 0 chyb, stejný hlášený model.
+
+Závěr: v5 drží 130/130 ve 20/20 kolech na transferu (t=0.2 i 0.7) – 7/7 z iterace 15 se potvrdilo
+jako stabilita, ne štěstí; cílené failure modes (padding projects, middle stav) se neobjevily ani
+jednou. Na transfer3 je v5 bezztrátová (3/3). Na normal/transfer2 (baseline 130) zůstává
+neověřená – tam přínos od šumu nejde oddělit.

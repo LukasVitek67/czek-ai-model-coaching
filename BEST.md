@@ -125,32 +125,34 @@ main {
 
 ## preset: transfer
 
-- Skóre: **130/130** (kolo 154, 2026-12-14)
+- Skóre: **130/130** (kolo 167, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-154.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-167.css` (neupravená odpověď modelu)
 
 ```css
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --gutter: 71px;
+  --cap: 1180px;
+  --ink: #17181c;
+  --feature-bg: rgb(244, 211, 224);
+  --card-bg: rgb(216, 226, 249);
+  --ring: #2b2f77;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  min-height: 100%;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #1b1b22;
-  background: #fdfcfa;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.5;
 }
 
 main {
-  width: min(100vw - 71px, 1180px);
+  width: max(0px, min(100vw - var(--gutter), var(--cap)));
   margin-inline: auto;
   container-name: page;
   container-type: inline-size;
@@ -162,16 +164,12 @@ main {
   gap: 12px;
   padding: 24px;
   align-items: center;
-  justify-items: start;
-  background: #ffffff;
-  border: 1px solid #e6e2dc;
-  border-radius: 16px;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
-  line-height: 1.1;
+  font-size: 2rem;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -179,17 +177,21 @@ main {
 .hero a {
   justify-self: start;
   display: inline-block;
-  padding: 10px 18px;
+  max-width: 100%;
+  padding: 12px 20px;
   border-radius: 999px;
-  background: #1b1b22;
-  color: #ffffff;
+  background: var(--feature-bg);
+  color: var(--ink);
   font-weight: 600;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
+
+.hero a:hover { background: #efc7d8; }
 
 .hero a:focus,
 .hero a:focus-visible {
-  outline: 3px solid #8a2f5c;
+  outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
 
@@ -199,26 +201,21 @@ main {
   gap: 16px;
   margin: 0;
   padding: 0;
-  margin-block-start: 16px;
 }
 
 .card {
   min-width: 0;
   aspect-ratio: 4 / 3;
+  padding: 24px;
   display: grid;
-  place-items: center;
-  padding: 16px;
+  align-content: end;
   border-radius: 14px;
-  background: rgb(216, 226, 249);
+  background: var(--card-bg);
   font-weight: 600;
-  text-align: center;
   overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
-.card.featured {
-  background: rgb(244, 211, 224);
-}
+.card.featured { background: var(--feature-bg); }
 
 @container page (min-width: 600px) {
   .hero {
@@ -227,13 +224,10 @@ main {
     padding: 48px;
   }
 
-  .hero a {
-    justify-self: end;
-  }
+  .hero a { justify-self: end; }
 
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
   }
 }
 
@@ -243,9 +237,7 @@ main {
     gap: 24px;
   }
 
-  .card.featured {
-    grid-column: span 2;
-  }
+  .card.featured { grid-column: span 2; }
 }
 ```
 
@@ -392,33 +384,28 @@ main {
 
 ## preset: transfer3
 
-- Skóre: **130/130** (kolo 129, 2026-12-14)
+- Skóre: **130/130** (kolo 170, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-129.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-170.css` (neupravená odpověď modelu)
 
 ```css
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #14231f;
-  background: #f7f5f0;
+  padding: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.5;
+  color: #16241f;
+  background: #fbfaf7;
 }
 
 main {
-  container-type: inline-size;
   container-name: page;
-  width: min(100vw - 71px, 1000px);
+  container-type: inline-size;
+  width: max(0px, min(100vw - 71px, 1000px));
   margin-inline: auto;
 }
 
@@ -428,14 +415,13 @@ main {
   gap: 12px;
   padding: 24px;
   align-items: center;
-  background: #ffffff;
-  border-radius: 16px;
-  margin-block: 24px;
+  background: #eaf1ed;
+  border-radius: 18px;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 6cqi, 3rem);
+  font-size: clamp(1.6rem, 7cqw, 2.75rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -446,15 +432,16 @@ main {
   display: inline-block;
   padding: 12px 20px;
   border-radius: 999px;
-  background: #14231f;
-  color: #ffffff;
-  text-decoration: none;
+  background: #16241f;
+  color: #fbfaf7;
   font-weight: 600;
+  text-decoration: none;
 }
 
-.hero a:focus,
+.hero a:hover { background: #2c463c; }
+
 .hero a:focus-visible {
-  outline: 3px solid #0f6b52;
+  outline: 3px solid #16241f;
   outline-offset: 3px;
 }
 
@@ -462,17 +449,19 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding-bottom: 48px;
+  margin-top: 24px;
 }
 
 .card {
   min-width: 0;
   aspect-ratio: 4 / 3;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 16px;
   border-radius: 14px;
   background: rgb(208, 232, 222);
+  color: #16241f;
   font-weight: 600;
   text-align: center;
   overflow-wrap: anywhere;
@@ -488,10 +477,6 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
-  }
-
-  .hero a {
-    justify-self: end;
   }
 
   .projects {
