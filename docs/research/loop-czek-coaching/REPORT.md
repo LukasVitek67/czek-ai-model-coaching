@@ -1,22 +1,18 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 55)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 56)
 
-## Co se v této iteraci změnilo (iterace 55)
-1. **Hover/active measurement capability – open item judge 54 bod 3 splněn.**
-   - **Survey:** grader (grade.cjs) má 13 assertion a žádná neměří `:hover`/`:active`; referenční CSS (grade.cjs r. 8–26) obsahuje jen transition + prefers-reduced-motion, žádné hover/active pravidlo. Závěr: **gap je designový** (fixture markup + veřejná pozorování stav nezavery, model ho nevidí), nikoliv slepá skříň (tu řešily iterace 51/54).
-   - **Přitom ale audit iterace 52 poznamenal:** kdyby fixture hover/active zavery, stávající `observe()` (programový focus(), žádná CDP myš) stav `:hover`/`:active` spustit nedokáže – stejný pattern jako focusOutline v iteraci 51. Ošetřující mechanismus proto test ověřuje: CDP myš (Input.dispatchMouseEvent) stavy fakt spustí a změř.
-2. **Nový test `test/hover-capability.js`, začleněn do `test/core-tests.json` (8 → 9 testů).** Jeden Electron okno (show:false, ozone headless), iframe 400×300 s `<button>` a pravidly `button:hover{outline:9px solid rgb(0,76,110)}`, `button:active{outline-color:rgb(255,0,0)}`.
-   - **Naměřené fáze (Electron 43.8.7, Linux headless):** sanity viewport [900, 673]; bez vstupu outlineWidth **0px** (negative control); CDP mouseMoved → **9px, rgb(0, 76, 110)** (:hover měřitelný); mousePressed → **rgb(255, 0, 0)** (:active měřitelný); mouseReleased → zpět **rgb(0, 76, 110)** (stav se vrací). EXIT 0, **stabilní 6/6 po sobe jdoucích behů**, žádný flaky.
-   - **Findings pro budoucí fixture se hover stavem:**
-     A) Programový `:hover`/`:active` NELZE vyvolat – negative control dokazuje, že bez CDP myši zůstane outline 0px (assertion bez CDP myši by byla slepá skříň, stejný pattern jako iterace 51).
-     B) **Skryté okno (show:false) má v ozone headless viewport 1×1** – CDP myš nad obsahem nemíří (žádný mousemove listener, žádné `:hover`). První run testu na tom spadl; fix: `win.setSize()` i při show:false (900×700 → viewport [900, 673]), show() není třeba. POZOR: `observe()` v grade.cjs taktéž běží ve skrytém okně – interakce závislé na hit-testu by Potřebovaly setSize ověřit. (Tab keydown funguje i 1×1 – focus se hit-testu nedotýká, proto iterace 51 bez этого fixu prosla.)
-     C) **Klik na `<a href="#x">` v srcdoc iframe naviguje na prázdný dokument** (frame existuje, ale bez content – „no anchor"); první verze fixture s `<a>` selhala v fázi released 6/6 behů. Fix: fixture používá `<button>` (activation bez navigace).
-     D) Občasné „Script failed to execute" z rendereru (~1/4 běhů, root cause neznámý, po změně fixture se neobjevil) – test má proto runJs retry 3× + in-page diagnostiku; reálná chyba (ramek chybí) po 3 pokusech FAIL.
-   - **Negativní kontrola testu:** poškozená kopie bez CDP mouseMoved → EXIT 1 s „AssertionError: CDP mouseMoved musi spustit :hover (9px)" – test skutečně odhalí rozbitou CDP myš path, není tautologie.
-3. **Suite po změně 9/9 exit 0** (dřív 8/8): smoke (251 rec, coverage 7/7 normal=335 transfer=278 transfer2=279 transfer3=307 transfer4=283 transfer5=327 transfer6=333, known-fail 239=129/130 pageOverflow@320 / 258=120/130 10× featureColor / 284=121/130 2-track, fixtury clause13/two-track 130/130 + mutace 2px→120/130 10×, css validace 247 clean, glitche 2/2, 0 FP), smoke-negative 3/3, grader-fallback 3/3, css-validation, evidence-cache 7/7, prompt-hygiene 7/7, coach-cli PASS, mutation-audit PASS (13/13), hover-capability PASS. **Čísla identická s iterací 54.**
-4. **Dopad na skóre: ŽÁDNÝ** – živá kola tato iterace negenerovala (jen lokální grader/Electron), grade.cjs nedotčen (fixtureHash `6c051481…` platí), **benchmark je od iterace 32 uzavřen na 130/130.**
-5. **Stav:** commit `e477aef` (`test(loop): hover/active measurement capability test via CDP mouse, wire into core-tests (8->9)`) na `loop/czek-coaching`, strom čistý, **1 unpushed commit** (push dělá driver; driver mezitím pushnul `c49329e` = accept iterace 54). Změny: +test/hover-capability.js (149 ř.), core-tests.json 8→9, evidence `docs/research/loop-czek-coaching/iteration-55-hover-capability.txt` (68 ř.). Secret scan diffu čistý. NOTES kompletní po iteraci 55 (119 ř.).
+## Co se v této iteraci změnilo (iterace 56)
+1. **Forensika flaky „Script failed to execute" (finding D z iterace 55; judge 55 bod 3) – prozkoumáno, root cause lokalizován.**
+   - **Současná `<button>` fixture (test/hover-capability.js): 60/60 exit 0** (20 sekvenčních běhů + 40 běhů při 4× paralelní zátěži), **0×** „Script failed to execute", 0× in-page chyba → test je za současných podmínek stabilní, flaky se nepotvrdil.
+   - **Kontrolovaný experiment:** identický test, jediná změna fixture – `<button>` nahrazen `<a href="#x">` (reprodukce fixture z iterace 55 před fixem findingu C): **25/30 FAIL (83 %)**, všechny konzistentně ve fázi measure#4 (released, po CDP mouseReleased) s diagnostikou `{"error":"no anchor","hasFrame":true,"docState":"complete"}` → iframe má dokument „complete", ale je **prázdný**: klik na `<a href>` v srcdoc iframe (Electron 43.8.7, ozone headless) commitne nový prázdný dokument místo same-document fragment navigace; úspěšnost kliku je timing-závislá → flaky chování (iterace 55: 6/6 ve released fázi, tady 83 %).
+   - **Přímý zachyt „Script failed to execute": 0/90 běhů** (60 button + 30 anchor). Root-cause hypotéza (reprodukcí nepotvrzena): **závod mezi navigation commitem iframe (klik na `<a>`) a executeJavaScript** – context/document swap rendereru občas selže executeJavaScript. Konsistentní s pozorováním iterace 55: chyba jen v éře `<a>` fixture (~1/4 běhů), s `<button>` (žádná navigace) zmizela. Retry wrapper (3× × 150 ms) v testu zůstává safety net.
+   - **Závěr: finding D je fixturou daný; `<button>` fixture jej eliminuje. Žádná změna kódu není potřeba, test zůstává.** Doporučení do budoucna: v srcdoc fixturách nepoužívat `<a href>`; při navigaci měřit až po navigation settle.
+2. **TMPDIR ověření (druhá půlka judge 55 bod 3):** `TMPDIR=<writable>` → exit 0 (použije TMPDIR); `TMPDIR=/dev/null` → exit 0 přes fallback `.tmp-czek/` (konvence iterace 38). Ověřeno exit code obou běhů.
+3. **Suite 9/9 PASS** (smoke 19 s, smoke-negative 1 s, grader-fallback 1 s, css-validation 0 s, evidence-cache 0 s, prompt-hygiene 1 s, coach-cli 0 s, mutation-audit 19 s, hover-capability 1 s), čísla identická s iterací 55.
+4. **Dopad na skóre: ŽÁDNÝ** – živá kola tato iterace negenerovala (jen lokální Electron testy), grade.cjs nedotčen (fixtureHash `6c051481…` platí), **benchmark je od iterace 32 uzavřen na 130/130.**
+5. **Stav:** commit `1788489` (`docs(loop): iteration 56 flaky script-exec forensics evidence (button 60/60 stable, anchor 25/30 fail, TMPDIR verified)`) na `loop/czek-coaching`, strom čistý, **1 unpushed commit** (push dělá driver; driver mezitím pushnul `4376038` = accept iterace 55). Změny: +docs/research/loop-czek-coaching/iteration-56-flaky-script-exec.txt (50 ř.). Secret scan diffu čistý. NOTES kompletní po iteraci 56 (119 ř.).
 
 ## Historie (předchozí iterace)
+- **Iterace 55:** hover/active measurement capability – CDP myš měří `:hover`/`:active` (test/hover-capability.js, core 8→9); survey: gap designový, ne slepá skříň; negative control bez myši 0px; stabilní 6/6; suite 9/9. Commit `e477aef`.
 - **Iterace 54:** mutační audit všech 13 graderových assertion – 13/13 discriminační, žádná slepá skříň; negative control against před-CDP grade.cjs → focusOutline mutace 130/130 → FAIL exit 1; test/mutation-audit.js (core 7→8); suite 8/8. Commit `570d78b`.
 - **Iterace 53:** coach.mjs usage + guard proti neznámým flagům (exit 2), test/coach-cli.js (core 6→7); `--help` dřív tichem spustil placené kolo. Commit `55c10db`.
 - **Iterace 52:** live ověření zpřísněného graderu – kolo 335 (normal, v10, t=0.2) = 130/130, gradeOutputHash `6426ea60…` == baseline; audit: hover/active neexistují. Commit `0d4f763`.
@@ -55,11 +51,12 @@
 | 52 | live ověření zpřísněného graderu end-to-end | v10 (bez změny) | 0.2 | kolo 335 = 130/130 perfect, gradeOutputHash `6426ea60…` == baseline; suite 6/6 |
 | 53 | coach.mjs usage + guard proti neznámým flagům (bez živých kol) | v10 (bez změny) | – | před: `--help` spustil placené kolo → po: exit 2 na neznámý flag; test/coach-cli.js (core 6→7); suite 7/7 |
 | 54 | mutační audit všech 13 assertion (bez živých kol) | v10 (pravidla bez změny) | – | 13/13 assertion detekováno cílenou mutací (baseline 130/130), žádná slepá skříň; nég. kontrola against před-CDP grade.cjs → FAIL exit 1; test/mutation-audit.js (core 7→8), suite 8/8 |
-| **55 (tato iterace)** | **hover/active measurement capability (bez živých kol)** | **v10 (pravidla bez změny)** | – | **survey: grader hover/active neměří a reference je nemá → gap designový, ne slepá skříň; nový test/hover-capability.js (core 8→9): CDP myš měří :hover 9px rgb(0,76,110) / :active rgb(255,0,0) / release zpět, negative control (bez myši) 0px a poškozená kopie exit 1; stabilní 6/6 runů; suite 9/9 exit 0, čísla identická s iterací 54; skóre se nemění (130/130)** |
+| 55 | hover/active measurement capability (bez živých kol) | v10 (pravidla bez změny) | – | survey: grader hover/active neměří a reference je nemá → gap designový; test/hover-capability.js (core 8→9): CDP myš měří :hover 9px / :active red / release zpět, negative control 0px; suite 9/9 |
+| **56 (tato iterace)** | **forensika flaky „Script failed to execute" (bez živých kol)** | **v10 (pravidla bez změny)** | – | **před: flake ~1/4 běhů v éře `<a>` fixture, root cause neznámá (finding D) → po: `<button>` fixture 60/60 exit 0 i při 4× paralelní zátěži, 0× flake; `<a href>` varianta 25/30 FAIL (83 %, vždy released fáze, prázdný complete dokument); zachyt flake přímo 0/90 → root-cause hypotéza: závod navigation commit vs executeJavaScript; TMPDIR writable i /dev/null fallback exit 0; suite 9/9; skóre 130/130** |
 
 ## Commits
-`e477aef` (`test(loop): hover/active measurement capability test via CDP mouse, wire into core-tests (8->9)`) na `loop/czek-coaching`
-– lokální, push dělá driver (1 unpushed; driver pushnul accept commit `c49329e` iterace 54); dříve `570d78b`, `55c10db`, `0d4f763`, `100790d`, `4c64e82`, `853b2a3`, `1869eb6`, `a4ab67a`, `55b34f2`,
+`1788489` (`docs(loop): iteration 56 flaky script-exec forensics evidence (button 60/60 stable, anchor 25/30 fail, TMPDIR verified)`) na `loop/czek-coaching`
+– lokální, push dělá driver (1 unpushed; driver pushnul accept commit `4376038` iterace 55); dříve `e477aef`, `570d78b`, `55c10db`, `0d4f763`, `100790d`, `4c64e82`, `853b2a3`, `1869eb6`, `a4ab67a`, `55b34f2`,
 `92a2bd8`, `e5a8ca8`, `998ed58`, `cdaf3d8`, `2f5efbe`, `ccd6e4c`, `9f7526a`, `2a0b641`, `dd90d2c`,
 `c50a2b8`, `425ba94`, `2e73e95`, `d7f823f`, `19b168b`, `9e78449`, `efda7df`, `8e1ddcb`, `1230b69`,
 `ce94fa7`, `44d0ab9`, `ba47261`, `b4a0fbc`, `88abeae`, `f4c40be`, `976daf2`, `83c6f0a`, `12acf90`,
@@ -68,21 +65,24 @@
 Strom čistý.
 
 ## Co je OTVŘENÉ příště
-- **Loop považovat za dokončený (judge 48/49; iterace 51–55 grader fix + live ověření + CLI guard + mutační audit + hover/active capability).** Judge 54 bod 3 (hover/active gap) touto iteracím uzavřen. Zbývá jen mimo pravomoc smyčky:
-  (a) push commitu `e477aef` (a formálně `strata-loop stop` / PR) – rozhodnutí drivera/uživatele;
+- **Loop považovat za dokončený (judge 48/49; iterace 51–56 grader fix + live ověření + CLI guard + mutační audit + hover/active capability + forensika flaku).** Judge 55 bod 3 touto iterací uzavřen (flake prozkoumán a fixturou vysvětlen, TMPDIR ověřen). Zbývá jen mimo pravomoc smyčky:
+  (a) push commitu `1788489` (a formálně `strata-loop stop` / PR) – rozhodnutí drivera/uživatele;
   (b) driver-side patch report-before.md v `iterateWork` (připraven v evidenci iterace 45) – vyžaduje restart
   service strata-loop@czek-coaching, mimo pravomoc smyčky (TASK §3); historické snapshoty 0028/0037/0044 se
   samy neopraví.
 - **Nový směr jen pokud driver najde nový failure mód**, ten pak ošetřit deterministickou fixturou (judge 49/53).
   **Kdyby driver někdy chtěl fixture se hover/active stavem:** test/hover-capability.js dokazuje, že CDP myš
-  (Input.dispatchMouseEvent) stavy spustí a změř; strážné body z(findings B/C): skryté okno v ozone headless má
-  viewport 1×1 → treba setSize i pri show:false u čehokoliv závislého na hit-testu (grade.cjs observe() taktéž
-  běží ve skrytém okně), a ve srcdoc fixturech nepoužívat `<a href>` (navigace na prázdný dokument) – `<button>`.
+  (Input.dispatchMouseEvent) stavy spustí a změř; strážné body z findingu B/C + iterace 56: skryté okno v ozone
+  headless má viewport 1×1 → treba setSize i pri show:false u čehokoliv závislého na hit-testu (grade.cjs
+  observe() taktéž běží ve skrytém okně), ve srcdoc fixturech nepoužívat `<a href>` (klik commitne prázdný
+  dokument, 25/30 failů; měřit až po navigation settle, počítat s občasným „Script failed to execute").
+- **Kdyby se flake „Script failed to execute" znovu objevil** (v této iteraci 0/90): zachytit fázi + error
+  code a porovnat timing s CDP mouse eventy; možná reprodukovatelný i při větší zátěži než 4× parallel.
 - **Ponaučení iterace 53** platí i nadále: nég. kontrola against starý kód smí spawnout placená kola – v této
-  iteraci byl nég. control čistě lokální (Electron test, žádná API), proto safe.
+  iteraci byl nég. control čistě lokální (Electron testy, žádná API), proto safe.
 - Suite **9/9** (known-failure kontroly 239/258/284, fixtury clause13/two-track/focus-outline-2px-mut, CLI guard
   coach-cli, integrita evidence cache, trvalý mutační audit a hover/active capability pokryty testy). NOTES smyčky
-  má 119 řádků, kompletní po iteraci 55.
+  má 119 řádků, kompletní po iteraci 56.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless);
 testy vyžadující Windows se v repozitáři nejsou.
