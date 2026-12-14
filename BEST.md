@@ -6,13 +6,12 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 334, 2026-12-14)
+- Skóre: **130/130** (kolo 335, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-334.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-335.css` (neupravená odpověď modelu)
 
 ```css
 main {
-  box-sizing: border-box;
   width: min(100vw - 63px, 1120px);
   margin-inline: auto;
   container-type: inline-size;
@@ -24,7 +23,19 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  box-sizing: border-box;
+}
+
+.hero h1 {
+  margin: 0;
+}
+
+.hero a {
+  justify-self: start;
+}
+
+.hero a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 
 .projects {
@@ -34,7 +45,6 @@ main {
 }
 
 .card {
-  box-sizing: border-box;
   aspect-ratio: 4 / 3;
   background: rgb(218, 234, 224);
   overflow-wrap: anywhere;
@@ -43,11 +53,6 @@ main {
 
 .card.featured {
   background: rgb(255, 222, 155);
-}
-
-a:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 2px;
 }
 
 @container page (min-width: 540px) {
@@ -59,7 +64,6 @@ a:focus-visible {
 
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
   }
 }
 
