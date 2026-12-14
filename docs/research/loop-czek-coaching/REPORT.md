@@ -1,15 +1,17 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 26)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 27)
 
 ## Co se v této iteraci změnilo
-1. **Čerstvá live kola vestavěného pravidla v7 na dosud neověřených kombinacích (položka č. 3 z judge feedbacku iterace 25):**
-   - **transfer2 při teplotě 0.7** (kola 248–252): 5/5 perfect, průměr 130,00 – dříve bylo transfer2 ověřeno 7/7 jen při 0.2.
-   - **transfer3 při teplotě 0.7** (kola 253–256): 4/4 perfect, průměr 130,00 (regrese po iteracích 112–129 a 168–170).
-   - Všechna 9 kol: `finish=stop`, `attempts=1`, `validationRetries=0`, `rules=v7` (v settings round JSON), 0 glitchů, 0 validačních regenerací.
-   - **Statistika v7 se posílila:** celkem 39/40 perfect napříč sérií; glitch rate zůstal na 3/58 kol (dřív 3/49) – nová kola glitch nepřidala.
-   - **Nález:** evidence cache `evidence-transfer2/3.json` byla v repozitáři commitnutá se starým fixtureHash (`df662a93`, před změnou grade.cjs z iterace 22); tento běh ji refetchla na `b1aa6476`, `publicRows` bajtove identické – jen timestamp a hash.
-   - **Živý test RegRese validátoru na nových glitchech** (díl položky 3 feedbacku): nelze – žádný nový glitch v 9 kolech nevznikl; důkaz validity zůstává v deterministickém testu (2/2 zachyceno, 0 FP na 168 submisích).
-2. **Testy:** `test/smoke.js` OK – 172 records, 168 clean submisí, glitche 2/2, 0 FP, fixture coverage 4/4 (normal=247, transfer=237, transfer2=252, transfer3=256, vše 130/130); `test/smoke-negative.js` 3/3 scénářů PASS. Klíčový grep v diffu prázdný.
-3. **Stav worktree:** commit `12acf90` (`feat(loop): live v7 rounds 248-256 - transfer2/transfer3 t=0.7 all perfect 130/130`) na `loop/czek-coaching`, strom čistý; push dělá driver.
+1. **Kolo 239 (transfer3, 129/130, pageOverflow na 320 px) rozchodováno (položka č. 2 z judge feedbacku iterace 26):**
+   - **Root cause:** v CSS chybí `overflow-wrap` na `.card`. Pravidlo (5) v7 sice donutí model použít `minmax(0, 1fr)` (box karty se srazí pod min-content), ale dlouhé neslabičné jméno projektu v markupu (`ExtraordinarilyLongUnbrokenProjectNameForOverflow`) se v boxu nezalomí – text přeteče z boxu ven a zvýší `documentElement.scrollWidth`.
+   - **Důkaz:** přegrádování `submissions/round-239.css` na varianta 3 reprodukuje 129/130 s jedinou chybou `pageOverflow@320`; probe měření ukáže `scrollWidth=371 > 320` při všech elementech v bounds (right ≤ 277) → jediný zdroj overflow je text. Reference fixture má `overflow-wrap: anywhere`, proto na 320 neproteče.
+2. **Pravidlo v8 = v7 + klauzole (12)** (obecná: dlouhá neslabičná slova se musí v kartách zalamovat, track minmax(0,1fr) text nezalomí) a **od této iterace vestavěné výchozí pravidlo** (`coach.mjs`, přepínač `--rules`/`CZEK_COACH_RULE` zůstává).
+   - **Měření – 8 live kol s v8:** transfer3 t=0.2 (257–260): 130, 120, 130, 130; transfer3 t=0.7 (261–262): 130, 130; normal t=0.2 (263): 130; transfer t=0.2 (264): 130 → **7/8 perfect, průměr 128,75**.
+   - **Cílený failure mode 0×:** žádné `pageOverflow` ani v jedné z 8 submisí; všech 8 submisí obsahuje `overflow-wrap` (model klauzoli dodržel).
+   - **Jediná porážka (258, 120/130)** je známý barevný mód – model dal featured barvu do `.hero` a postrádá bazní `.card.featured { background }` (featureColor fail na všech 10 šířkách); nesouvisí s klauzurou (12) a vyskytoval se už u v4/v5/v7 (kola 130/171).
+   - **Upřímnost.statistika:** 8 kol nestačí k tomu tvrdit, že v8 je *lepší* než v7 (v7 mělo transfer3 ~19/20); tvzení je: v8 je nadmnožina v7, na cílený mód 0× a bez регrese – proto promovna jako výchozí. Více vzorků patří do dalších iterací.
+3. **Regresní fixture kontrola kola 239 ve `test/smoke.js`** (druhá část judge feedbacku): smoke teď gráduje `submissions/round-239.css` na varianta 3 a assertuje **přesně 129/130 s jedinou chybou `pageOverflow@320`** – zachytí drift fixture/graderu i neočekávanou opravu. `test/smoke-negative.js` upraven: sandbox kopíruje round-239.css a stub grader u něj vrací known-failure výsledek.
+4. **Testy:** `test/smoke.js` OK – 180 records, 176 clean submisí, glitche 2/2, 0 FP, fixture coverage 4/4 (normal=263, transfer=264, transfer2=252, transfer3=262, vše 130/130), known-failure round 239: 129/130; `test/smoke-negative.js` 3/3 scénářů PASS. Klíčový grep v diffu prázdný. Evidence `evidence-transfer.json` se refetchla ze starého fixtureHash (`df662a93` → `b1aa6476`), `publicRows` bajtove identické (jen timestamp/hash).
+5. **Stav worktree:** commit `83c6f0a` (`feat(loop): rule v8 (overflow-wrap clause) + round-239 root cause and smoke regression check`) na `loop/czek-coaching`, strom čistý; push dělá driver. NOTES.md 120 řádků.
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -32,16 +34,17 @@
 | 23 | – | test infrastructure | – | smoke jedním příkazem: 163 records OK + 159 raw clean + glitche 2/2 + 0 FP, 0,6 s |
 | 24 | – | test infrastructure | – | fixture coverage 4/4 v smoke (reference + codex rekonstrukce + nejlepší submise presetu), vše 130/130; čas 0,6 s → 3,1 s |
 | 25 | – | test infrastructure | – | negative test 3/3 scénářů za 0,7 s; zapojeno do core-tests.json; smoke 3,2 s OK |
-| **26 (tato iterace)** | transfer2 + transfer3 | **v7 (vestavěné)** | **0.7** | **9/9 perfect, průměr 130,00; 0 glitchů, 0 validačních regenerací; evidence cache s opraveným fixtureHash** |
+| 26 | transfer2 + transfer3 | v7 (vestavěné) | 0.7 | 9/9 perfect, průměr 130,00; 0 glitchů, 0 validačních regenerací |
+| **27 (tato iterace)** | transfer3 ×6 + normal + transfer | **v8 (vestavěné)** | **0.2/0.7** | **7/8 perfect, průměr 128,75; 0× pageOverflow (cíl), 1× známý barevný mód; kolo 239 root-caused + regresní kontrola ve smoke** |
 
-Shrnutí: vestavěné pravidlo v7 je nyní ověřeno na všech třech obtížnějších presetech pri obou teplotách (transfer2 i transfer3 perfect i při 0.7); glitche modelu zůstávají vzácné (3/58 kol) a deterministický validátor s regenerací je zakryt automatizovaným negative testem v core-tests.
+Shrnutí: poslední nedosažený případ (kolo 239) má identifikovanou příčinu (chybějící `overflow-wrap` – text přeteče i po minmax(0,1fr)), je zakódovaná jako regresní kontrola ve smoke a pravidlo v8 ji adresuje obecnou klauzurou; v 8 čerstvých kolech se cílený mód neobjevil ani jednou.
 
 ## Commits
-`12acf90` (feat(loop): live v7 rounds 248-256 - transfer2/transfer3 t=0.7 all perfect 130/130) na `loop/czek-coaching` – lokální, driver pushne po accepted; dříve `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `a217a39`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
+`83c6f0a` (feat(loop): rule v8 (overflow-wrap clause) + round-239 root cause and smoke regression check) na `loop/czek-coaching` – lokální, driver pushne po accepted; dříve `12acf90`, `82aff1d`, `594a7b5`, `ea41a70`, `74f1471` (accepted, na origin přes `22d70f5`), `95d6456`, `785bbe7`, `1ea7a08`, `530fef6`, `7f839e7`, `b58dba0`, `d92bbb8`, `d944bbf`, `47c6f8e`, `990c9e9`, `6bc3d6a`, `a217a39`, `4f07565`, `d0f4aef`, `78885ea`, `6082a64`, `430ade4`, `f77fa96`. Strom čistý.
 
 ## Co je otevřené příště
-- Projít poslední nedosažený případ (kolo 239: 129/130, pageOverflow 320 px na presetu transfer3) a případně jej zahrnout do regresních fixture kontrol ve smoke.
-- Další čerstvá live kola napříč presety (hlavně normal pri 0.7 a transfer) pro další posílení statistiky v7 (glitch rate 3/58 je stále vzácnost, ne systémová porucha).
+- Více vzorků v8 napříč presety (hlavně transfer3 při 0.2/0.7 a normal při 0.7) na potvrzení, že v8 nedělá regresi a cílený overflow mód dlouhodobě 0×; případně zvážit, jestli vestavěné výchozí ponechat u v8.
+- Známý barevný mód (chybějící bazní `.card.featured` barva – kolo 258, dříve 130/171): candidate obecná klauzole („bazní barva featured karty musi být deklarovaná mimo breakpoint query“) – merit na kolech, kde barevný mód padá.
 - Živý RegRes test validátoru na skutečném novém glitchu zůstává nemožný, dokud model glitch nevytvoří; deterministický test (2/2, 0 FP) je hlavní důkaz.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující Windows se v repozitáři nejsou.
