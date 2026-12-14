@@ -1,0 +1,33 @@
+Iterace 67 – STRESS BATCH KE MNĚNÍ known 2-track módu (judge 66 bod 2): 8 živých kol transfer5 při t=1.5, v11.
+API: lokální Strata qwen4-35b-a3b-ud-iq4_xs, maxTokens 8192. Žádná externí API, žádná změna skriptů (jen měření).
+
+POUKAZ: kolo 365 (v11, t=1.5, transfer5) = 121/130, 9 layout chyb (projectTracks/featureWidth/cardWidth na
+841/842/852) = známý mód středního 2-track stavu (třída kola 284; deterministická brána už existuje:
+known-fail 284 121/130 + fixture round-284-two-track-fix.css 130/130 v smoke). Judge 66 chtěl mód sledovat
+při dalších živých kolích, případně cílenou klauzuli.
+
+1) BATCH (před -> po): 8 živých kol 372–379, transfer5, pravidla v11, t=1.5 (CZEK_TEMPERATURE=1.5):
+   - 8/8 perfect 130/130; všechna stop / 1 pokus / 0 validačních retry; gradeOutputHash 6426ea60… == baseline.
+   - 2-track mód (841/842/852): 0× recidiva. focusOutline mód: 0×. Žádný nový failure mód.
+   - BEST.md (repo) auto-aktualizován: transfer5 best = kolo 379.
+
+2) KUMULATIVNÍ STATISTIKA v11 t=1.5 transfer5: 13 kol (365–367, 370–371 + 372–379) = 12 perfect,
+   jediná porážka 365 (2-track, 121/130). Bodový odhad miss-rate 7,7 % (1/13); 95% Clopper–Pearson horní
+   mez ~36,0 %; samotný batch 0/8 -> horní mez ~36,9 % (rule of three 37,5 %). Statistiky zůstávají slabé
+   (n=13); batch na jedné teplotě větu neuzavírá. Přínos: 0 recidiv v 8 po sobě jdoucích kolích
+   přesně na teplotě, která odhalila oba nové módy (359 focusOutline, 365 2-track).
+
+3) ZÁVĚR PRO OTVŘENOU POLOŽKU: cílená klauzule není teď potřeba – třídu 2-track už pokrývají klauzule
+   (3)/(6)/(14) a deterministická brána fixture 284; selhání 365 je samplingová nestabilita při t=1.5, ne
+   rule gap (v10 mělo 32/32 perfect při t≤1.2). Položka „sledovat mód 365" zůstává otevřená, ale s nízkou
+   prioritou; další krok jen pokud driver najde recidivu nebo nový mód.
+
+4) SUITE PO BATCHU (žádná změna skriptů, jen +8 submisí/round JSON): 9/9 exit 0.
+   smoke: 294 rec (dřív 286), css validace 289 clean (dřív 281) + glitche 4/4 + 0 FP, coverage 9/9
+   (transfer5=379), known-failures 239/258/284/359 + fixtury 130/130, focus mutace 51 OK.
+   negative 3/3, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli,
+   mutation-audit 13/13, hover-capability – vše exit 0.
+
+5) ARTEFAKTY: results/round-372..379.json (lokálně, results/ je gitignore) + cache
+   docs/research/loop-czek-coaching/round-372..379.json; submissions/round-372..379.css + raw-372..379.txt.
+   Živá kola: 8. Externí API: 0. Klíče: nespotřebovány (jen lokální Strata).
