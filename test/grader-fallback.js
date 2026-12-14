@@ -14,7 +14,22 @@ const os = require('os');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'czek-fallback-test-'));
+// Temp adresar jako makeTempDir v grade.cjs (iterace 38): os.tmpdir() (cti TMPDIR), kdyz neni
+// pouzitelny (read-only /tmp v reviewer sandboxu - ENOTDIR/EROFS na mkdtemp), fallback na
+// repo-local .tmp-czek/, aby test slo spustit i tam. Detm (grade.cjs/coach.mjs) posilame
+// TMPDIR=tento base, aby meli taky zapiselny temp.
+function makeTempDir(prefix) {
+  const bases = [os.tmpdir(), path.join(ROOT, '.tmp-czek')];
+  let lastErr;
+  for (let i = 0; i < bases.length; i++) {
+    try {
+      if (i === 1) fs.mkdirSync(bases[1], { recursive: true });
+      return { dir: fs.mkdtempSync(path.join(bases[i], prefix)), base: bases[i] };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+const { dir: tmp, base: tmpBase } = makeTempDir('czek-fallback-test-');
 const dist = path.join(tmp, 'dist');
 fs.mkdirSync(dist);
 const log = path.join(tmp, 'calls.log');
@@ -54,7 +69,7 @@ function runGrade(extraEnv) {
     cwd: ROOT, encoding: 'utf8', timeout: 60000,
     env: {
       ...process.env, ...extraEnv,
-      ELECTRON_OVERRIDE_DIST_PATH: dist, TMPDIR: tmp,
+      ELECTRON_OVERRIDE_DIST_PATH: dist, TMPDIR: tmpBase,
       CZEK_GRADER_TIMEOUT_MS: '400',
     },
   });
@@ -113,7 +128,7 @@ async function main() {
       cwd: ROOT, encoding: 'utf8', timeout: 180000,
       env: {
         ...process.env,
-        ELECTRON_OVERRIDE_DIST_PATH: dist, TMPDIR: tmp,
+        ELECTRON_OVERRIDE_DIST_PATH: dist, TMPDIR: tmpBase,
         CZEK_GRADER_TIMEOUT_MS: '500',
         CZEK_STRATA_URL: `http://127.0.0.1:${stubPort}/v1`,
       },
