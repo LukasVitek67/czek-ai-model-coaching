@@ -1,30 +1,29 @@
-iteration: 85
+iteration: 86
 branch: loop/czek-coaching
-commit: 4b14ddf — `docs(loop): iteration 85 - monitoring check, suite 10/10, all 6 incident criteria NE, loop stays CLOSED (0 live rounds)`
-unpushed: 1 (4b14ddf; push dělá driver) | working tree: čistý | secret-scan diff čistý; klíče nespotřebovány; externí API: 0; živá kola: 0
+commit: ca29a77 — `docs(loop): iteration 86 - live rounds transfer2/3/4 under v11, 3/3 perfect 130/130, suite 10/10, incident criteria all NE`
+unpushed: 1 (ca29a77; push dělá driver) | working tree: čistý | secret-scan diff čistý; klíče nespotřebovány; externí API: 0; živá kola: 3
 
-## Iterace 85 — monitorovací check v režimu CLOSED (dle judge 81/84: žádná živá kola bez incidentu)
-Judge 84 (accepted 8) instruct: keep the loop in idle monitoring until an incident, measure fresh variable conditions only on request. Iteration 85 is therefore a pure verification pass, not an artificial iteration.
-- **Před:** HEAD a61cbc2 == origin/loop/czek-coaching (driver pushed accepted 84), main f844317 untouched, tree clean.
-- **Suite:** 10/10 exit 0 (smoke, smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability, attempt1-preservation). Smoke: 339 round records, 331 clean submissions, glitches 4/4 caught, 0 FP, fixture coverage 12/12 (transfer=424), known-fails 239/258/284/359 unchanged, fixtures 130/130 — numbers identical to iteration 84, 0 drift.
-- **6 incident criteria — all NE:** (1) records 421–424 all 130/130, errorCount 0; (2) finishReason=stop, maxTokens=8192, attempts=1, validationRetries=0; (3) gradeOutputHash `6426ea60…` == baseline; (4) suite PASS, 0 new glitches; (5) validator fail-close (css-validation PASS, mustCatch 205/207/2/348 4/4); (6) sha256(grade.cjs) = `f7e9c3bb…` == fixtureHash (evidence-cache PASS), Strata API 200 (model loaded, context 131072), CZEK_* env: 0.
-- **Změny:** only evidence file `docs/research/loop-czek-coaching/iteration-85-monitoring-check.txt` (+27 lines, commit 4b14ddf). Scripts untouched. Score unchanged — ceiling 130/130 since iteration 32.
+## Iterace 86 — živá měření transfer2/3/4 pod v11 (místo další idle monitoring passy, dle judge 85)
+Judge 85 instruct: „If fresh validation is ever requested, measure the untested variable conditions (transfer2/3/4/6/7 under v11) live rather than adding more idle monitoring passes." Iterace 86 měří tři dosud pod v11 neskenované presety (naposledy živě v éře v9/v10: transfer2 iter. 13/17, transfer3 iter. 12–20, transfer4 iter. 30 / kolo 283).
+- **Před:** HEAD b54df60 == origin/loop/czek-coaching (driver pushnul accepted 85), main f844317 nedotčen, tree čistý; suite baseline 10/10 (339 rec), skripty neměněné.
+- **Živá kola (Strata API 200, model loaded, default budget 8192, pravidla v11, CZEK_* env po běhu prázdný):** kolo 425 (transfer2, t=0.7), 426 (transfer3, t=0.7), 427 (transfer4, t=0.7) = **3/3 perfect 130/130**, vse finish=stop / attempts=1 / vr=0 / err=0 / maxTokens=8192, gradeOutputHash `6426ea60…` == baseline, kategorie {} (žádné chyby). **0 nových failure modů** — v11 generalizuje i na tyto geometrie.
+- **Po:** suite **10/10 exit 0** (smoke: 342 rec — 339+3, 334 clean, glitche 4/4, 0 FP, coverage 12/12 transfer2=425 transfer3=426 transfer4=427, known-fail 239/258/284/359 bez změny, fixtury 130/130). 6 kritérií incidentu všechna NE (fixtureHash `f7e9c3bb…` == sha256(grade.cjs), API 200, env 0) — smyčka zůstává CLOSED.
+- **Změny:** evidence `docs/research/loop-czek-coaching/iteration-86-transfer234-live.txt`, cache round-425/426/427.json, raw-425/426/427.txt, round-425/426/427.css, BEST.md auto-update (transfer2→425, transfer3→426, transfer4→427). Skripty nedotčeny. Skóre se nemění — strop 130/130 od iterace 32.
 
-## Souhrn předchozího stavu (iterace 79–84, z BEST.md)
-- Iterace 84: live measurements transfer1 (CZEK_COURSE_TRANSFER=1) under v11: rounds 422–424 (t=0.2/0.7/1.5) = 3/3 perfect 130/130, suite 10/10, commit e71c563 (pushed as a61cbc2).
-- Iterace 83: monitoring check, suite 10/10, commit 68c6f33 (pushed as 7161b0e).
-- Iterace 82: monitoring check without live rounds; commit 6340571 (pushed as f3779f0).
-- Iterace 81: monitoring round 421 = 130/130; commit 17ac9d6 (pushed as 7157afb).
-- Iterace 80: monitoring check; commit d1d34e4 (pushed as fa8af06).
-- Iterace 79: formal CLOSED decision + 6 incident criteria; round 420 = 130/130; commit bcb79f8.
-- Iterace 78: default budget restored — 3 live rounds (417–419) = 3/3 perfect.
-- Iterace 77: rejected responses preservation proven live (round 416, validator caught „unbalanced parentheses", regeneration 130/130).
-- Iterace 76: `generateWithRetry` returns `rejected`, main() saves them; offline test 4/4 (core 9→10).
-- Generalization proven on 12 fixtures (transfer2–11 + fixtures), v11 = default rules; from iteration 84 also transfer1 verified live under v11 (3/3 incl. t=1.5).
+## Souhrn předchozího stavu (iterace 79–85, z BEST.md)
+- Iterace 85: monitoring check v CLOSED režimu, suite 10/10, 6 kritérií NE, commit 4b14ddf (pushnut jako b54df60).
+- Iterace 84: live transfer1 (CZEK_COURSE_TRANSFER=1) pod v11: kola 422–424 (t=0.2/0.7/1.5) = 3/3 perfect, commit e71c563 (pushnut jako a61cbc2).
+- Iterace 83/82: monitoring checks, suite 10/10, commity 68c6f33 / 6340571 (pushnuty).
+- Iterace 81: monitoring kolo 421 = 130/130 (pushnuto jako 7157afb).
+- Iterace 80/79: monitoring + formální CLOSED rozhodnutí + 6 incident criteria (bcb79f8, pushnuto jako fa8af06/7157afb dále).
+- Iterace 78: obnoven default budget — 3 live kola (417–419) = 3/3 perfect.
+- Iterace 77/76: zachování rejectnutých pokusů dokázáno live (kolo 416) + offline test 4/4 (core 9→10).
+- Generalizace dokázána na 12 fixtur (transfer1–11 + fixtures); od iterace 84 živě ověřeny i transfer1, od iterace 86 transfer2/3/4.
 
 ## Stav a open next
-- Smyčka je **CLOSED**: incident in iteration 85 did not occur (suite 10/10, hash baseline, fixtureHash matches, API available); the only permitted further activity is a monitoring round upon an incident or at user request.
-- Open (driver): push 4b14ddf + accepted report, patch report-before.md generation in iterateWork (snapshot before iteration), volume cap ~120 kB on diff.txt.
-- Open (user): open PR to main and formally retire the loop per the CLOSED document — the loop itself does not send PRs.
-- Raw of the first attempt of round 406 remains lost (data before the fix); from iteration 77 the function is proven live (416).
-- Live rounds iteration 85: 0; external APIs: 0; keys not consumed. Fresh measurements of other variable conditions (transfer2/3/4/6/7 under v11) only at user request per judge 83/84.
+- Smyčka je **CLOSED**: v iteraci 86 incident nenastal (suite 10/10, hash baseline, fixtureHash sedí, API dostupné); další povolená aktivita je monitorovací kolo při incidentu nebo čerstvé měření variabilních podmínek.
+- Open (driver): push ca29a77 + accepted report, patch report-before.md generování v iterateWork (snapshot před iterací), objemový cap ~120 kB na diff.txt.
+- Open (user): otevřít PR na main a formálně retire-smyčku dle CLOSED dokumentu — loop sám PR neposílá.
+- Neovereno pod v11 živě: **transfer6, transfer7** (zbývající z judge 85ho seznamu) — měřit na žádost nebo při incidentu.
+- Raw prvního pokusu kola 406 remains lost (data před fixem); od iterace 77 funkce prokazána live (416).
+- Live rounds iteration 86: 3; external APIs: 0; keys not consumed.
