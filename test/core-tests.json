@@ -1,1 +1,1 @@
-{"tests":["test/smoke.js","test/smoke-negative.js"]}
+{"tests":["test/smoke.js","test/smoke-negative.js","test/grader-fallback.js"]}
