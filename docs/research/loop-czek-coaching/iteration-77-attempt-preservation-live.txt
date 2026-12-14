@@ -1,0 +1,41 @@
+Iterace 77 – Zachování prvního (validátorom chyteného) pokusu OVĚŘENO NAŽIVO (judge 76 bod 3)
+Datum: 2026-12-14. Model: qwen4-35b-a3b-ud-iq4_xs (Strata 127.0.0.1:47831, externí API: 0).
+
+Cíl: iterace 76 přidala zachování rejected odpovědí (raw-N.attemptK.txt) jen offline testem se stubem.
+Judge 76 bod 3 chtěl integraci mimo stub – reálný validační retry na živém kole. Žádný glitch
+nedostal garantováno, takže retry byl deterministicky VYNUCEN přes CZEK_MAX_TOKENS (useklá
+odpověď -> validátor chytne neuzavřené závorky / prázdné CSS). Preset transfer11 everywhere.
+
+Výsledky 6 živých kol (vs. baseline: bez validačního retry model finishuje do 8192 tokenů):
+- kolo 411, maxTokens=256: reasoning snědl celý budget -> content prázdný; attempts=6, vr=1,
+  validationErrors=["empty CSS"], score=null. raw-411.attempt1.txt VZNKL (header finish_reason:
+  length + validation_problems: empty CSS; text prázdný – glitch=data byla opravdu prázdná).
+- kolo 412, maxTokens=1024: 1 useknutí + pokraování -> attempts=2, vr=0, 130/130, BEZ attempt
+  souboru (správně – nic nebylo rejectnuto).
+- kolo 413, maxTokens=384: opakování 411; vr=1 "empty CSS", raw-413.attempt1.txt vznikl.
+- kolo 414, maxTokens=640: attempts=3, vr=0, 130/130, bez attempt souboru.
+- kolo 415, maxTokens=512: vr=1 "empty CSS", raw-415.attempt1.txt vznikl.
+- KOLO 416, maxTokens=576: KLÍČOVÝ DŮKAZ. Validátor reálnou cestou chytil glitch
+  "unbalanced parentheses: 1 unclosed (" (useklý CSS uprostřed deklinace), vr=1, attempts=6.
+  raw-416.attempt1.txt = 1381 B / 74 řádků useklého prvního textu s hlavičkou
+  `finish_reason: length validation_problems: unbalanced parentheses: ...`
+  raw-416.txt   = 1745 B / 102 řádků finální regenerované odpovědi (`finish_reason: stop attempts: 6 validationRetries: 1`).
+  Těla se liší (ověřeno); regenerace po retry = 130/130, gradeOutputHash 6426ea60… == baseline.
+  -> přesně scénář kola 406 (iterace 75), tentokrát s zachovanými glitch daty.
+
+Závěr: integrace mimo stub FUNKČNÍ – reálný validační retry naživu vytvoří raw-N.attemptK.txt
+se správnou hlavičkou a dochová glitch text; bez retry attempt soubory nevznikají (412/414).
+Dlouhý konec: max_tokens <= 512 dává prázdný content (reasoning ~500+ tokenů), 576 usekne
+uprostřed CSS, 640+ stihne dokončit (3 pokusy).
+
+Regrese suite (před: 10/10 exit 0; po 6 nových záznamech):
+- SMOK a EVIDENCE-CACHE selhaly na dvou NEW testovacích předpokladech (ne na chybě loopu):
+  1) smoke.js tvrdil attempts <= 3; kolo s vr=1 může mít až 3×(1+1)=6 (kolo 416: attempts=6).
+     Oprava: strop = 3 × (1 + validationRetries).
+  2) evidence-cache.js chtěl 64hex hash i na neohodnoceném failure kole; kolo bez grádování
+     (score=null, grader neběžel) má hash null legitimně. Oprava: skip null-hash + score=null.
+- Po opravicích: suite 10/10 exit 0; smoke 331 round records, css validace 323 clean / glitche
+  4/4 / 0 FP, coverage 12/12 (transfer11=416); evidence-cache 12/12 presetů.
+- BEST.md auto-refresh: transfer11 best 410 -> 416 (130/130, tie-break novější; skóre stejné).
+
+Strop skóre: 130/130 od iterace 32 nezměněn. Živých kol: 6. Externích API: 0. Klíče: nespotřebovány.

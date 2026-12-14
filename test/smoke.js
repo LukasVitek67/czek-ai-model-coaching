@@ -36,8 +36,12 @@ for (const f of fs.readdirSync(CACHE)) {
     console.error(`round ${round}: score=null bez pole failure`); process.exit(1);
   }
   if (round >= 90) {
-    if (!(Number.isInteger(s.attempts) && s.attempts >= 1 && s.attempts <= 3)) {
-      console.error(`round ${round}: spatne attempts=${s.attempts}`); process.exit(1);
+    // Iterace 77: strop attempts = 3 tokenove pokusy × (1 + validacni retry). Zivá kolo
+    // 411-416 (max_tokens stress) odhalila, ze kolo s validationRetries=1 muze mit az 6
+    // pokusu (kolo 416: 3 useklice + 3 na regeneraci); dříve max 3 platilo jen bez retry.
+    const maxAttempts = 3 * (1 + (s.validationRetries || 0));
+    if (!(Number.isInteger(s.attempts) && s.attempts >= 1 && s.attempts <= maxAttempts)) {
+      console.error(`round ${round}: spatne attempts=${s.attempts} (max ${maxAttempts})`); process.exit(1);
     }
     if (!['stop', 'length'].includes(s.finishReason)) {
       console.error(`round ${round}: spatne finishReason=${s.finishReason}`); process.exit(1);

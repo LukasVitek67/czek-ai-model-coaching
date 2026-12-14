@@ -238,27 +238,23 @@ main {
 
 ## preset: transfer11
 
-- Skóre: **130/130** (kolo 410, 2026-12-14)
-- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-410.css` (neupravená odpověď modelu)
+- Skóre: **130/130** (kolo 416, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=6, coaching=yes
+- Zdroj: `submissions/round-416.css` (neupravená odpověď modelu)
 
 ```css
-* { box-sizing: border-box; }
-
-html { -webkit-text-size-adjust: 100%; }
-
-body {
-  margin: 0;
-  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-  color: rgb(24, 26, 38);
-  background: rgb(246, 247, 252);
-}
-
 main {
+  box-sizing: border-box;
   width: min(100vw - 95px, 1010px);
   margin-inline: auto;
-  container-name: page;
   container-type: inline-size;
+  container-name: page;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 .hero {
@@ -266,53 +262,50 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  background: rgb(238, 240, 250);
-  border-radius: 18px;
+  border-radius: 20px;
+  background: rgb(226, 228, 244);
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.5rem);
+  font-size: clamp(1.75rem, 6cqi, 3rem);
   line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.hero a {
-  align-self: center;
-  justify-self: start;
-  display: inline-block;
-  padding: 0.7rem 1.1rem;
-  border-radius: 999px;
-  background: rgb(37, 99, 235);
-  color: rgb(255, 255, 255);
-  font-weight: 600;
-  text-decoration: none;
-  min-width: 0;
-  max-width: 100%;
   overflow-wrap: anywhere;
 }
 
-.hero a:focus-visible,
+.hero a {
+  display: inline-block;
+  justify-self: start;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgb(250, 216, 230);
+  color: rgb(20, 22, 40);
+  text-decoration: none;
+  font-weight: 600;
+}
+
 a:focus-visible {
-  outline: 3px solid rgb(37, 99, 235);
+  outline: 3px solid rgb(20, 22, 40);
   outline-offset: 3px;
 }
 
-.projects {
+.projects{
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  margin: 24px 0 0;
+  margin-top: 24px;
+  padding: 0;
 }
 
 .card {
+  aspect-ratio: 4 / 3;
   min-width: 0;
   padding: 20px;
-  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: rgb(226, 228, 244);
+  color: rgb(20, 22, 40);
   display: flex;
   align-items: flex-end;
-  border-radius: 14px;
-  background: rgb(226, 228, 244);
   font-size: 1.125rem;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -325,13 +318,18 @@ a:focus-visible {
 
 @container page (min-width: 580px) {
   .hero {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
     padding: 48px;
   }
 
+  .hero a {
+    justify-self: end;
+    align-self: center;
+  }
+
   .projects {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

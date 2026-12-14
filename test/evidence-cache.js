@@ -113,6 +113,10 @@ else {
 for (const f of fs.readdirSync(CACHE).filter((x) => /^round-\d+\.json$/.test(x))) {
   const obj = JSON.parse(fs.readFileSync(path.join(CACHE, f), 'utf8'));
   if (!('gradeOutputHash' in obj)) continue; // starší záznamy (před iterací 49) konvenci neprošly
+  // Iterace 77: neohodnocené failure kolo (score=null, grader vůbec neběžel - např. kolo 411
+  // s max_tokens=256) má gradeOutputHash null a je to legitimní; konvence platí jen pro
+  // ohodnocená kolo.
+  if (obj.gradeOutputHash === null && !obj.score) continue;
   const errs = checkRoundHash(obj);
   if (errs.length) { for (const e of errs) console.error(`FAIL ${f}: ${e}`); fail++; }
 }
