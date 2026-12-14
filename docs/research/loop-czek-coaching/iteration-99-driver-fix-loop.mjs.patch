@@ -1,0 +1,33 @@
+diff --git a/tools/strata-loop/loop.mjs b/tools/strata-loop/loop.mjs
+index 9c2018a..3dc707a 100644
+--- a/tools/strata-loop/loop.mjs
++++ b/tools/strata-loop/loop.mjs
+@@ -497,6 +497,10 @@ async function iterateWork(p, st, n, dir, rec, explore) {
+   git(wt, 'reset', '-q', '--hard', st.bestSha); git(wt, 'clean', '-qfd', '-e', 'node_modules');   // start clean from the last accepted state
+   const testsBefore = st.testsAtBest || runCoreTests(wt);
+   const cand = join(dir, 'report.md');
++  // snapshot of the previous report BEFORE the worker runs, so a worker that overwrites BEST.md mid-iteration
++  // cannot corrupt what the judge sees as "before" (root cause of the corrupted snapshots in it. 28/37/44)
++  const oldReport = join(dir, 'report-before.md');
++  writeFileSync(oldReport, read(p.best) || '(no report yet: this is the first iteration)\n');
+   let w = await turn({ sessionId: `loop-${st.name}-${pad(n)}-w0`, folder: wt, mode: 'bypass', minutes: WORK_MINUTES + 15,
+     message: workWorkerPrompt(p, st, n, explore) });
+   let result = extractResult(w.text);
+@@ -512,7 +516,7 @@ async function iterateWork(p, st, n, dir, rec, explore) {
+   git(wt, 'add', '-A'); git(wt, 'commit', '-qm', `loop ${st.name}: iteration ${n} (uncommitted rest)`);
+   const head = git(wt, 'rev-parse', 'HEAD').stdout.trim();
+   const diff = git(wt, 'diff', '--stat', st.bestSha, head).stdout + '\n' + git(wt, 'log', '--oneline', `${st.bestSha}..${head}`).stdout + '\n'
+-    + git(wt, 'diff', st.bestSha, head, '--', '.', ':!private/', ':!package-lock.json').stdout.slice(0, 120_000);
++    + git(wt, 'diff', st.bestSha, head, '--', '.', ':!private/', ':!package-lock.json').stdout.slice(0, 4_000_000);   // generous cap: real diffs are < 130 kB, the old 120 kB cap truncated large ones (it. 92)
+   writeFileSync(join(dir, 'diff.txt'), diff);
+   const reject = (why) => {
+     writeFileSync(join(dir, 'rejected.patch'), git(wt, 'diff', '--binary', st.bestSha, head).stdout);
+@@ -528,8 +532,6 @@ async function iterateWork(p, st, n, dir, rec, explore) {
+   writeJson(join(dir, 'tests.json'), { before: testsBefore, after: testsAfter });
+   const broke = Object.keys(testsAfter).filter(t => testsBefore[t] === 'pass' && testsAfter[t] !== 'pass');
+   if (broke.length) { reject(`broke tests: ${broke.join(', ')}`); addFeedback(p, st, `Iteration ${n} (auto-rejected)`, { reasons: `It broke ${broke.join(', ')}: ${broke.map(t => testsAfter[t]).join(' / ')}`, next_focus: 'Run the core tests before finishing; keep them green.' }); return; }
+-  const oldReport = join(dir, 'report-before.md');
+-  writeFileSync(oldReport, read(p.best) || '(no report yet: this is the first iteration)\n');
+   let v = null, j = null;
+   for (let k = 0; k < 2 && !v; k++) {
+     j = await turn({ sessionId: `loop-${st.name}-${pad(n)}-j${k}`, folder: wt, mode: 'plan', minutes: 60,
