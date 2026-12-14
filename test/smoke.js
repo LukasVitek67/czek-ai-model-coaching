@@ -111,7 +111,9 @@ if (caught !== Object.keys(mustCatch).length) {
 // 640/920, cap 1040 = T2 + 120) - perfect submise 388 (zive kolo t=0.7, prvni pokus).
 // Iterace 72: pridan transfer10 (varianta '10', nova geometrie - gutter 0 efektivne 15 kvuli
 // scrollbaru, prahy 600/860, cap 900 = T2 + 40; hrany viewport 615/875, hrana capu 915).
-const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6'], ['7', 'transfer7'], ['8', 'transfer8'], ['9', 'transfer9'], ['10', 'transfer10']];
+// Iterace 74: pridan transfer11 (varianta '11', nova geometrie - gutter 80 efektivne 95, prahy
+// 580/920, cap 1010 = T2 + 90; hrany viewport 675/1015, hrana capu 1105).
+const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6'], ['7', 'transfer7'], ['8', 'transfer8'], ['9', 'transfer9'], ['10', 'transfer10'], ['11', 'transfer11']];
 const covered = [];
 for (const [variant, preset] of VARIANTS) {
   let bestRound = 0;

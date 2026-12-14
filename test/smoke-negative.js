@@ -102,14 +102,14 @@ if (args[0] === '--evidence') {
 fs.writeFileSync(path.join(SANDBOX, 'grade.cjs'), STUB_GRADER);
 
 // round records: >=5 záznamů (pravidlo smoke), žádné <90 kolo nepotřebuje raw hlavičku;
-// 20-30 jsou perfect submise všech 11 presetů pro fixture coverage (iterace 72: +transfer10)
+// 20-31 jsou perfect submise všech 12 presetů pro fixture coverage (iterace 74: +transfer11)
 function writeRound(round, preset, points) {
   fs.writeFileSync(path.join(SANDBOX, CACHE_REL, `round-${round}.json`), JSON.stringify({
     preset, score: { points, total: 130 }, settings: { attempts: 1, finishReason: 'stop', rules: 'v7' },
   }));
 }
 for (const r of [10, 11, 12, 13, 14, 15]) writeRound(r, 'normal', 130);
-[['20', 'normal'], ['21', 'transfer'], ['22', 'transfer2'], ['23', 'transfer3'], ['24', 'transfer4'], ['25', 'transfer5'], ['26', 'transfer6'], ['27', 'transfer7'], ['28', 'transfer8'], ['29', 'transfer9'], ['30', 'transfer10']].forEach(([r, p]) => {
+[['20', 'normal'], ['21', 'transfer'], ['22', 'transfer2'], ['23', 'transfer3'], ['24', 'transfer4'], ['25', 'transfer5'], ['26', 'transfer6'], ['27', 'transfer7'], ['28', 'transfer8'], ['29', 'transfer9'], ['30', 'transfer10'], ['31', 'transfer11']].forEach(([r, p]) => {
   writeRound(Number(r), p, 130);
   fs.writeFileSync(path.join(SANDBOX, 'submissions', `round-${r}.css`), 'main { color: red }\n');
 });

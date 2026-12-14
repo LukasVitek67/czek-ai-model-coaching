@@ -89,8 +89,16 @@ const transfer = variant === '1';
 // v 915. Skryte sirky stridaji hrany T1 (614/615/616), hrany T2 (874/875/876), hrany capu
 // (914/915) a obsahuji 320/1440. Viditelne vzorky [420, 700, 1300] ukazuji vsech 3 stavu;
 // desktop vzorek 1300 ma mainWidth 900 = cap, aby slo cap odvodit z pozorovani.
-const thresholds = variant === '1' ? [600, 900] : variant === '2' ? [480, 760] : variant === '3' ? [520, 980] : variant === '4' ? [700, 780] : variant === '5' ? [770, 782] : variant === '6' ? [620, 880] : variant === '7' ? [560, 880] : variant === '8' ? [560, 880] : variant === '9' ? [640, 920] : variant === '10' ? [600, 860] : [540, 840];
-const visible = variant === '1' ? [420, 810, 1330] : variant === '2' ? [360, 700, 1400] : variant === '3' ? [360, 720, 1440] : variant === '4' ? [600, 800, 1300] : variant === '5' ? [790, 845, 1300] : variant === '6' ? [420, 800, 1300] : variant === '7' ? [390, 800, 1300] : variant === '8' ? [420, 800, 1300] : variant === '9' ? [420, 860, 1300] : variant === '10' ? [420, 700, 1300] : [390, 750, 1280];
+// '11' transfer11 (iterace 74): nova geometrie - gutter 80 (dalsi novy; dotud 0/40/48/56/64/72) +
+// ramek height 0 => vertikalni scrollbar (+15 px), effective gutter 95. Prah 580/920 v
+// container prostoru (novy par a novy rozptyl 340; dotud 12/80/260/280/300/320/460), cap 1010
+// = T2 + 90 (novy vztah capu; dotud 0/+18/+20/+40/+60/+120/+160/+280/+300). Hrany prahu tak
+// lezi ve viewport 675/1015 a hrana capu v 1105. Skryte sirky stridaji hrany T1 (674/675/676),
+// hrany T2 (1014/1015/1016), hrany capu (1104/1105) a obsahuji 320/1440. Viditelne vzorky
+// [420, 760, 1300] ukazuji vsech 3 stavu; desktop vzorek 1300 ma mainWidth 1010 = cap, aby
+// slo cap odvodit z pozorovani.
+const thresholds = variant === '1' ? [600, 900] : variant === '2' ? [480, 760] : variant === '3' ? [520, 980] : variant === '4' ? [700, 780] : variant === '5' ? [770, 782] : variant === '6' ? [620, 880] : variant === '7' ? [560, 880] : variant === '8' ? [560, 880] : variant === '9' ? [640, 920] : variant === '10' ? [600, 860] : variant === '11' ? [580, 920] : [540, 840];
+const visible = variant === '1' ? [420, 810, 1330] : variant === '2' ? [360, 700, 1400] : variant === '3' ? [360, 720, 1440] : variant === '4' ? [600, 800, 1300] : variant === '5' ? [790, 845, 1300] : variant === '6' ? [420, 800, 1300] : variant === '7' ? [390, 800, 1300] : variant === '8' ? [420, 800, 1300] : variant === '9' ? [420, 860, 1300] : variant === '10' ? [420, 700, 1300] : variant === '11' ? [420, 760, 1300] : [390, 750, 1280];
 const hidden = variant === '1'
   ? [320, 670, 671, 672, 970, 971, 972, 1235, 1236, 1530]
   : variant === '2'
@@ -119,6 +127,10 @@ const hidden = variant === '1'
                   // 615/875 a hrana capu v 915; stridave obě hrany + hrana capu + 320/1440.
                   : variant === '10'
                     ? [320, 614, 615, 616, 874, 875, 876, 914, 915, 1440]
+                    // transfer11: efektivni gutter 95 (80 + 15 scrollbar), hrany prahu ve viewport
+                    // 675/1015 a hrana capu v 1105; stridave obě hrany + hrana capu + 320/1440.
+                    : variant === '11'
+                      ? [320, 674, 675, 676, 1014, 1015, 1016, 1104, 1105, 1440]
                   : [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
 if (variant !== '0') {
   const alter = variant === '1'
@@ -173,6 +185,11 @@ if (variant !== '0') {
             .replaceAll('540px', '600px').replaceAll('840px', '860px')
             .replace('218, 234, 224', '215, 232, 238').replace('#daeae0', '#d7e8ee')
             .replace('255, 222, 155', '247, 219, 232').replace('#ffde9b', '#f7dbe8')
+      : variant === '11'
+        ? (css) => css.replace('1120px', '1010px').replace('calc(100% - 48px)', 'calc(100% - 80px)')
+            .replaceAll('540px', '580px').replaceAll('840px', '920px')
+            .replace('218, 234, 224', '226, 228, 244').replace('#daeae0', '#e2e4f4')
+            .replace('255, 222, 155', '250, 216, 230').replace('#ffde9b', '#fad8e6')
       : (css) => css.replace('1120px', '1000px').replace('100% - 48px', '100% - 56px')
           .replaceAll('540px', '520px').replaceAll('840px', '980px')
           .replace('218, 234, 224', '208, 232, 222').replace('#daeae0', '#d0e8de')

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 
-const PRESETS = ['normal', 'transfer', 'transfer2', 'transfer3', 'transfer4', 'transfer5', 'transfer6', 'transfer7', 'transfer8', 'transfer9', 'transfer10'];
+const PRESETS = ['normal', 'transfer', 'transfer2', 'transfer3', 'transfer4', 'transfer5', 'transfer6', 'transfer7', 'transfer8', 'transfer9', 'transfer10', 'transfer11'];
 
 // Veřejné (promptem sdílené) šířky per preset – tytéž hodnoty vidí model.
 const WIDTHS = {
@@ -28,6 +28,7 @@ const WIDTHS = {
   transfer8: [420, 800, 1300],
   transfer9: [420, 860, 1300],
   transfer10: [420, 700, 1300],
+  transfer11: [420, 760, 1300],
 };
 
 // Klíče navíc mimo standardních 13 (iterace 58: transfer7 meri i :hover/:active).
