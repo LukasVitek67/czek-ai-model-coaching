@@ -1,0 +1,32 @@
+Iteration 78 — obnova vychoziho modelu po max_tokens stressu (judge 77, bod 2)
+Datum: 2026-12-14. Vetev: loop/czek-coaching.
+
+Cil: po stress batchi iterace 77 (CZEK_MAX_TOKENS 256-1024, preset transfer11) overit,
+ze vychozi rozpoctek je opet v platnosti a dalsi ziwa kola dokonci s attempts<=3.
+
+1) Rezidualni env: `env | grep -iE 'CZEK|MAX_TOKEN'` -> zadne CZEK_* promenne (jen PWD
+   obsahujici "czek" v ceste). MAX_TOKENS v coach.mjs:212 = parseInt(env.CZEK_MAX_TOKENS || '8192').
+   Zadny file-based prepis neexistuje (jediny knob je env, overeno grepem process.env v coach.mjs).
+
+2) Ziwa kola s vychozi nastavenim (env -u CZEK_MAX_TOKENS -u CZEK_TEMPERATURE):
+   - kolo 417 (normal preset, t=0.2, v11): maxTokens=8192, attempts=1, validationRetries=0,
+     finish=stop, 130/130, gradeOutputHash 6426ea60… == baseline, errorCount 0.
+   - kolo 418 (transfer11, CZEK_COURSE_TRANSFER=11): maxTokens=8192, attempts=1, vr=0,
+     finish=stop, 130/130, hash 6426ea60… == baseline.
+   - kolo 419 (transfer11): maxTokens=8192, attempts=1, vr=0, finish=stop, 130/130,
+     hash 6426ea60… == baseline.
+   -> 3/3 perfect, vsechny attempts=1 (<=3), defaultni budget 8192 se promitl v settings
+      kazdeho round JSON. Stress preset transfer11 se navratil k normalnimu chovani
+      (0 rejectu, 0 regeneraci).
+
+3) Regrese suite: 10/10 PASS (smoke, smoke-negative, grader-fallback, css-validation,
+   evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability,
+   attempt1-preservation). Smoke po kolech 417-419: 334 round recordu, 326 submisí clean,
+   glitche 4/4 zachyceny, 0 FP, fixture coverage 12/12 (normal=417, transfer11=419).
+
+4) BEST.md auto-refresh: normal best 417, transfer11 best 419 (tie-break novejsi, 130/130).
+   Strop skóre 130/130 od iterace 32 nezměněn.
+
+Zaver: judge 77 bod 2 splnen — rezidualni CZEK_MAX_TOKENS neexistuje, vychozi rozpoctek
+8192 je obnoven a potvrzen na 3 zivych kolech (normal + 2x transfer11) s attempts<=3.
+Ziva kola: 3, externi API: 0, klice nespotrebovany.

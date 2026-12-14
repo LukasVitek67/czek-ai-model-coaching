@@ -6,78 +6,65 @@ Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s 
 
 ## preset: normal
 
-- Skóre: **130/130** (kolo 356, 2026-12-14)
+- Skóre: **130/130** (kolo 417, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-356.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-417.css` (neupravená odpověď modelu)
 
 ```css
-* { box-sizing: border-box; }
-
-body { margin: 0; }
-
-main {
-  container-type: inline-size;
-  container-name: page;
+main{
   width: min(100vw - 63px, 1120px);
   margin-inline: auto;
+  container-type: inline-size;
+  container-name: main;
 }
 
-.hero {
+.hero{
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  align-items: center;
 }
 
-.hero h1 { margin: 0; }
-
-.hero a {
-  justify-self: start;
-  color: inherit;
-}
-
-.hero a:focus-visible,
-.card:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
-}
-
-.projects {
+.projects{
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
-.card {
-  min-width: 0;
-  aspect-ratio: 4 / 3;
+.card{
   background: rgb(218, 234, 224);
+  aspect-ratio: 4 / 3;
+  min-width: 0;
   overflow-wrap: anywhere;
-  padding: 12px;
 }
 
-.card.featured {
+.card.featured{
   background: rgb(255, 222, 155);
 }
 
-@container page (min-width: 540px) {
-  .hero {
+a:focus-visible{
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+@container main (min-width: 540px){
+  .hero{
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
   }
-  .projects {
+  .projects{
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
-@container page (min-width: 840px) {
-  .projects {
+@container main (min-width: 840px){
+  .projects{
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
-  .card.featured {
+  .card.featured{
     grid-column: span 2;
   }
 }
@@ -238,23 +225,20 @@ main {
 
 ## preset: transfer11
 
-- Skóre: **130/130** (kolo 416, 2026-12-14)
-- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=6, coaching=yes
-- Zdroj: `submissions/round-416.css` (neupravená odpověď modelu)
+- Skóre: **130/130** (kolo 419, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
+- Zdroj: `submissions/round-419.css` (neupravená odpověď modelu)
 
 ```css
 main {
-  box-sizing: border-box;
-  width: min(100vw - 95px, 1010px);
-  margin-inline: auto;
   container-type: inline-size;
   container-name: page;
+  width: min(100vw - 95px, 1010px);
+  margin-inline: auto;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+body {
+  margin: 0;
 }
 
 .hero {
@@ -262,52 +246,36 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  border-radius: 20px;
-  background: rgb(226, 228, 244);
+  align-items: center;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 6cqi, 3rem);
-  line-height: 1.1;
+  font-size: 1.75rem;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .hero a {
-  display: inline-block;
   justify-self: start;
-  padding: 12px 20px;
-  border-radius: 999px;
-  background: rgb(250, 216, 230);
-  color: rgb(20, 22, 40);
-  text-decoration: none;
+  color: #16324f;
   font-weight: 600;
 }
 
-a:focus-visible {
-  outline: 3px solid rgb(20, 22, 40);
-  outline-offset: 3px;
-}
-
-.projects{
+.projects {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  margin-top: 24px;
   padding: 0;
+  margin: 0;
 }
 
 .card {
+  background: rgb(226, 228, 244);
   aspect-ratio: 4 / 3;
   min-width: 0;
-  padding: 20px;
-  border-radius: 16px;
-  background: rgb(226, 228, 244);
-  color: rgb(20, 22, 40);
-  display: flex;
-  align-items: flex-end;
-  font-size: 1.125rem;
-  font-weight: 600;
+  padding: 16px;
+  box-sizing: border-box;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -316,20 +284,21 @@ a:focus-visible {
   background: rgb(250, 216, 230);
 }
 
+a:focus-visible {
+  outline: 3px solid #16324f;
+  outline-offset: 3px;
+}
+
 @container page (min-width: 580px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
   }
 
-  .hero a {
-    justify-self: end;
-    align-self: center;
-  }
-
   .projects {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
