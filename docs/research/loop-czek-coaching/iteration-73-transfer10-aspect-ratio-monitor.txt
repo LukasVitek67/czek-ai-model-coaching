@@ -1,0 +1,32 @@
+Iterace 73 – monitoring failure módu „featured ztraci aspect-ratio" na transfer10 (open item iterace 72)
+Datum: 2026-12-14. Pravidla v11 (vychozi), preset transfer10 (fixture '10', fixtureHash bb92f345...),
+teplota t=0.7, lokalni Strata model (external API 0, klice nespotrebovany).
+
+Duvod: kolo 395 (iterace 72) odhalilo novy failure mod – model ve 3-track container query dal
+.card.featured { aspect-ratio: auto } -> 5x cardRatio (auto vs 4/3) na sirkach 875/876/914/915/1440.
+Zatim 1x/2 vzorku t=0.7. Cil: overit, zda mod recidivuje (pripadna systematickost -> klauzule/validatcr).
+
+Mereni – 4 cervesta ziva kola (397-400), vse: transfer10, t=0.7, v11, finish=stop, attempts=1,
+validationRetries=0, gradeOutputHash 6426ea60... == baseline, errorCount 0, kategorie {}:
+  kolo 397: 130/130 perfect
+  kolo 398: 130/130 perfect
+  kolo 399: 130/130 perfect
+  kolo 400: 130/130 perfect
+Vysledek: 4/4 perfect, mod „aspect-ratio: auto u featured ve 3-track stavu" 0x ze 4.
+
+Kumulativne transfer10 t=0.7: 6 vzorku (395-400) = 5 perfect + 1 porazka (395, 125/130, 5x cardRatio).
+Miss-rate 1/6 ~= 16,7 %; horni mez rule of three 3/6 = 50 % -> neni dokaz systematickosti.
+Kumulativne transfer10 celkem: 7 kol (t=0.2 1/1 perfect; t=0.7 5/6 perfect).
+Rozhodnuti: cilena klauzule/validátor proti „aspect-ratio: auto u featured" ZATEM NEPOTREBNA
+(spolecny postup jako u 2-track/focusOutline_trid – branou je known-failure záznam + fixture, ne klausule).
+Mod zustava na listku sledovanych modu; pri dalsi recidivi (>=2/6) zvazit klauzuli.
+
+Testy po mere (suite 9/9 exit 0):
+  smoke: 315 round records (dride 311, +4), css validace 310 submisí clean, glitche 4/4, 0 FP,
+    fixture coverage 11/11 (transfer10=400), known-failures 239/258/284/359 OK, fixtury 130/130;
+  smoke-negative, grader-fallback, css-validation, evidence-cache, prompt-hygiene, coach-cli,
+  mutation-audit, hover-capability: PASS.
+BEST.md auto-refresh: sekce transfer10 130/130 (kolo 400); ostatni presety beze zmeny.
+
+Zmena skriptu: ZADNA (ciste merici iterace). Zmeny v repozitori: 4x results/round-397..400.json,
+4x submissions/raw + css, BEST.md (auto-refresh), tato evidence.
