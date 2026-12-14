@@ -9,6 +9,7 @@
     "test/coach-cli.js",
     "test/mutation-audit.js",
     "test/hover-capability.js",
-    "test/attempt1-preservation.js"
+    "test/attempt1-preservation.js",
+    "test/degenerate-retry-e2e.js"
   ]
 }
