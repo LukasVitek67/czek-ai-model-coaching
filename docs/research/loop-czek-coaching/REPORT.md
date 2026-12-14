@@ -1,35 +1,33 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 12)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 13)
 
 ## Co se v této iteraci změnilo
-1. **Oprava graderu – ozone headless (blok, který odmítl iteraci 11):** grader (Electron) se na Linuxu spouští s `--ozone-platform=headless` (jen linux; fallback bez flagu, kdyby headless platforma nepoběhla). Důvod: ozone wayland se bez `WAYLAND_DISPLAY` pri initulu zasekne (hang bez žádné chyby, 25s timeout); cookie/x11 fallback z iterace 11 (commit `53cf6d6`, mimo větev) v judge prostředí selhal – smoke hlásil „grader nevrátil publicRows". argv u electrona přitom obsahuje i additional flagy, takže `grade.cjs` detekuje `--evidence`/`--grade` přes celé argv. **Ekvivalence měření ověřena:** headless publicRows jsou bajtove identické se headed evidencí pro všech 4 fixture variant (normal/transfer/transfer2/transfer3) a přegrádování známých best CSS (round-92 normal, round-111 transfer3) dává headless 130/130. Smoke: před itercí grader hangoval a selhával, po opravě `OK smoke: 390,750,1280 | round records OK (34)` za 0,65 s.
-2. **Coaching pravidlo v4 = v2 + middle 2-track stav + `minmax(0, 1fr)`:** body (3) „project grid musí obsahovat všechny tři column states jako samostatné kroky, middle two-column stav se nesmí přeskočit" (cíl: porážka 106 z v2) a (5) „track sizes `minmax(0, 1fr)` místo holého `1fr`, aby se položky zmenšily pod min-content šířku" (cíl: overflow z holého 1fr, nález z odmítnuté iterace 11). Znění v repozitáři: `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`.
-3. **Měření v4 na transfer3, t=0.2, 7 nových kol (112–118):** **130 ×7 = 7/7 perfect, průměr 130,00** – poprvé v historii série. Všech 7 kol: `min(100vw - 71px, 1000px)`, `minmax(0, 1fr)`, 0 chyb, finish=stop, attempts=1. Cílené failure modes (přeskočený middle stav, holé 1fr → overflow) se neobjevily ani v jednom kole.
-4. **Počty kol:** čísla 112–118 se znovupoužila – záznamy odmítnuté iterace 11 (112–124) nejsou na větvi (commit `53cf6d6` nebyl accepted), takže jde o čerstvé nezávislé round records v repozitáři.
-5. **Bezpečnost:** grep diffu a nových záznamů na klíče/tokany prázdný; smyčka používá jen lokální Strata; commit `4f07565` na `loop/czek-coaching`, strom čistý; smoke po změně OK (34 recordů).
+1. **Stability study pravidla v4 na transfer3 (hlavní open focus soudce – „7/7 může být štěstí"):**
+   - **t=0.7, 8 nových kol (119–126): 8/8 perfect, průměr 130,00** – poprvé změřena v4 při vyšší teplotě.
+   - **t=0.2, 3 další kola (127–129): 3/3 perfect** → celkem v4 na transfer3: **t=0.2 10/10 (průměr 130,00), t=0.7 8/8 (průměr 130,00), dohromady 18/18, 0 chyb ve všech kolech**, finish=stop, attempts=1. Průměr 130,00 se potvrdil jako stabilita, ne štěstí.
+2. **Vzorky aktuálních pravidel na lehčích fixturech (baseline tam byly 130 – jde o stabilitu, ne přínos):** normal t=0.2: kolo 130 = 120/130 (10 color chyb – cardColor rgb(218,234,208) vs 234,224; stejná stylová chyba jako kolo 95), kolo 131 = 130/130. transfer2 t=0.2: kolo 132 = 130/130, kolo 133 = 120/130 (chybí 2-track stav na 799–801 + pageOverflow na 320 – prahová/hranová chyba). **Nález:** na fixturech, kde baseline už byl 130, coaching občas uškodí (barva, prahová logika); transfer3 zůstává jediný meritelný preset pro pravidla.
+3. **Evidence:** normal/transfer2 se přefetchly (fixtureHash v cache byl starší); publicRows bajtove identické, změnil se jen hash/timestamp – měření srovnatelné.
+4. **BEST.md** se automaticky aktualizoval (remíza 130 → novější kolo: normal = kolo 131, transfer3 = kolo 129).
+5. **Bezpečnost a testy:** grep diffu na klíče/tokany prázdný; smyčka používá jen lokální Strata; `node test/smoke.js` OK (49 round records); commit `78885ea` na `loop/czek-coaching`, strom čistý.
 
-## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron)
+## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
 |------|---|---|---|---|
-| 1–5, 90–97 | dle předchozích zpráv | — | 0.2 | (historie: 53→130 normal, 91→130 transfer, 130 transfer2 ×2, edge case 512 tokenu, 115 transfer off-by-one) |
-| 98 | transfer3 | bez coachingu | 0.2 | 83/130 – baseline |
-| 99 | transfer3 | v1 | 0.2 | 130/130 |
-| 100 | transfer3 | bez coachingu | 0.2 | 130/130 |
-| 101 | transfer3 | bez coachingu | 0.7 | 99/130 – 100% místo 100vw |
-| 102 | transfer3 | v1 | 0.2 | 99/130 – stejná chyba i s coachingem |
-| 103 | transfer3 | v1 | 0.7 | 130/130 |
-| 104 | transfer3 | v1 | 0.2 | 130/130 |
-| 105–111 | transfer3 | v2 (+100vw) | 0.2 | 130, 121, 130, 130, 130, 130, 130 – 6/7 perfect, průměr 128,71 |
-| 112–118 | transfer3 | **v4 (+2-track stav, +minmax(0,1fr))** | 0.2 | **130 ×7 – 7/7 perfect, průměr 130,00** |
+| 98–104 | transfer3 | baseline/v1 | 0.2/0.7 | baseline průměr 104; v1 122,25 (3/4) |
+| 105–111 | transfer3 | v2 (+100vw) | 0.2 | 6/7 perfect, průměr 128,71 |
+| 112–118 | transfer3 | v4 (+2-track stav, +minmax(0,1fr)) | 0.2 | 7/7 perfect, průměr 130,00 |
+| **119–126** | **transfer3** | **v4** | **0.7** | **8/8 perfect, průměr 130,00** |
+| **127–129** | **transfer3** | **v4** | **0.2** | **3/3 perfect → celkem t=0.2 10/10** |
+| **130–131** | **normal** | **v4** | **0.2** | **120, 130 (průměr 125; baseline 130)** |
+| **132–133** | **transfer2** | **v4** | **0.2** | **130, 120 (průměr 125; baseline 130)** |
 
-Shrnutí: baseline transfer3 průměr 104 (83/130/99); v1 coaching 122,25 (3/4 perfect napříč teplotami); v2 128,71 (6/7); **v4 130,00 (7/7)** a 0 chyb ve všech kolou. (Iterace 11 měřila v3 pravidlo 6/7, průměr 128,29, ale commity byly odmítnuty kvůli selhání smoke v judge prostředí – viz NOTES.)
+Shrnutí: v4 na transfer3 = **18/18 perfect při obou teplotách (průměr 130,00)**; na lehčích fixturech má coaching nevýznamné/občas negativní rozdíly oproti baseline 130 (barva, prahová hrana) – transfer3 je meritelný preset.
 
 ## Commity
-`4f07565` (test(coaching): pravidlo v4 – transfer3 7/7 perfect; grader na ozone headless; kola 112–118) na `loop/czek-coaching`; dříve `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `b975636`, `990c9e9`. Strom čistý.
+`78885ea` (test(coaching): stability study v4 – transfer3 10/10 pri t=0.2 a 8/8 pri t=0.7; normal/transfer2 vzorky, kola 119–133) na `loop/czek-coaching`; dříve `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
 
 ## Co je otevřené příště
-- **Více vzorků v4** – 7/7 může být i štěstí; minimálně 10+ kol, případně t=0.7, aby se průměr 130,00 potvrdil.
-- **Vzorky na normal/transfer2** s aktuálními pravidly (baseline tam byly všechny 130, jde o stabilitu).
-- **Fixture-variant coverage v smoke/CI jedním příkazem** (reference + codex rekonstrukce pro všech 4 variant) – pořád otevřené.
-- Sledovat headless grader v judge prostředí (fallback bez flagu by měl pokrýt platformy bez headless ozone).
+- **Fixture-variant coverage v smoke/CI jedním příkazem** (reference + codex rekonstrukce pro všech 4 variant) – dlouhodobě otevřené.
+- **Fallback graderu rozšířit i na timeout/signal** (dnešní fallback pokrývá jen spawn error) a sledovat headless chování v judge sandboxi.
+- **Případné pravidlo v5** cílené na cardColor (barva karty) a prahovou hraniční logiku (container inline size na hranách) – nález z kol 130/133; měřit jen na transfer3, kde je baseline < 130,jinak přínos nelze oddělit od šumu.
 
 Neověřené na tomto PC: nic – grader i trasa modelu běží native na Linuxu (Electron headless); testy vyžadující Windows se v repozitáři nejsou.
