@@ -8,7 +8,12 @@
 //   (b) prompt obsahuje přesně 3 veřejné šířky presetu jako řádky pozorování `width Npx:`,
 //   (c) v promptu nejsou žádné cílové CSS stopy – markup, pravidla ani pozorování
 //       neobsahují složené závorky `{`/`}`; jakákoli CSS pravidla by je prozradila,
-//   (d) unit kontroly samotného skeneru čísel na syntetických vstupech.
+//   (d) v promptu nejsou výsledky graderu (druhá polovina §3: grader vypisuje
+//       `{points,total,errors}` / `{codex,total,hiddenViewports,failures}` a skóre
+//       ve tvaru N/130 – žádný z těchto tokenů se v promptu neobjeví),
+//   (e) unit kontroly samotných skenerů (čísla i grader-tokeny) na syntetických
+//       vstupech, včetně hraničních případů ("breakpoint" ≠ "point",
+//       "fails" v pravidlech ≠ "failures").
 // Skryté/veřejné šířky se čtou z definice v grade.cjs (stejným parsingem jako
 // evidence-cache.js), takže test hlídá i drift fixture vs prompt builder.
 // Pozor: --dry-run v coach.mjs nejdřív dotazuje Strata /v1/models (stávající chování).
@@ -42,6 +47,26 @@ function numberIn(text, w) {
   return new RegExp(`(?<![\\d.])${w}(?![\\d.])`).test(text);
 }
 
+// Tokeny výsledků graderu (druhá polovina TASK §3): grade.cjs vrací
+// { points, total, errors } (self-check) a { codex, total, hiddenViewports,
+// failures } (grade mód); skóre má tvar N/130. Prompt by žádný z nich
+// obsahovat neměl. Hranice slov zabraňují false positive: "breakpoint"
+// (legitimitní slovo v pravidlech) NENÍ "point" a "fails" (legitimitní v
+// pravidlech) NENÍ "failures".
+const GRADER_LEAK_PATTERNS = [
+  [/\bscore[ds]?\b/i, 'token "score/scores/scored"'],
+  [/\bpoints?\b/i, 'token "point/points"'],
+  [/\bfailures\b/i, 'token "failures"'],
+  [/\bhiddenViewports\b/i, 'token "hiddenViewports"'],
+  [/\bhidden\s+widths?\b/i, 'phrase "hidden width(s)"'],
+  [/\b\d{1,3}\s*\/\s*130\b/, 'skóre ve tvaru N/130'],
+];
+
+// Vrací seznam popisků pro úniky tokenů výsledků graderu v textu (prázdný = clean).
+function graderLeaks(text) {
+  return GRADER_LEAK_PATTERNS.filter(([re]) => re.test(text)).map(([, label]) => label);
+}
+
 let fail = 0;
 
 for (const [variant, preset] of PRESETS) {
@@ -73,11 +98,13 @@ for (const [variant, preset] of PRESETS) {
   }
   // (c) žádné cílové CSS stopy (závorky by se v legit promptu neobjevily)
   if (prompt.includes('{') || prompt.includes('}')) errs.push('prompt obsahuje cílové CSS stopy ({/})');
+  // (d) žádné výsledky graderu (score/points/failures/N-130/hidden widths)
+  for (const leak of graderLeaks(prompt)) errs.push(`prompt prozrazuje výsledek graderu: ${leak}`);
   // sanity: prompt je prompt, ne prázdný výstup
   if (!prompt.includes('<main>') || !prompt.includes('width thresholds')) errs.push('prompt postrádá markup/prahy');
 
   if (errs.length) { for (const e of errs) console.error(`FAIL ${preset}: ${e}`); fail++; }
-  else console.log(`OK ${preset}: skrytých ${hidden.length} šířek skryto, pozorování ${visible.join('/')}, bez CSS stop`);
+  else console.log(`OK ${preset}: skrytých ${hidden.length} šířek skryto, pozorování ${visible.join('/')}, bez CSS stop, bez tokenů graderu`);
 }
 
 // Unit kontroly skeneru numberIn na syntetických vstupech.
@@ -95,5 +122,23 @@ for (const [name, got, want] of unit) {
   if (got !== want) { console.error(`FAIL unit "${name}": čekal ${want}, dostal ${got}`); fail++; }
 }
 
+// Unit kontroly skeneru graderLeaks na syntetických vstupech (úniky i legimitní
+// text – hranice slov musí odlišit "breakpoint" od "point" a "fails" od "failures").
+const unitGrader = [
+  ['únik "Score: 130/130"', graderLeaks('Score: 130/130').length, 2],
+  ['únik "points: 129"', graderLeaks('points: 129').length, 1],
+  ['únik "failures: 2 items"', graderLeaks('failures: 2 items').length, 1],
+  ['únik "hiddenViewports: 10"', graderLeaks('hiddenViewports: 10').length, 1],
+  ['únik "hidden widths are [...]"', graderLeaks('hidden widths are [320, 771]').length, 1],
+  ['únik "129/130"', graderLeaks('you scored 129/130').length, 2],
+  ['ne: "breakpoint"', graderLeaks('container breakpoint queries').length, 0],
+  ['ne: "breakpoints at thresholds"', graderLeaks('breakpoints at 520px and 980px').length, 0],
+  ['ne: "fails the overflow check"', graderLeaks('which fails the overflow check at the narrowest viewport').length, 0],
+  ['ne: měření main=327px', graderLeaks('width 390px: main=327px heroTracks=1').length, 0],
+];
+for (const [name, got, want] of unitGrader) {
+  if (got !== want) { console.error(`FAIL unit grader "${name}": čekal ${want}, dostal ${got}`); fail++; }
+}
+
 if (fail) { console.error(`prompt-hygiene: FAIL (${fail})`); process.exit(1); }
-console.log('OK prompt-hygiene: 7/7 presetů – prompt bez skrytých šířek a bez cílového CSS, unit kontroly OK');
+console.log('OK prompt-hygiene: 7/7 presetů – prompt bez skrytých šířek, bez cílového CSS a bez tokenů výsledků graderu, unit kontroly OK');
