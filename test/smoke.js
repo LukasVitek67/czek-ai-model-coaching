@@ -2,6 +2,8 @@
 // Navíc assert round records: kola od 90 (retry pipeline) musí mít settings.attempts/finishReason
 // a hlavička raw-N.txt s nimi souhlasit; neúspěšné kolo musí nést pole failure. (Trvalý důkaz
 // retry pipeline - dřívější kola 1-5 před retry vznikla a mají lower schéma záměrně.)
+// Od iterace 23 běží v tom samém příkazu i CSS validace (cssvalidate.mjs): glitche 205/207
+// musí být zachyceny a submise se skóre nesmí vyvolat falešný poplach.
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -45,4 +47,43 @@ for (const f of fs.readdirSync(CACHE)) {
 }
 if (checked < 5) { console.error('očekáváno alespoň 5 round records, je ' + checked); process.exit(1); }
 
-console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`);
+// Iterace 23: CSS validace jako součást smoke - loop driver tak kontroluje modelove
+// glitche automaticky jedním příkazem (dřív jen samostatný test/css-validation.js).
+// Stejná pravidla: známé glitche (205 useklý začátek, 207 CQ na kontejner) musí být
+// zachyceny, submise s score!=nesmí vyvolat falešný poplach, prázdná/kolapsaná odpověď
+// (score=null) je známá chyba a do FP se nepočítá.
+const { validateCss } = require('../cssvalidate.mjs');
+function extractCss(text) {
+  const fence = text.match(/```(?:css)?\s*\n([\s\S]*?)```/);
+  return (fence ? fence[1] : text).trim();
+}
+function rawBody(file) {
+  const raw = fs.readFileSync(file, 'utf8');
+  const idx = raw.indexOf('\n\n');
+  return idx >= 0 ? raw.slice(idx + 2) : raw;
+}
+const mustCatch = { 205: 'truncated', 207: 'container-query' };
+let caught = 0;
+let falsePositives = 0;
+let validated = 0;
+for (const f of fs.readdirSync(path.join(ROOT, 'submissions'))) {
+  const m = f.match(/^raw-(\d+)\.txt$/);
+  if (!m) continue;
+  const round = parseInt(m[1], 10);
+  const problems = validateCss(extractCss(rawBody(path.join(ROOT, 'submissions', f))));
+  if (!problems.length) { validated++; continue; }
+  if (mustCatch[round]) { caught++; continue; }
+  const recFile = path.join(CACHE, `round-${round}.json`);
+  const scoreNull = fs.existsSync(recFile) && JSON.parse(fs.readFileSync(recFile, 'utf8')).score === null;
+  if (!scoreNull) {
+    console.error(`round ${round}: validátor nahlásil chybu u submise se score!=null: ${problems.join(' | ')}`);
+    process.exit(1);
+  }
+}
+if (caught !== Object.keys(mustCatch).length) {
+  console.error(`css validace: očekáváno zachycení glitchů ${Object.keys(mustCatch).join('/')}, zachyceno ${caught}`);
+  process.exit(1);
+}
+
+console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
+  `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`);
