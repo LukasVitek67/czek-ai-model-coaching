@@ -343,32 +343,28 @@ main {
 
 ## preset: transfer3
 
-- Skóre: **130/130** (kolo 111, 2026-12-13)
+- Skóre: **130/130** (kolo 118, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-111.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-118.css` (neupravená odpověď modelu)
 
 ```css
 *,
 *::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
-}
+*::after { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #16302b;
-  background: #f7f5f0;
+  min-height: 100vh;
+  background: #f6f2ec;
+  color: #16241f;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
 }
 
 main {
-  inline-size: max(0px, min(100vw - 71px, 1000px));
+  width: min(100vw - 71px, 1000px);
   margin-inline: auto;
+  padding-block: 32px;
   container-type: inline-size;
   container-name: page;
 }
@@ -378,6 +374,9 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #12352b, #1f5c4a);
+  color: #f6f2ec;
   align-items: center;
 }
 
@@ -386,7 +385,7 @@ main {
   font-size: clamp(1.75rem, 7cqw, 3rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .hero a {
@@ -394,20 +393,19 @@ main {
   display: inline-block;
   padding: 12px 20px;
   border-radius: 999px;
-  background: #16302b;
-  color: #f7f5f0;
+  background: #fcdcb4;
+  color: #16241f;
   font-weight: 600;
   text-decoration: none;
-  overflow-wrap: break-word;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.hero a:hover {
-  background: #24504a;
-}
+.hero a:hover { background: #ffe9cd; }
 
 .hero a:focus,
 .hero a:focus-visible {
-  outline: 3px solid #16302b;
+  outline: 3px solid #fcdcb4;
   outline-offset: 3px;
 }
 
@@ -415,23 +413,27 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  margin-top: 24px;
 }
 
 .card {
-  aspect-ratio: 4 / 3;
-  min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
   padding: 16px;
-  border-radius: 14px;
-  background: rgb(208, 232, 222);
+  border-radius: 16px;
+  background: #d0e8de;
+  color: #16241f;
   font-weight: 600;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .card.featured {
-  background: rgb(252, 220, 180);
+  background: #fcdcb4;
 }
 
 @container page (min-width: 520px) {
@@ -443,6 +445,7 @@ main {
 
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 

@@ -46,3 +46,37 @@ Výsledek (t=0.2, kola 105–111): 130, 121, 130, 130, 130, 130, 130 → **6/7 p
 ve všech 7 kolách** (v1 porážka 102 měla 31 width chyb). Jediná porážka (106, 121/130) je
 nový, jiný failure mode: chybí
 2-track stav mezi prahy (layout-only chyby na 1035–1037), nikoliv scrollbar chyba.
+
+## v4 = v2 + middle 2-track stav + minmax(0, 1fr) (kola 112–118, iterace 12)
+
+Navíc k v2: (3) project mřížka musí obsahovat všechny tři column states jako samostatné kroky –
+middle two-column stav se nesmí přeskočit ani zhrnout (cíl: porážka 106 z v2 a kolo 113 z v3);
+(5) track sizes mají být `minmax(0, 1fr)` místo holého `1fr`, aby se položky zmenšily pod
+min-content šířku (cíl: overflow z holého 1fr, kolo 113 z v3 – viz NOTES iterace 11).
+
+> Previous submission missed width and layout tests. General rules: (1) The two thresholds
+> apply to the main container inline size, not the viewport. Container size = viewport width
+> minus the fixed outer gutter, clamped by the content cap. Derive the gutter from the mobile
+> sample and the cap from the desktop sample; test one pixel below and exactly at each
+> threshold. (2) Measure the gutter against the viewport, not against percentages of the
+> parent: a vertical scrollbar costs roughly 15 px, and percentage widths of a containing
+> block are computed without the scrollbar, which makes the container about 15 px wider at
+> every viewport. Build the main width from a viewport-based length such as min(100vw -
+> <gutter>px, <cap>). (3) Set track count, gap and hero padding separately per breakpoint:
+> one column below the first threshold (smaller gap and padding), two columns between the
+> thresholds, three columns with the wider gap above the second. The project grid must
+> contain all three column states as separate steps - never skip the middle two-column state
+> between the thresholds. (4) A featured item spans two tracks only when three tracks exist;
+> its measured width includes the internal grid gap. (5) Size tracks with minmax(0, 1fr)
+> instead of bare 1fr, so grid items can shrink below their min-content width; a bare 1fr
+> lets long unbreakable content widen a track past the container and overflow the page.
+
+Výsledek (t=0.2, kola 112–118): **130 ×7 → 7/7 perfect, průměr 130,00** (v2: 6/7, 128,71;
+v1: 2/3, 119,67; baseline bez coachingu: 104). Všech 7 kol: `min(100vw - 71px, 1000px)`,
+`minmax(0, 1fr)`, 0 chyb, finish=stop, attempts=1. Cílené failure modes (přeskočený middle
+stav, holé 1fr → overflow) se neobjevily ani v jednom kole.
+
+Poznámka k měření: kola 112–118 běží po opravě graderu na ozone headless (`--ozone-platform=
+headless`, grade.cjs) – headless publicRows jsou bajtove identické s headed evidence pro všech
+4 fixture variant a přegrádování best CSS dává stejná skóra (130/130), takže série je srovnatelná
+s kolou 105–111 (headed).

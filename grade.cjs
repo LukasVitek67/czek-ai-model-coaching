@@ -80,7 +80,8 @@ function coachingFor(failureTypes) {
   return '\nPrevious submission missed ' + failureTypes.join(', ') + '. ' +
     reminders.filter(([keys]) => keys.some((key) => failureTypes.includes(key))).map(([, tip]) => tip).join(' ');
 }
-const mode = process.argv[2];
+// argv u electronu muze obsahovat i additional flagy (napr. --ozone-platform), tak mode hledame v celém argv.
+const mode = process.argv.includes('--evidence') ? '--evidence' : process.argv.includes('--grade') ? '--grade' : null;
 if (!process.versions.electron) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'czek-reconstruct-'));
   try {
@@ -88,7 +89,16 @@ if (!process.versions.electron) {
     delete env.ELECTRON_RUN_AS_NODE;
     // Na Linuxu bez root nemame SUID chrome-sandbox; grader i tak blokuje external requests.
     if (process.platform === 'linux') env.ELECTRON_DISABLE_SANDBOX = '1';
-    const result = spawnSync(require('electron'), [__filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: 25000 });
+    // Ozone headless: grader ma skryte okno a realny display nepotrebuje. Na Linuxu je to
+    // nejstoprovnější cesta - ozone wayland se bez WAYLAND_DISPLAY dokaze pri initulu zaseknout
+    // (hang, zadna chyba; stacil 25s timeout). Mereni overeno identicke: publicRows bajtove stejne
+    // pro vsech 4 fixture variant a přegrádování best CSS (130/130) headless = headed.
+    // Kdyby headless platforma neběhla, zkusíme to bez flagu (předchozí chování).
+    const headlessFlag = process.platform === 'linux' ? ['--ozone-platform=headless'] : [];
+    let result = spawnSync(require('electron'), [...headlessFlag, __filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: 25000 });
+    if (result.error && headlessFlag.length) {
+      result = spawnSync(require('electron'), [__filename, ...process.argv.slice(2)], { env, windowsHide: true, stdio: 'inherit', timeout: 25000 });
+    }
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;
   } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
@@ -144,7 +154,7 @@ if (!process.versions.electron) {
     const codex = await grade(codexReconstruction);
     console.log(JSON.stringify({ codex: codex.points, total: codex.total, hiddenViewports: hidden.length, failures: codex.errors }));
     if (mode === '--grade') {
-      const file = process.argv[3];
+      const file = process.argv[process.argv.indexOf('--grade') + 1];
       if (!file || fs.statSync(file).size > 512 * 1024) throw new Error('Provide a CSS file up to 512 KiB');
       const result = await grade(fs.readFileSync(file, 'utf8'));
       console.log(JSON.stringify(result));
