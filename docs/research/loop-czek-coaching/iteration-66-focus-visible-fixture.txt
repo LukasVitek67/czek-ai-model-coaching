@@ -1,0 +1,43 @@
+Iterace 66 – deterministická fixture pro focusOutline failure mód (kolo 359) v smoke
+====================================================================================================
+Zadání (judge 65, bod 1): „Deterministická fixture pre focusOutline mód do smoke
+(round-359.css known-failure 120/130 + clause-fix 130/130) podľa vzoru iterácií 29/35."
+Live kola 0, externí API 0 – vše lokálně (Strata engine se ani nespouštěl, jen grader + testy).
+
+CO SE PŘIDALO
+1) test/fixtures/round-359-focus-visible-fix.css
+   = bajtová kopie submissions/round-359.css (transfer5, t=1.5, pravidla v10, 120/130)
+   + jediná rule `a:focus-visible { outline: 3px solid #111827; }` mimo breakpoint query.
+   Je to fixture klauzule (15) z pravidel v11 (iterace 65): focus ring odkazu je součást
+   designu; model styluje outline jen .card:focus/-visible a <a> zůstává na UA prstenu 1px.
+2) test/smoke.js – known-failure regresní kontrola kola 359 (vzor bloků 258/284):
+   - submissions/round-359.css musí grádnout přesně 120/130 se 10 chybami focusOutline
+     (expected 3px, actual 1px) na skrytých šířkách transfer5 [320,840,841,842,852,853,854,870,871,1440];
+   - fixture round-359-focus-visible-fix.css musí grádnout 130/130 (mechanismus dokázán aktivně).
+   - summary řádek: „known-failure round 359: 120/130 10x focusOutline | focus-visible fixture 130/130".
+3) test/smoke-negative.js – sandbox nyní kopíruje submissions/round-359.css a fixture
+   (ponaučení iterace 62: každý known-failure soubor MUST být zkopírovaný i do sandboxu)
+   a stub grade.cjs má větev pro round-359.css, která vrací known-failure výsledek 120/130.
+
+MĚŘENÍ PŘED -> PO
+- Přímé grade.cjs měření (CZEK_COURSE_TRANSFER=5, Electron headless):
+  submissions/round-359.css            = 120/130, 10× focusOutline 3px->1px  (shodné s
+                                         results/round-359.json a hash emituje grader)
+  test/fixtures/round-359-focus-visible-fix.css = 130/130, 0 chyb
+- Suite PŘED iterací (HEAD 22da1b3, dle iterace 65): 9/9 exit 0.
+- Suite BĚHEM (smoke.js rozšířen, sandbox zatím bez round-359): smoke-negative exit 1
+  („submissions/round-359.css chybí") – přesně divergence, na kterou upozorňuje ponaučení
+  iterace 62; po doplnění kopí + stub větve: smoke-negative 3/3 scénářů.
+- Suite PO: 9/9 exit 0 (smoke, smoke-negative, grader-fallback, css-validation,
+  evidence-cache, prompt-hygiene, coach-cli, mutation-audit, hover-capability).
+  Smoke čísla: 286 round records, css validace 281 clean + glitche 4/4 + 0 FP,
+  fixture coverage 9/9 (normal=356 transfer=278 transfer2=279 transfer3=307 transfer4=283
+  transfer5=371 transfer6=333 transfer7=364 transfer8=363), known-failures 239/258/284/359.
+
+POZNÁMKY
+- mustCatch registr (205/207/2/348) se nemění – focusOutline mód není CSS validační glitch,
+  jde o chybějící deklaraci, stejný vzor jako 258/284 (known-failure + fixture, ne mustCatch).
+- Skóre se nemění: loop je od iterace 32 uzavřen na 130/130; tato iterace přidává trvalou
+  regressionní branu, aby se focusOutline mód (odhalený stresem t=1.5 v iteraci 65) nikdy
+  ztratil z dohledu a aby klauzula (15) měla aktivní deterministický důkaz v CI.
+- Secret scan diffu: změny pouze v test/*.js a test/fixtures/*.css, žádná klíče.

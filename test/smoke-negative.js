@@ -39,12 +39,19 @@ fs.copyFileSync(path.join(ROOT, 'submissions', 'round-239.css'), path.join(SANDB
 fs.copyFileSync(path.join(ROOT, 'submissions', 'round-258.css'), path.join(SANDBOX, 'submissions', 'round-258.css'));
 // known-failure round 284 (iterace 31, transfer5) potřebuje submissions/round-284.css
 fs.copyFileSync(path.join(ROOT, 'submissions', 'round-284.css'), path.join(SANDBOX, 'submissions', 'round-284.css'));
+// known-failure round 359 (iterace 66, transfer5, focusOutline mód) potřebuje submissions/round-359.css
+// a fixture s klauzulí 15 (a:focus-visible) - ponaučení iterace 62: každý known-failure MUSÍ být
+// zkopírovaný i do sandboxu, jinak smoke.js v sandboxu spadne na chybějícím souboru.
+fs.copyFileSync(path.join(ROOT, 'submissions', 'round-359.css'), path.join(SANDBOX, 'submissions', 'round-359.css'));
 fs.mkdirSync(path.join(SANDBOX, 'test', 'fixtures'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'test', 'fixtures', 'round-258-clause13-fix.css'),
   path.join(SANDBOX, 'test', 'fixtures', 'round-258-clause13-fix.css'));
 // focusOutline kontrola (iterace 51) potřebuje mutaci 2px :focus-visible outline
 fs.copyFileSync(path.join(ROOT, 'test', 'fixtures', 'focus-outline-2px-mut.css'),
   path.join(SANDBOX, 'test', 'fixtures', 'focus-outline-2px-mut.css'));
+// fixture klauzule 15 pro round 359 (iterace 66) - až po mkdir fixtures výše
+fs.copyFileSync(path.join(ROOT, 'test', 'fixtures', 'round-359-focus-visible-fix.css'),
+  path.join(SANDBOX, 'test', 'fixtures', 'round-359-focus-visible-fix.css'));
 // pravý validátor pro scénáře 1 a 3; poškozený validátor (vždy []) pro scénář 2
 const VALIDATOR = fs.readFileSync(path.join(ROOT, 'cssvalidate.mjs'), 'utf8');
 const BROKEN_VALIDATOR = 'export function validateCss() { return []; }\n';
@@ -54,6 +61,7 @@ const BROKEN_VALIDATOR = 'export function validateCss() { return []; }\n';
 // pro round-258.css known-failure barevného módu (120/130, 10x featureColor) - iterace 29,
 // pro round-284.css known-failure chybějícího 2-track stavu (121/130) - iterace 31.
 // Pro focus-outline-2px-mut.css known-failure focusOutline (120/130, 10x 3px->2px) - iterace 51.
+// Pro round-359.css known-failure focusOutline UA ring (120/130, 10x 3px->1px) - iterace 66.
 // Fixture round-258-clause13-fix.css spadá do výchozí větve (130/130).
 const STUB_GRADER = `// stub pro negative test - žádný Chromium
 const args = process.argv.slice(2);
@@ -75,6 +83,11 @@ if (args[0] === '--evidence') {
   }
   console.log(JSON.stringify({ codex: 130, total: 130, hiddenViewports: 10, failures: [] }));
   console.log(JSON.stringify({ points: 121, total: 130, errors }));
+} else if ((args[args.length - 1] || '').endsWith('round-359.css')) {
+  const widths = [320, 840, 841, 842, 852, 853, 854, 870, 871, 1440];
+  console.log(JSON.stringify({ codex: 130, total: 130, hiddenViewports: 10, failures: [] }));
+  console.log(JSON.stringify({ points: 120, total: 130,
+    errors: widths.map((w) => ({ width: w, key: 'focusOutline', expected: '3px', actual: '1px' })) }));
 } else if ((args[args.length - 1] || '').endsWith('focus-outline-2px-mut.css')) {
   const widths = [320, 587, 588, 589, 887, 888, 889, 1167, 1168, 1510];
   console.log(JSON.stringify({ codex: 130, total: 130, hiddenViewports: 10, failures: [] }));

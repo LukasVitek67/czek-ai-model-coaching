@@ -7,6 +7,8 @@
 // Od iterace 24 sem spada i fixture-variant coverage: vsech fixture variant (reference +
 // codex rekonstrukce + nejlepší modelová submise presetu) se přegrádovávají v tom samém běhu.
 // Od iterace 31 sem spada i known-failure regresní kontrola kola 284 (transfer5, 121/130).
+// Od iterace 66 sem spada i known-failure regresní kontrola kola 359 (transfer5, 120/130,
+// focusOutline mód z t=1.5 stresu) + fixture round-359-focus-visible-fix.css (130/130).
 // Od iterace 27 sem spada i known-failure regresní kontrola kola 239 (129/130, pageOverflow@320).
 const { spawnSync } = require('child_process');
 const fs = require('fs');
@@ -257,10 +259,45 @@ for (const [variant, preset] of VARIANTS) {
   }
 }
 
+// Iterace 66: known-failure regresní kontrola kola 359 (transfer5, t=1.5, v10) - focusOutline
+// failure mód objevený stresem iterace 65: model styluje outline jen .card:focus/-visible a <a>
+// zustava na UA prstenu 1px misto pozorovanych 3px. Fixtures test/fixtures/
+// round-359-focus-visible-fix.css (jedy diff = a:focus-visible{outline:3px}) dokazuje
+// mechanismus klauzule 15 aktivne (120 -> 130). Vzor iteraci 29/35.
+{
+  if (!fs.existsSync(path.join(ROOT, 'submissions', 'round-359.css'))) {
+    console.error('known-failure: submissions/round-359.css chybí'); process.exit(1);
+  }
+  const g = spawnSync(process.execPath, ['grade.cjs', '--grade', 'submissions/round-359.css'], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: '5' },
+  });
+  const scoreLine = (g.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!scoreLine) { console.error('known-failure: grader nevrátil skóre pro round-359'); process.exit(1); }
+  const score = JSON.parse(scoreLine);
+  const ok = score.points === 120 && score.total === 130 && score.errors.length === 10
+    && score.errors.every((e) => e.key === 'focusOutline' && e.expected === '3px' && e.actual === '1px');
+  if (!ok) {
+    console.error(`known-failure round 359: očekáváno 120/130 se 10x focusOutline 3px->1px, ` +
+      `je ${score.points}/${score.total} (${score.errors.length} chyb)`);
+    process.exit(1);
+  }
+  const f = spawnSync(process.execPath, ['grade.cjs', '--grade', 'test/fixtures/round-359-focus-visible-fix.css'], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: '5' },
+  });
+  const fLine = (f.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!fLine) { console.error('focus-visible fixture: grader nevrátil skóre'); process.exit(1); }
+  const fixed = JSON.parse(fLine);
+  if (fixed.points !== 130 || fixed.total !== 130) {
+    console.error(`focus-visible fixture: očekáváno 130/130, je ${fixed.points}/${fixed.total}`);
+    process.exit(1);
+  }
+}
+
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
   `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
   `| fixture coverage ${covered.length}/${VARIANTS.length}: ${covered.join(' ')}`,
   '| known-failure round 239: 129/130 pageOverflow@320',
   '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130',
   '| known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130',
+  '| known-failure round 359: 120/130 10x focusOutline | focus-visible fixture 130/130',
   '| focusOutline kontrola: mutace 2px -> 120/130 10x focusOutline (iterace 51)');
