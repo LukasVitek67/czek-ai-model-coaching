@@ -272,3 +272,24 @@ Sanity: kolo 247 (normal) = **130/130**, finish=stop, attempts=1; evidence cache
 změnou grade.cjs (fixtureHash) a znovu stažena. Smoke OK (163 round records), grep diffu na
 klíče prázdný. Otevřené: cssvalidate.mjs jako součást smoke jedním příkazem, fixture-variant
 coverage v smoke.
+
+## Iterace 28 – pravidlo v9 (klauzole 13: stavové barvy mimo breakpoint query) + 10 fresh kol
+
+- **Cíl (judge feedback iter. 27):** více vzorků napříč presety k potvrzení absence regrese a
+  trvalého 0× pageOverflow; otestovat obecnou klauzoli pro známý barevný mód (bazní `.card.featured`
+  barva mimo breakpoint query).
+- **Root cause barevného módu (kolo 258, 120/130, featureColor fail na všech 10 šířkách):** model
+  deklaroval `.card.featured { background }` jen uvnitř `@container (min-width: 980px)` (kde karta
+  spanuje 2 traky), bazní rule bez barvy chyběla – na šířkách mimo query karta spadla na normální
+  cardColor. Klauzole (13) je obecná: stav platný ve všech šířkách musí být na bazové rule mimo query.
+- **v9 = v8 + (13)** (programově ověřeno, že prefix je bajtově v8). Od této iterace vestavěné
+  výchozí pravidlo (přepínač `--rules`/`CZEK_COACH_RULE` zůstává).
+- **Měření – 10 live kol s v9:** transfer3 t=0.2 (265–267): 130×3; transfer3 t=0.7 (268–269): 130×2;
+  normal t=0.7 (270–272): 130×3; transfer t=0.2 (273–274): 130×2 → **10/10 perfect, průměr 130,00**,
+  vše finish=stop, attempts=1, validationRetries=0, rules=v9.
+- **Cílené módy 0×:** žádné `pageOverflow` (v8: 0/8), žádné `featureColor` (v8: 1/8); všech 10 submisí
+  má `overflow-wrap` a bazní `.card.featured` background mimo query (kontrolní grep).
+- **Upřímnost:** barevný mód v 10 kol neopakoval (je vzácný – 1/8 u v8), takže přínos klauzole (13)
+  proti skutečné porážce není přímo doložen; doloženo je: v9 je nadmnožina v8, 10/10 perfect, 0 regrese.
+- **Testy:** smoke OK (190 records, 186 clean, glitche 2/2, 0 FP, coverage 4/4: normal=272,
+  transfer=274, transfer2=252, transfer3=269), known-failure round 239 129/130; smoke-negative 3/3.
