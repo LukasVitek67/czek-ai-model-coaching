@@ -1,12 +1,13 @@
-# Průběžná zpráva – smyčka czek-ai model coaching (iterace 16)
+# Průběžná zpráva – smyčka czek-ai model coaching (iterace 17)
 
 ## Co se v této iteraci změnilo
-1. **Větší vzorek pravidla v5 na presetu transfer (hlavní open focus soudce z iterace 15: „potvrdit 7/7 jako stabilitu, ne štěstí“):**
-   - **t=0.2, kola 155–160 (dalších 6 kol): 130 ×6 → celkem 10/10 perfect, průměr 130,00** (kola 148–151 + 155–160).
-   - **t=0.7, kola 161–167 (dalších 7 kol): 130 ×7 → celkem 10/10 perfect, průměr 130,00** (kola 152–154 + 161–167).
-   - Všech 16 nových kol: 130/130, 0 chyb, finish=stop, attempts=1, stejný hlášený model; cílené failure modes v5 (horizontální padding projects, chybějící middle 2-track stav projektové mřížky) se neobjevily ani v jednom kole.
-2. **Regresní check v5 na transfer3 (kde v4 mělo 18/18 perfect), t=0.2, kola 168–170: 3/3 perfect** – v5 nic nepokazila; baseline tam byl 130, takže přínos od šumu nelze oddělit, ale regrese také 0.
-3. **Dokumentace a testy:** nová sekce „Iterace 16“ v `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`; grep diffů na klíče/tokany prázdný; smyčka používá jen lokální Strata; `node test/smoke.js` OK před i po (70 → 86 round records); commit `430ade4` na `loop/czek-coaching`, strom čistý. BEST.md se automaticky aktualizoval (transfer best = 130/130, kolo 167).
+1. **v5 se stalo vestavěným výchozím coaching pravidlem (open focus soudce z iterace 16: „adopt v5 jako výchozí pravidlo, nahradit ruční text v4“):**
+   - `coach.mjs` nyní obsahuje konstantu `COACH_RULES.v5` (text identický s kolou 148–170) a přepínač `--rules <název>` (nebo env `CZEK_COACH_RULE`), který coaching zapne z vestavěného pravidla; `--coaching <text>` zůstává pro ad-hoc texty. Round JSON zapisuje `settings.rules`. Znění je generické – žádné skryté šířky ani hodnoty z referenčního CSS. Ověřeno dry-runem (prompt obsahuje v5 text) a chybou při neznámém názvu pravidla.
+2. **Regresní check v5 na lehčích presetech (normal/transfer2, baseline 130; srovnání s v4 z iterace 13, které tam mělo průměr 125 z 2 kol):**
+   - **transfer2: 7/7 perfect, průměr 130,00** – t=0.2 kola 175–178 (130×4) + t=0.7 kola 182–184 (130×3). Regrese 0 (v4 tam mělo 120 v jednom ze dvou kol).
+   - **normal: 5/7 perfect, průměr 127,0** – t=0.2 kola 171–174 (120, 130, 130, 130 = průměr 127,5) + t=0.7 kola 179–181 (119, 130, 130 = průměr 126,33). Obě porážky jsou ve známých failure modes, které v5 (layout pravidlo) řešit nemá: kolo 171 = cardColor rgb(218,234,208) vs rgb(218,234,224) (stejná chyba jako u v4 v kole 130), kolo 179 = chybějící 1-sloupcový stav projektové mřížky na malých šířkách (projectTracks 2 místo 1, t=0.7).
+   - Všech 14 kol: finish=stop, attempts=1, `rules=v5`, stejný hlášený model; cílené failure modes v5 (padding projects, middle stav) 0×.
+3. **Dokumentace a testy:** nová sekce „Iterace 17“ v `docs/research/loop-czek-coaching/coaching-rules-transfer3.md`; grep diffů na klíče/tokany prázdný (repo nemá private/, smyčka používá jen lokální Strata); `node test/smoke.js` OK před i po (86 → 100 round records); commit `f77fa96` na `loop/czek-coaching`, strom čistý. BEST.md se automaticky aktualizoval (normal best = 130/130, kolo 181 – remiza newer-wins).
 
 ## Čísla před → po (130 testů, skryté šířky, grader v Chromium/Electron headless)
 | kolo | preset | pravidla | teplota | skóre |
@@ -14,26 +15,22 @@
 | 98–104 | transfer3 | baseline/v1 | 0.2/0.7 | baseline průměr 104; v1 122,25 (3/4) |
 | 105–111 | transfer3 | v2 (+100vw) | 0.2 | 6/7 perfect, průměr 128,71 |
 | 112–118 | transfer3 | v4 (+2-track stav, +minmax(0,1fr)) | 0.2 | 7/7 perfect, průměr 130,00 |
-| 119–126 | transfer3 | v4 | 0.7 | 8/8 perfect, průměr 130,00 |
-| 127–129 | transfer3 | v4 | 0.2 | 3/3 perfect → celkem t=0.2 10/10 |
-| 130–131 | normal | v4 | 0.2 | 120, 130 (průměr 125; baseline 130) |
-| 132–133 | transfer2 | v4 | 0.2 | 130, 120 (průměr 125; baseline 130) |
-| 4/97/134–136 | transfer | baseline | 0.2 | 91, 115, 97, 111, 130 → průměr 108,8 (1/5) |
-| 137–144 | transfer | v4 | 0.2 | 110, 130×7 → průměr 127,5 (7/8) |
-| 145–147 | transfer | v4 | 0.7 | 121, 121, 130 → průměr 124,0 (1/3) |
-| 148–151 | transfer | v5 | 0.2 | 130×4 → průměr 130,00 (4/4) |
-| 152–154 | transfer | v5 | 0.7 | 130×3 → průměr 130,00 (3/3) |
-| **155–160** | **transfer** | **v5** | **0.2** | **130×6 → celkem 10/10, průměr 130,00** |
-| **161–167** | **transfer** | **v5** | **0.7** | **130×7 → celkem 10/10, průměr 130,00** |
-| **168–170** | **transfer3** | **v5** | **0.2** | **130×3 → regrese 0 (3/3)** |
+| 119–129 | transfer3 | v4 | 0.7/0.2 | 11/11 perfect, průměr 130,00 |
+| 130–133 | normal/transfer2 | v4 | 0.2 | průměr 125 / 125 (baseline 130) |
+| 4/97/134–136 | transfer | baseline | 0.2 | průměr 108,8 (1/5) |
+| 137–147 | transfer | v4 | 0.2/0.7 | 127,5 (7/8) / 124,0 (1/3) |
+| 148–167 | transfer | v5 | 0.2/0.7 | **20/20 perfect, průměr 130,00** |
+| 168–170 | transfer3 | v5 | 0.2 | 3/3 perfect (regrese 0) |
+| **171–181** | **normal** | **v5 (vestavěné)** | **0.2/0.7** | **5/7 perfect, průměr 127,0 (v4: 125)** |
+| **175–184** | **transfer2** | **v5 (vestavěné)** | **0.2/0.7** | **7/7 perfect, průměr 130,00 (v4: 125)** |
 
-Shrnutí: **v5 drží 130/130 ve 20/20 kolech na transferu pri t=0.2 i t=0.7 (průměr 130,00)** – 7/7 z iterace 15 se potvrdilo jako stabilita, ne štěstí; oproti baseline 108,8 a v4 (127,5 / 124,0) je to zdokumentovaný skok. Na transfer3 je v5 bezztrátová (3/3 regression check). Na normal/transfer2 (baseline 130) zůstává neověřená – tam přínos od šumu nelze oddělit.
+Shrnutí: **v5 je od iterace 17 výchozím pravidlem smyčky** (`--rules v5`). Na transferu drží 20/20 perfect (130,00), na transfer3 bezztrátově 3/3 a na lehčích presetech není horší než v4: transfer2 7/7 perfect 130,00, normal 5/7 (127,0 vs v4 125) se ztrátami jen ve známých barvových/threshold failure modes mimo dosah layout pravidel v5.
 
 ## Commits
-`430ade4` (test(coaching): v5 stabilni - transfer 20/20 perfect prumer 130,00 (t=0.2 i 0.7), transfer3 regrese 0/3 (kola 155-170)) na `loop/czek-coaching`; dříve `6082a64`, `d0f4aef`, `78885ea`, `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
+`f77fa96` (feat(coaching): v5 jako vestavene vychozi pravidlo (--rules v5) + regression check normal/transfer2) na `loop/czek-coaching`; dříve `430ade4`, `6082a64`, `d0f4aef`, `78885ea`, `4f07565`, `1a229bf`, `a217a39`, `6bc3d6a`, `d944bbf`, `47c6f8e`, `990c9e9`. Strom čistý.
 
 ## Co je otevřené příště
-- **Zvazit v5 jako vychozi pravidlo** pro dalsi preskouskavana kola (nahradit v4 v coach textu) a overit ji na normal/transfer2 (baseline 130 – sledovat jen regressi, ne prinos).
+- **Pravidlo v6 cílené na cardColor a na 1-sloupcový stav projektové mřížky** (porážky 171/179) – měřit jen na presetu, kde baseline < 130 (transfer/transfer3), protože na normal/transfer2 nelze přínos oddělit od šumu; alternatively overit v6 i na normal/transfer2 jako regressi.
 - **Fixture-variant coverage v smoke/CI jedním příkazem** (reference + rekonstrukce pro všech 4 variant) – dlouhodobě otevřené.
 - **Fallback graderu rozšířit i na timeout/signal** (dnešní fallback pokrývá jen spawn error) a sledovat headless chování v judge sandboxi.
 
