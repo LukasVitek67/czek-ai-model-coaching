@@ -1,0 +1,68 @@
+Iterace 55 – hover/active measurement capability (open item judge 54 bod 3)
+Datum: 2026-12-14. Vetva: loop/czek-coaching. Ziva kola: 0 (jen lokalni grader/Electron).
+
+MOTIVACE
+Judge 54 (bod 3): "zvat az novy failure mod od drivera - pripadne zvazit chybějící hover/active
+assertions v graderu (audit iterace 52 je otevreny gap, ne slepa skrín)". Driver zadny novy
+failure mod nehlasi, tedy tento open item.
+
+CO SE ZJISTILO (survey)
+1. Grader (grade.cjs) ma 13 assertion; z toho zadna nemeri :hover/:active. Referencni CSS
+   (grade.cjs r.8-26) obsahuje jen transition + prefers-reduced-motion, ale zadne hover/active
+   pravidlo - t.j. grader MA co merivat jen potud, dokud fixture (markup + verejne pozorovani)
+   zavery stav, ktery model muze videt. Markup (r.27) ma 1x <a>; verejne pozorovani (13 klicu)
+   hover/active stav neprikazuje. Zaver: hover/active assertion nyni nejsou co overovat -
+   gap je DESIGNOVY (fixture ho nezavery), ne slepa skrín (to resila iterace 51/54).
+2. Pritom ale audit iterace 52 poznamenal, ze kdyz by fixture hover/active zavery, sucastna
+   observe() (programovy focus(), zadna CDP myš) stav :hover/:active spoustet NEDOKAZE -
+   pattern z iterace 51 (focusOutline slepa skrín): programovy focus() nespusti :focus-visible.
+   Osetreny mechanismus proto treba overit tim, ze CDP myš (Input.dispatchMouseEvent) stavy
+   fakt spusti a zmery - to je ten test.
+
+NOVY TEST test/hover-capability.js (core-tests 8 -> 9)
+Jedno Electron okno (show:false, ozone headless), iframe 400x300 s <button> a pravidly
+button:hover{outline:9px solid rgb(0,76,110)} a button:active{outline-color:rgb(255,0,0)}.
+Faze a MERENE VYSLEDKY (2026-12-14, Electron 43.8.7, Linux headless):
+  0) sanity viewport        -> [900, 673]          (OK, viz finding B)
+  1) bez vstupu             -> outlineWidth 0px    (negative control: hover rule neviditelna)
+  2) CDP mouseMoved         -> outlineWidth 9px, color rgb(0, 76, 110)   (:hover meratelny)
+  3) CDP mousePressed       -> outlineColor rgb(255, 0, 0)               (:active meratelny)
+  4) CDP mouseReleased      -> outlineColor zpet rgb(0, 76, 110)         (stav se vraci)
+Vystup: {"before":{"width":"0px",...},"hover":{"width":"9px",...},"active":{"width":"9px",
+"color":"rgb(255, 0, 0)",...},"released":{"width":"9px","color":"rgb(0, 76, 110)",...}}
+EXIT 0. Stabilni: 6/6 po sobe jdoucich behu EXIT 0 (po opravach nize), zadny flaky.
+
+FINDINGS (pro dalsi iterace / pripadny novy fixture se hover stavem)
+A) Programovy :hover/:active NELZE vyvolat - faze 1 (negative control) to dokazuje: bez CDP
+   myši zusta outline 0px, tj. assertion bez CDP myši by bila slepa skrín (stejny pattern
+   jako focusOutline v iteraci 51).
+B) SKRYTE OKNO (show:false) MA V OZONE HEADLESS VIEWPORT 1x1 - CDP mys nad obsahem nemini
+   (zadny mousemove listener, zadne :hover). First run testu na tom spadl. Fix: win.setSize()
+   i pri show:false (test: 900x700 -> viewport [900, 673]); show() neni treba. POZOR pro
+   priste: observe() v grade.cjs taktéž běží ve skrytém okně - kdyby se pridavala mys/klaves
+  ove interakce zavisle na hit-testu, treba setSize overit. (Tab keydown funguje i 1x1 -
+   focus se netýká hit-testu, proto iterace 51 BEZ tohoto fixu projela.)
+C) KLIK NA <a href="#x"> V SRCDOC IFRAME NAVIGUJE NA PRAZDNY DOKUMENT (ramek exists, ale
+   bez content - "no anchor"). Prvni verze fixture s <a> proto v fazi 4 (released) selhala
+   6/6 behu. Fix: fixture pouziva <button> (activation behavior bez navigace).
+D) Obcasne "Script failed to execute" z rendereru (~1/4 bahu, root cause nezname, reproduce
+   se ale uz po zmene fixture neobjevil) - test ma proto runJs retry 3x + in-page diagnostiku
+   ({error:'no anchor',hasFrame,docState}); realna chyba (ramek chybí) po 3 pokusech FAIL.
+
+NEGATIVNI KONTROLA TESTU
+Poskozena kopie testu s odstranenym CDP mouseMoved (.tmp-czek/hover-neg.js, po behu smazana):
+EXIT 1 s "AssertionError: CDP mouseMoved musi spustit :hover (9px)" - test tedy skutecne
+odhali rozbitou CDP mys path, neni to tautologie.
+
+SUITE PO ZMENE: 9/9 EXIT 0 (drive 8/8 v iteraci 54):
+  smoke: 251 rec, coverage 7/7 (normal=335 transfer=278 transfer2=279 transfer3=307
+  transfer4=283 transfer5=327 transfer6=333), css validace 247 clean, glitche 2/2, 0 FP,
+  known-fail 239=129/130 pageOverflow@320 / 258=120/130 10x featureColor / 284=121/130
+  2-track, fixtury clause13/two-track 130/130, focusOutline mutace 2px->120/130 10x -
+  CISLA IDENTICKA S ITERACI 54.
+  smoke-negative 3/3, grader-fallback 3/3, css-validation, evidence-cache 7/7,
+  prompt-hygiene 7/7, coach-cli PASS, mutation-audit PASS (13/13), hover-capability PASS.
+
+DOPAD NA SKORE: ZADNY - ziva kola tato iterace negenerovala, grader (grade.cjs) neni
+menen (fixtureHash 6c051481... plati), benchmark je od iterace 32 uzavren na 130/130.
+Zmeny: +test/hover-capability.js, core-tests.json 8->9, tato evidence.
