@@ -1,0 +1,49 @@
+Iteration 46 – verification of the report-before.md agent-side fix (judge 45, next-focus item 3)
+Date: 2026-12-14. Method: sha256 scan of loops/czek-coaching/iterations/*/report-before.md vs report.md.
+
+PURPOSE
+Iteration 45 identified the root cause of 3 broken report-before.md snapshots (iter 28/37/44: the worker
+overwrote loops BEST.md before the driver snapshotted it at judge time) and applied an agent-side rule
+(report only in the RESULT block, never touch loops BEST.md). Judge 45 asked the NEXT iteration to verify
+that iterations/0045/report-before.md genuinely differs from report.md. This file records that verification.
+
+RESULT: FIX CONFIRMED WORKING
+- iterations/0045/report-before.md sha256 = 6550678a9a9dec83... (89 lines)
+- iterations/0044/report.md    sha256 = 6550678a9a9dec83... (89 lines)   <- BYTE-IDENTICAL
+- iterations/0045/report.md    sha256 = b49a3c1a6d50d050... (95 lines)   <- differs from its snapshot
+- loops BEST.md after accept   sha256 = b49a3c1a6d50d050... == iter-45 report.md (driver refreshed it)
+First diff line of 0045 snapshot vs report: "# Průběžná zpráva ... (iterace 44)" vs "(iterace 45)".
+=> The iteration-45 worker did NOT overwrite loops BEST.md; the driver snapshotted the true pre-iteration
+   state (iter-44 report). The agent-side rule works.
+
+FULL SCAN (45 iteration dirs with snapshots; 0046 dir empty at scan time, snapshot created at judge time)
+printf "%-6s %-14s %-18s %s\n" iter before==report before==prev-report status
+0001-0010: before!=report, before==prev-report -> OK
+0011: no report-before.md (iteration rejected before judging; report.md exists) -> expected
+0012: before!=report, before==0010/report.md (fe65a94b4a8548a8...) -> OK (0011 rejected, so the true
+      pre-state is the last ACCEPTED report, i.e. 0010; the naive prev-dir heuristic flags this falsely)
+0013-0027: OK
+0028: before==report after trailing-newline normalisation -> BROKEN (known, iter 45 forensics)
+0029-0036: OK
+0037: before==report (normalised) -> BROKEN (known)
+0038-0043: OK
+0044: before==report (normalised) -> BROKEN (known)
+0045: OK (this iteration's verification target)
+
+Trailing-newline evidence for the 3 broken snapshots (report.md ends with 0a, report-before.md does not;
+after `sed '$a\'` normalisation both hashes match):
+0028: before(norm)=0592fef670bc202a report(norm)=0592fef670bc202a equal_norm=YES
+0037: before(norm)=3eb567fb66eea4d7 report(norm)=3eb567fb66eea4d7 equal_norm=YES
+0044: before(norm)=6550678a9a9dec83 report(norm)=6550678a9a9dec83 equal_norm=YES
+(last bytes of report.md: ...6f75 2e0a = "ou.\n"; of report-before.md: ...736f 752e = "sou" without 0a)
+
+STATISTICS
+- Broken snapshots: still exactly 3/45 (0028, 0037, 0044) = 6,7 %; no new broken snapshot since the
+  agent-side rule was applied (iteration 45 is the first iteration under the rule and it is clean).
+- Historical entries 28/37/44 cannot self-heal (their snapshots are already wrong); only the driver-side
+  patch (snapshot report-before.md before the worker turn in iterateWork, loop.mjs) would make the process
+  robust regardless of worker behaviour. That patch is documented in
+  docs/research/loop-czek-coaching/iteration-45-report-before-forensics.txt and requires a service restart
+  -> driver/user decision, outside this loop's authority (TASK §3: no engine/app restarts or reconfig).
+
+NO CODE/RULES/BENCHMARK CHANGE. Score unchanged (loop formally closed since iteration 32, 130/130).
