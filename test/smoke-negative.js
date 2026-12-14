@@ -21,9 +21,11 @@ fs.mkdirSync(path.join(SANDBOX, 'test'), { recursive: true });
 fs.mkdirSync(path.join(SANDBOX, 'submissions'), { recursive: true });
 fs.mkdirSync(path.join(SANDBOX, CACHE_REL), { recursive: true });
 
-// smoke.js + reálná cache glitch submisí (205 useklý začátek, 207 CQ na kontejner)
+// smoke.js + reálná cache glitch submisí (205 useklý začátek, 207 CQ na kontejner,
+// 2 a 348 neuzavřená závorka - iterace 61; sandbox musí mít VŠECHNY mustCatch soubory,
+// jinak pozitive kontrola spadne na „zachyceno 2/4")
 fs.copyFileSync(path.join(ROOT, 'test', 'smoke.js'), path.join(SANDBOX, 'test', 'smoke.js'));
-for (const n of ['205', '207']) {
+for (const n of ['205', '207', '2', '348']) {
   fs.copyFileSync(path.join(ROOT, 'submissions', `raw-${n}.txt`), path.join(SANDBOX, 'submissions', `raw-${n}.txt`));
 }
 // known-failure regresní kontrola (iterace 27) potřebuje submissions/round-239.css
