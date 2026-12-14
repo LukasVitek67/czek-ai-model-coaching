@@ -4,6 +4,8 @@
 // retry pipeline - dřívější kola 1-5 před retry vznikla a mají lower schéma záměrně.)
 // Od iterace 23 běží v tom samém příkazu i CSS validace (cssvalidate.mjs): glitche 205/207
 // musí být zachyceny a submise se skóre nesmí vyvolat falešný poplach.
+// Od iterace 24 sem spada i fixture-variant coverage: vsech 4 fixture variant (reference +
+// codex rekonstrukce + nejlepší modelová submise presetu) se přegrádovávají v tom samém běhu.
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -85,5 +87,43 @@ if (caught !== Object.keys(mustCatch).length) {
   process.exit(1);
 }
 
+// Iterace 24: fixture-variant coverage - vsech 4 fixture variant musi projit gradrem v jednom
+// prikazu. Kazda spusteni grade.cjs --grade overi reference CSS (assert uvnitr grade.cjs,
+// 130/130), vestanou codex rekonstrukci (radek {"codex":...}) a nejlepsi modelovou submise
+// daneho presetu (vyber z round records: nejvyssí skóre, remiza -> novejsi kolo).
+const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3']];
+const covered = [];
+for (const [variant, preset] of VARIANTS) {
+  let bestRound = 0;
+  for (const f of fs.readdirSync(CACHE)) {
+    const m = f.match(/^round-(\d+)\.json$/);
+    if (!m) continue;
+    const round = parseInt(m[1], 10);
+    const rec = JSON.parse(fs.readFileSync(path.join(CACHE, f), 'utf8'));
+    if (rec.preset !== preset || !rec.score || rec.score.points !== rec.score.total) continue;
+    if (!fs.existsSync(path.join(ROOT, 'submissions', `round-${round}.css`))) continue;
+    if (round > bestRound) bestRound = round;
+  }
+  if (!bestRound) { console.error(`fixture coverage: preset ${preset} nema zadnou perfect submisi`); process.exit(1); }
+  const g = spawnSync(process.execPath, ['grade.cjs', '--grade', `submissions/round-${bestRound}.css`], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: variant },
+  });
+  const out = (g.stdout || '').split('\n');
+  const codexLine = out.find((l) => l.startsWith('{"codex"'));
+  const scoreLine = out.find((l) => l.startsWith('{"points"'));
+  if (g.status !== 0 || !codexLine || !scoreLine) {
+    console.error(`fixture coverage ${preset} (varianta ${variant}): grader selhal (status ${g.status})`);
+    process.exit(1);
+  }
+  const codex = JSON.parse(codexLine);
+  const score = JSON.parse(scoreLine);
+  if (codex.codex !== codex.total || score.points !== score.total) {
+    console.error(`fixture coverage ${preset}: codex ${codex.codex}/${codex.total}, submise ${score.points}/${score.total}`);
+    process.exit(1);
+  }
+  covered.push(`${preset}=${bestRound}`);
+}
+
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
-  `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`);
+  `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
+  `| fixture coverage 4/4: ${covered.join(' ')}`);
