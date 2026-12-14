@@ -225,9 +225,34 @@ for (const [variant, preset] of VARIANTS) {
   }
 }
 
+// Iterace 51: focusOutline kontrola. Do iterace 51 grader meril outline az po programovem
+// focus(), pri kterem :focus-visible nespelne -> assertion porovnavala UA focus ring se sebou
+// a kazda sirka outline modelu v :focus-visible prosla (mutace 3px->2px daval 130/130).
+// Od iterace 51 grader posila CDP Tab keydown/keyup (reálna klávesnica) -> :focus-visible
+// souhlasí a meri se autorské pravidlo. Deterministická mutace round-334.css
+// (2px :focus-visible outline) ted musi selhat presne 10x focusOutline (120/130).
+{
+  const mut = path.join(ROOT, 'test', 'fixtures', 'focus-outline-2px-mut.css');
+  if (!fs.existsSync(mut)) { console.error('focus mutace fixture chybí'); process.exit(1); }
+  const g = spawnSync(process.execPath, ['grade.cjs', '--grade', 'test/fixtures/focus-outline-2px-mut.css'], {
+    encoding: 'utf8', timeout: 120000,
+  });
+  const scoreLine = (g.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!scoreLine) { console.error('focus mutace: grader nevrátil skóre'); process.exit(1); }
+  const score = JSON.parse(scoreLine);
+  const ok = score.points === 120 && score.total === 130 && score.errors.length === 10
+    && score.errors.every((e) => e.key === 'focusOutline' && e.expected === '3px' && e.actual === '2px');
+  if (!ok) {
+    console.error(`focus mutace: očekáváno 120/130 se 10x focusOutline 3px->2px, ` +
+      `je ${score.points}/${score.total} (${score.errors.length} chyb)`);
+    process.exit(1);
+  }
+}
+
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
   `| css validace: ${validated} submisí clean, glitche ${caught}/${Object.keys(mustCatch).length} zachyceny, 0 FP`,
   `| fixture coverage ${covered.length}/${VARIANTS.length}: ${covered.join(' ')}`,
   '| known-failure round 239: 129/130 pageOverflow@320',
   '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130',
-  '| known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130');
+  '| known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130',
+  '| focusOutline kontrola: mutace 2px -> 120/130 10x focusOutline (iterace 51)');

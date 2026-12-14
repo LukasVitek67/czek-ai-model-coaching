@@ -164,33 +164,55 @@ if (!process.versions.electron) {
     // Benchmark CSS is untrusted. Serve all documents locally and forbid external requests.
     win.webContents.session.webRequest.onBeforeRequest((request, done) => done({ cancel: !/^(?:about:|data:)/.test(request.url) }));
     await win.loadURL('about:blank');
-    const observe = (css, width) => win.webContents.executeJavaScript(`(${async ({ css, width, markup }) => {
-      const frame = document.createElement('iframe');
-      frame.style.width = width + 'px';
-      frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">' + markup;
-      const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
-      document.body.append(frame);
-      await loaded;
-      const doc = frame.contentDocument;
-      const sheet = doc.createElement('style');
-      sheet.textContent = css;
-      doc.head.append(sheet);
-      const $ = (s) => doc.querySelector(s);
-      const style = (s) => frame.contentWindow.getComputedStyle($(s));
-      const box = (s) => Math.round($(s).getBoundingClientRect().width);
-      $('a').focus();
-      const values = {
-        mainWidth: box('main'), heroTracks: style('.hero').gridTemplateColumns.split(' ').length,
-        heroGap: style('.hero').gap, heroPadding: style('.hero').paddingTop,
-        projectTracks: style('.projects').gridTemplateColumns.split(' ').length, projectGap: style('.projects').gap,
-        featureWidth: box('.featured'), cardWidth: box('.card:nth-child(2)'),
-        cardRatio: style('.card').aspectRatio, featureColor: style('.featured').backgroundColor,
-        cardColor: style('.card:nth-child(2)').backgroundColor, focusOutline: style('a').outlineWidth,
-        pageOverflow: doc.documentElement.scrollWidth > width,
-      };
-      frame.remove();
-      return values;
-    }})(${JSON.stringify({ css, width, markup })})`);
+    // Iterace 51: assertion focusOutline byla nediskriminacni - :focus-visible nespelne po
+    // programovem focus() (overeno v Electron 43 headless: matches(':focus-visible')===false),
+    // tak grader porovnavaval UA focus ring 3px se sebou a kazda sirka outline modelu v
+    // :focus-visible prosla. Oprava: CDP Tab keydown/keyup pred merením = reálna klávesnica
+    // (presune focus na prvý odkaz a nastaví keyboard modalitu -> :focus-visible souhlasí
+    // a meri se autorské pravidlo). observe() je kvuli tomu ve třech fázích:
+    // iframe+CSS -> Tab -> focus+měření. (Mutace 3px->2px ted da 10x focusOutline err.)
+    const dbg = win.webContents.debugger;
+    dbg.attach('1.3');
+    const tabKey = async () => {
+      const params = { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 };
+      await dbg.sendCommand('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...params });
+      await dbg.sendCommand('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
+    };
+    const observe = async (css, width) => {
+      await win.webContents.executeJavaScript(`(${async ({ css, width, markup }) => {
+        const frame = document.createElement('iframe');
+        frame.style.width = width + 'px';
+        frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">' + markup;
+        const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+        document.body.append(frame);
+        await loaded;
+        const doc = frame.contentDocument;
+        const sheet = doc.createElement('style');
+        sheet.textContent = css;
+        doc.head.append(sheet);
+        return true;
+      }})(${JSON.stringify({ css, width, markup })})`);
+      await tabKey();
+      return win.webContents.executeJavaScript(`(${async (width) => {
+        const frame = document.querySelector('iframe');
+        const doc = frame.contentDocument;
+        const $ = (s) => doc.querySelector(s);
+        const style = (s) => frame.contentWindow.getComputedStyle($(s));
+        const box = (s) => Math.round($(s).getBoundingClientRect().width);
+        $('a').focus();
+        const values = {
+          mainWidth: box('main'), heroTracks: style('.hero').gridTemplateColumns.split(' ').length,
+          heroGap: style('.hero').gap, heroPadding: style('.hero').paddingTop,
+          projectTracks: style('.projects').gridTemplateColumns.split(' ').length, projectGap: style('.projects').gap,
+          featureWidth: box('.featured'), cardWidth: box('.card:nth-child(2)'),
+          cardRatio: style('.card').aspectRatio, featureColor: style('.featured').backgroundColor,
+          cardColor: style('.card:nth-child(2)').backgroundColor, focusOutline: style('a').outlineWidth,
+          pageOverflow: doc.documentElement.scrollWidth > width,
+        };
+        frame.remove();
+        return values;
+      }})(${width})`);
+    };
     const publicRows = [];
     for (const width of visible) publicRows.push({ width, ...await observe(reference, width) });
     if (mode === '--evidence') console.log(JSON.stringify({ publicRows }));

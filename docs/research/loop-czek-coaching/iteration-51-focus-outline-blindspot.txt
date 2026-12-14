@@ -1,0 +1,66 @@
+Iterace 51 (14. 12.) — OBCHÁZKA FOCUSOUTLINE SLEPÉ SKRÍNY (grader fix, deterministický nález)
+
+POZADÍ
+Loop je od iterace 32 formálně uzavřen (130/130, judge 47/50: žádné další live sampling).
+Tato iterace řeší NOVÝ failure mode na straně GRADERU: assertion focusOutline byla
+nediskriminacni — benchmark nedokázal rozeznat správnou ani špatnou outline.
+
+MUTAČNÍ AUDITA (8 single-line mutací round-334.css + 2 kontroly, starý grader → nový grader)
+  m1 cap 1120->1100            : 121/130 (mainWidth+featureWidth+cardWidth)  — detekováno
+  m2 hero tracks 2->1 (@540)   : 124/130 (heroTracks @887/888/889)           — detekováno
+  m3 hero gap 24->20           : 124/130 (heroGap)                           — detekováno
+  m4 hero padding 48->40       : 124/130 (heroPadding)                       — detekováno
+  m5 project gap 24->20        : 121/130 (projectGap+featureWidth+cardWidth) — detekováno
+  m6 aspect-ratio 4/3 -> 16/10 : 120/130 (cardRatio, vsech 10 sirek)         — detekováno
+  m7 card bg 218->219          : 120/130 (cardColor)                         — detekováno
+  m8 focus outline 3px->2px    : 130/130 PRED (SLEPÁ SKŘÍNA) -> 120/130 PO  — opraveno
+  t2 rules a:focus-visible pryc: 130/130 PRED -> 120/130 PO (10x focusOutline, actual "1px" UA ring)
+  t3 a { outline: 5px } unconditional: 120/130 PRED i PO (detekováno stale)
+
+ROOT CAUSE
+Stary grader volal $('a').focus() (programovy focus). V Electron 43 headless po nem
+matches(':focus-visible') === false (overeno probe fvt-test.cjs, incl. focus({focusVisible:true})),
+takze computed outlineWidth = UA focus ring (3px) a assertion porovnavala UA ring se sebou.
+Autorske pravidlo :focus-visible se nikdy nenasmerovalo; kazda sirka outline (i chybějici rule) prosla.
+
+OPRAVA (grade.cjs)
+Electron vetev observe() je ted tri fazi: (1) executeJavaScript - iframe + CSS + markup,
+(2) CDP debugger attach('1.3') + Input.dispatchKeyEvent Tab (rawKeyDown + keyUp, vk 9) = realna
+klavesnice -> keyboard modalita, :focus-visible souhlasi, (3) executeJavaScript - $('a').focus()
++ mereni 11 pozorovaci klicu + frame.remove(). Probe fvt-test2.cjs: po Tab keydown/keyup
+matchesFV === true a meri se autorské pravidlo.
+
+OVERENI PO PRAVE
+  round-334 (normal)           : 130/130 (beze zmeny; gradeOutputHash baseline 6426ea60... stay)
+  m8-focus mutace              : 120/130, 10x focusOutline expected "3px" actual "2px"
+                                  (sirky 320,587,588,589,887,888,889,1167,1168,1510)
+  t2 (pryc rule)               : 120/130, 10x focusOutline actual "1px"
+  t3 (unconditional 5px)       : 120/130 beze zmeny
+  7 preset-best kola (307/334/279/278/283/327/333, spravne CZEK_COURSE_TRANSFER varianty):
+                                  vsech 7x 130/130
+  known-fail kontroly          : round-239 129/130 (jen pageOverflow@320), round-258 120/130
+                                  (10x featureColor), round-284 121/130; fixture clause13 + two-track
+                                  130/130 — ZADNE REGRESE (soubory maji rules a:focus-visible,
+                                  246/249 submisí jich vlastni; focus rule je stejna napric presetama)
+  codex rekonstrukce 7/7 presetu: 130/130
+  publicRows 7/7 presetu       : bajtove identicke se starou evidenci (focusOutline zustava 3px
+                                  na vsech 3 viditelných sirkach); menit se jen fixtureHash+fetchedAt
+  novy fixtureHash             : 6c0514819289531cf5f5cf65557799d731c976d3c450af19865a05d2b73913d2
+  suite 6/6 exit 0             : smoke (250 rec, coverage 7/7, known-fail 129/120/121, fixtury 130/130,
+                                  + nova focusOutline kontrola), smoke-negative 3/3, grader-fallback,
+                                  css-validation (2/2 glitchi, 0 FP), evidence-cache (7/7 hash),
+                                  prompt-hygiene (7/7, bez skrytych sirek/CSS/tokenů)
+
+NOVA KONTROLA (deterministicka, bez live modelu)
+  test/fixtures/focus-outline-2px-mut.css = round-334.css s line 36 3px->2px.
+  smoke.js ocekava presne 120/130 se 10x focusOutline 3px->2px; smoke-negative stub vraci
+  known-failure vysledek pro tento fixture (scenare 1/2/3 stale platne).
+
+DULEDLEK
+Benchmark je Ted PRISNEJSI (focusOutline je realna assertion), ale zaden existujici successful
+submission ani known-fail kontrola na skore nezmenila — public evidence pro model zustava
+bajtove identicka, treninkovy cyklus neni pozmenen.
+
+PONAUČENÍ
+Programovy .focus() v Electron headless nespusti :focus-visible; assertion na focus-stavy musi
+poslat realnu klavesnicu pres CDP (Input.dispatchKeyEvent), jinak porovnavas UA ring se sebou.
