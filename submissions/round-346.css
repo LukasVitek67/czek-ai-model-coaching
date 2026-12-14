@@ -1,0 +1,68 @@
+main {
+  container-name: main;
+  container-type: inline-size;
+  inline-size: min(100vw - 79px, 940px);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  min-inline-size: 0;
+  min-width: 0;
+  background: rgb(224, 231, 214);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured {
+  background: rgb(249, 224, 176);
+}
+
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+@container main (min-width: 560px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container main (min-width: 880px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

@@ -1,6 +1,7 @@
-// Test validace CSS (iterace 21): validator musi chytne oba znamé glitche (kolo 205 useklý
-// začátek, kolo 207 container query na kontejner) a nesmí zaskočit ani jednu ostatní
-// submission. Spouští se: node test/css-validation.js (samostatná kontrola, ne smoke.js).
+// Test validace CSS (iterace 21, iterace 61): validator musi chytne vsechny znamé glitche
+// (kolo 205 useklý začátek, kolo 207 container query na kontejner, kolo 348 + kolo 2
+// neuzavřená závorka v deklaraci) a nesmí zaskočit ani jednu ostatní submission.
+// Spouští se: node test/css-validation.js (samostatná kontrola, ne smoke.js).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +26,12 @@ const files = fs.readdirSync(SUB).filter((f) => /^raw-\d+\.txt$/.test(f)).sort()
 const CACHE = path.join(ROOT, 'docs', 'research', 'loop-czek-coaching');
 // Znamé neúspěšné kolo (score=null v cache recordu, např. prázdná odpověď kolo 96):
 // validátor ho musí taky zachytit, ale do false-positive se nepočítá.
-const mustCatch = { 205: 'truncated', 207: 'container-query' };
+const mustCatch = {
+  205: 'truncated',
+  207: 'container-query',
+  2: 'unbalanced-parens (finish=length truncation)',
+  348: 'unbalanced-parens (model glyph: repeat(2, minmax(0, 1fr) bez closing `)`)',
+};
 let caught = 0;
 let falsePositives = [];
 const caughtDetail = [];
@@ -55,6 +61,9 @@ const unit = [
   ['useklý začátek', validateCss('container-type: inline-size;\nwidth: 1px;\n}\n.hero { gap: 1px; }'), 1],
   ['CQ na main', validateCss('@container studio (min-width: 600px) { main { --x: 1; } }'), 1],
   ['CQ na potomka (main .hero)', validateCss('@container studio (min-width: 600px) { main .hero { gap: 24px; } }'), 0],
+  // kolo 348: neuzavřená `(` uvnitř CQ bloku - `{}` vyvážené, `()` ne.
+  ['neuzavřená závorka (kolo 348)', validateCss('@container studio (width >= 560px){.projects{grid-template-columns:repeat(2, minmax(0, 1fr)}}'), 1],
+  ['vyvážené repeat() uvnitř CQ', validateCss('@container studio (width >= 560px){.projects{grid-template-columns:repeat(2, minmax(0, 1fr))}}'), 0],
 ];
 
 let fail = 0;
@@ -71,4 +80,4 @@ for (const d of knownFailCaught) console.log('  CHYTNUTO (znamé neúspěšné k
 for (const fp of falsePositives) { console.error('  FALSE POSITIVE ' + fp); fail++; }
 if (caught !== Object.keys(mustCatch).length) { console.error('FAIL: some known glitch not caught'); fail++; }
 if (fail) { console.error(`css-validation: FAIL (${fail})`); process.exit(1); }
-console.log('OK css-validation: glitche 205/207 zachyceny, ostatní submisie čisté, unit kontroly OK');
+console.log('OK css-validation: glitche 205/207/2/348 zachyceny, ostatní submisie čisté, unit kontroly OK');

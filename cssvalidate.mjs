@@ -5,7 +5,11 @@
 //       dekorací a `}` se objeví drive, nez prvý `{`);
 //   (b) container query cílená na kontejner samotný - `@container studio { main { ... } }`
 //       (kolo 207): CQ rule plati jen pro POTOMKY kontejneru, stylování samotného
-//       kontejneru uvnitř jeho query je no-op.
+//       kontejneru uvnitř jeho query je no-op;
+//   (c) neuzavřená/nerovnovážná závorka (kolo 348: `repeat(2, minmax(0, 1fr)` bez closing
+//       `)` uvnitř @container bloku) - vyvážené `{}` ale nevyvážené `()`; taková deklarace
+//       je neplatná a parser tím zabi následné rules (v kolo 348 to srazilo oba CQ bloky:
+//       101/130, 29 layout chyb; doplněním jediného `)` 130/130).
 // Zvrat: pole chyb (prázdné = OK). žÁDNÉ skóre nemění - validaci volá coach.mjs a pri
 // chybe regenerate odpoved (max 1 retry), vysledek se zapise do round JSON.
 const CONTAINER_TAG = 'main'; // kontejner je `<main>` dle markupu fixture (grade.cjs).
@@ -49,6 +53,26 @@ export function validateCss(css) {
         errors.push(`container query styles the container itself: \`@container ... { ${sel} {...} }\` never matches (queries apply to descendants only)`);
       }
     }
+  }
+  // (c) rovnováha závorek: neuzavřené `(` v deklaraci (kolo 348: `repeat(2, minmax(0, 1fr)`
+  //     bez closing `)` uvnitř CQ bloku) makes declaration invalid and parser pak zabi
+  //     following rules - v kolo 348 to srazilo oba @container bloky (101/130).
+  //     Strings odfiltrujeme, aby `content: ")("` v budoucnu neklamal.
+  const noStrings = stripped.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""');
+  let parenDepth = 0;
+  let parenUnderflow = false;
+  for (const ch of noStrings) {
+    if (ch === '(') parenDepth++;
+    else if (ch === ')') {
+      parenDepth--;
+      if (parenDepth < 0) parenUnderflow = true;
+    }
+  }
+  if (parenDepth !== 0 || parenUnderflow) {
+    const why = parenUnderflow
+      ? 'a closing ) appears before any opening ('
+      : `${parenDepth} unclosed (`;
+    errors.push(`unbalanced parentheses: ${why} - every declaration value must close all its ( ; an unclosed ( kills the rule and swallows following blocks`);
   }
   return errors;
 }

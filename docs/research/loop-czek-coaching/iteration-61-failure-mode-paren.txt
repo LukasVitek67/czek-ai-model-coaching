@@ -1,0 +1,65 @@
+ITERACE 61 - NOVÝ FAILURE MODE: NEUZAVŘENÁ ZÁVORKA V @container BLOKU (kolo 348)
+Datum: 2026-12-14. Model: qwen4-35b-a3b-ud-iq4_xs (Strata API, lokální). Fixture: grade.cjs.
+
+== BATCH (lovecký beh, 11 kol) ==
+preset=5 t=0.7 x3 -> kolo 340/341/342: 130/130, 130/130, 130/130
+preset=5 t=1.0 x2 -> kolo 343/344: 130/130, 130/130
+preset=5 t=1.2   -> kolo 345: 130/130  (nové BEST transfer5)
+preset=8 t=0.7 x2 -> kolo 346/347: 130/130, 130/130 (nové BEST transfer8 = 347)
+preset=8 t=1.2   -> kolo 348: 101/130  <-- JINÝ FAILURE MODE (29 layout chyb)
+preset=7 t=0.7   -> kolo 349: 150/150 (nové BEST transfer7)
+preset=7 t=1.2   -> kolo 350: 150/150
+Log: iteration-61-hunt-batch.log. Cache: round-340..350.json. Submise: raw-340..350.txt + round-340..350.css.
+
+== SYMPTOM (kolo 348, transfer8, t=1.2, finish=stop, validationRetries=0) ==
+101/130; všech 29 chyb layout: projectTracks 1/2 a 1/3 na všech CQ šířkách
+(639/640/958/959/960/1018/1019/1440) + featureWidth/cardWidth/projectGap.
+Layout se choval, jako by @container bloky vůbec neplatily (vždy 1-stopá mřížka).
+
+== ROOT CAUSE ==
+V bloku `@container studio (width >= 560px)` chybí closing závorka v deklaraci:
+  .projects{grid-template-columns:repeat(2, minmax(0, 1fr)}   <- chybí closing `)`
+Složené závorky jsou vyvážené (14/14), ale kulaté ne (net +1). Neplatná deklarace
+zabije rule a parser tím strhne i následující @container (880px) blok -> ani jeden
+CQ stav nikdy neplatí. Jediný znak navíc (doplněné `)`) -> 130/130.
+
+== DISKRIMINACE (co vyloučeno) ==
+- Přejmenování kontejneru studio->page: stále 101/130 (naming nevadí).
+- Syntaxe `(width >= Npx)` -> `(min-width: Npx)`: stále 101/130 (syntax nevadí).
+- Minifikace/odminifikování/odsazení: beze změny (formátování nevadí).
+- Bisekce base vs. queries: 348-base + 339-queries = 130/130; 339-base + 348-queries = 101/130
+  -> jed je v query blocích, ne v base rules ani v container definition na main.
+- Bisekce bloků: 560-blok z 339 + 880-blok z 348 = 130/130; 560-blok z 348 + 880 z 339 = 101/130
+  -> jed je konkrétně v 560px bloku.
+- Uvnitř 560 bloku: jen .hero rule = 121/130 (chybí jen 2-track stavy); jen .projects rule = 77/130
+  -> .projects rule uvnitř 560 bloku je jed.
+- Paren depth souborů: round-348.css končí na +1, round-339.css na 0.
+- Opravená verze (jediný znak `)`): 130/130 -> defekt je jediný a stačí k zhroucení.
+
+== PREVALENCE (scan 530 souborů submissions/) ==
+Nerovnovážné kulaté závorky: 4 soubory = kolo 2 (raw-2.txt/round-2.css, finish=length
+truncation, éra 2048 tokenů - generace retry to řeší) a kolo 348 (finish=stop, čistý
+model glyph). Validátor (cssvalidate.mjs, iterace 21) tuto třídu chytanou neměla:
+na round-348.css vracel exit 0.
+
+== OPRAVA NÁSTROJE (tento commit) ==
+cssvalidate.mjs: nová kontrola (c) rovnováha kulatých závorek (po odfiltrování string
+literalů); hlášení "unbalanced parentheses: N unclosed ( - every declaration value must
+close all its ( ...". Kolo 348 je teď validátorem příznačně označeno. coach.mjs už
+validation errors předává modelu při regeneraci (max 1 retry) -> podobný glyph tedy
+spustí regeneraci, než stihne dostat grading 101/130.
+
+== TESTY ==
+- test/css-validation.js: mustCatch + kolo 2 a 348; 2 nové unit kontroly (neuzavřená
+  závorka uvnitř CQ = 1 chyba; vyvážené repeat() uvnitř CQ = 0 chyb). Výsledek:
+  265 raw souborů, glitche 4/4 zachyceny (2/205/207/348), známé neúspěšné kolo 96
+  zachyceno, 0 falešných poplachů, unit OK.
+- test/smoke.js: stejný mustCatch + komentáře. Výsledek: OK smoke, 260 submisí clean,
+  glitche 4/4, fixture coverage 9/9, known-failure regrese 239/258/284 OK.
+- Celý suite (9 testů dle test/core-tests.json): 9/9 PASS.
+
+== DŮSLEDEK PRO SMYČKU ==
+Model na t=1.2 transfer8 občas vygeneruje neplatnou deklaraci s neuzavřenou kulatou
+závorkou uvnitř @container bloku (1x z 11 kol v tomto behu; dříve 1x v éře 2048 tokenů
+jako truncation artifact). Nástrojová mezera (validátor nekontroloval `()`), ne chyba
+v coaching rules. BEST transfer8 zůstává 130/130 (kolo 347).

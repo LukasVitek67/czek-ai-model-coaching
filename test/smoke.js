@@ -2,8 +2,8 @@
 // Navíc assert round records: kola od 90 (retry pipeline) musí mít settings.attempts/finishReason
 // a hlavička raw-N.txt s nimi souhlasit; neúspěšné kolo musí nést pole failure. (Trvalý důkaz
 // retry pipeline - dřívější kola 1-5 před retry vznikla a mají lower schéma záměrně.)
-// Od iterace 23 běží v tom samém příkazu i CSS validace (cssvalidate.mjs): glitche 205/207
-// musí být zachyceny a submise se skóre nesmí vyvolat falešný poplach.
+// Od iterace 23 běží v tom samém příkazu i CSS validace (cssvalidate.mjs): glitche
+// 205/207/2/348 musí být zachyceny a submise se skóre nesmí vyvolat falešný poplach.
 // Od iterace 24 sem spada i fixture-variant coverage: vsech fixture variant (reference +
 // codex rekonstrukce + nejlepší modelová submise presetu) se přegrádovávají v tom samém běhu.
 // Od iterace 31 sem spada i known-failure regresní kontrola kola 284 (transfer5, 121/130).
@@ -53,9 +53,9 @@ if (checked < 5) { console.error('očekáváno alespoň 5 round records, je ' + 
 
 // Iterace 23: CSS validace jako součást smoke - loop driver tak kontroluje modelove
 // glitche automaticky jedním příkazem (dřív jen samostatný test/css-validation.js).
-// Stejná pravidla: známé glitche (205 useklý začátek, 207 CQ na kontejner) musí být
-// zachyceny, submise s score!=nesmí vyvolat falešný poplach, prázdná/kolapsaná odpověď
-// (score=null) je známá chyba a do FP se nepočítá.
+// Stejná pravidla: známé glitche (205 useklý začátek, 207 CQ na kontejner, 2/348
+// neuzavřená závorka v deklaraci) musí být zachyceny, submise s score!=nesmí vyvolat
+// falešný poplach, prázdná/kolapsaná odpověď (score=null) je známá chyba a do FP se nepočítá.
 const { validateCss } = require('../cssvalidate.mjs');
 function extractCss(text) {
   const fence = text.match(/```(?:css)?\s*\n([\s\S]*?)```/);
@@ -66,7 +66,12 @@ function rawBody(file) {
   const idx = raw.indexOf('\n\n');
   return idx >= 0 ? raw.slice(idx + 2) : raw;
 }
-const mustCatch = { 205: 'truncated', 207: 'container-query' };
+const mustCatch = {
+  205: 'truncated',
+  207: 'container-query',
+  2: 'unbalanced-parens (finish=length truncation)',
+  348: 'unbalanced-parens (model glyph: repeat(2, minmax(0, 1fr) bez closing `)`)',
+};
 let caught = 0;
 let falsePositives = 0;
 let validated = 0;
