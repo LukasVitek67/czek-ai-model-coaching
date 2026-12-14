@@ -1,0 +1,58 @@
+# Iterace 43 – test/prompt-hygiene.js (evidence)
+# Datum: 2026-12-14T06:52:50+01:00
+# Cíl: automatická ochrana tvrdého pravidla TASK.md §3 (prompt nesmí obsahovat skryté
+#      šířky graderu ani cílové CSS). Dřív platilo jen disciplinovaně (komentář
+#      coach.mjs ř.2-3), žádný test ho neověřoval.
+
+## PŘED
+- core-tests.json = 5 testů (smoke, smoke-negative, grader-fallback, css-validation, evidence-cache).
+- test/prompt-hygiene.js neexistoval; únik skryté šířky/cílového CSS do promptu by odhalila
+  až nesrovnalost v kolacích nebo recenze.
+
+## NOVÝ TEST – běh na čistém stromě (PO)
+(node:988025) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/test/prompt-hygiene.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK normal: skrytých 10 šířek skryto, pozorování 390/750/1280, bez CSS stop
+OK transfer: skrytých 10 šířek skryto, pozorování 420/810/1330, bez CSS stop
+OK transfer2: skrytých 10 šířek skryto, pozorování 360/700/1400, bez CSS stop
+OK transfer3: skrytých 10 šířek skryto, pozorování 360/720/1440, bez CSS stop
+OK transfer4: skrytých 10 šířek skryto, pozorování 600/800/1300, bez CSS stop
+OK transfer5: skrytých 10 šířek skryto, pozorování 790/845/1300, bez CSS stop
+OK transfer6: skrytých 10 šířek skryto, pozorování 420/800/1300, bez CSS stop
+OK prompt-hygiene: 7/7 presetů – prompt bez skrytých šířek a bez cílového CSS, unit kontroly OK
+
+## NEGATIVE CONTROL – dočasně v buildPrompt přidán řádek 'Note: the narrowest measured width is 320px.'
+# (320 = první skrytá šířka všech 7 presetů); očekáváno FAIL, po revertu coach.mjs PASS
+(node:987949) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/test/prompt-hygiene.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/lukasvitek/Documents/Strata/Workspace/czek-ai-model-coaching-loop-czek-coaching/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL normal: skrytá šířka 320 prozrazuje se v promptu
+FAIL transfer: skrytá šířka 320 prozrazuje se v promptu
+FAIL transfer2: skrytá šířka 320 prozrazuje se v promptu
+FAIL transfer3: skrytá šířka 320 prozrazuje se v promptu
+FAIL transfer4: skrytá šířka 320 prozrazuje se v promptu
+FAIL transfer5: skrytá šířka 320 prozrazuje se v promptu
+FAIL transfer6: skrytá šířka 320 prozrazuje se v promptu
+prompt-hygiene: FAIL (7)
+# (coach.mjs revertnut, git diff coach.mjs prázdný; zpětný běh exit 0 viz /tmp/pos-43.out)
+
+## MĚŘENÍ SADY – 6 testů z core-tests.json, 2 režimy
+### RUN 1: normální prostředí
+  [0] test/smoke.js (8280ms)
+  [0] test/smoke-negative.js (1105ms)
+  [0] test/grader-fallback.js (1048ms)
+  [0] test/css-validation.js (91ms)
+  [0] test/evidence-cache.js (74ms)
+  [0] test/prompt-hygiene.js (982ms)
+  => 6/6 exit 0
+### RUN 2: TMPDIR=/dev/null
+  [0] test/smoke.js (8191ms)
+  [0] test/smoke-negative.js (1102ms)
+  [0] test/grader-fallback.js (1014ms)
+  [0] test/css-validation.js (101ms)
+  [0] test/evidence-cache.js (73ms)
+  [0] test/prompt-hygiene.js (980ms)
+  => 6/6 exit 0
