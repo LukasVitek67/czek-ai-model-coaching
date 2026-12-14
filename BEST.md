@@ -125,9 +125,9 @@ main {
 
 ## preset: transfer
 
-- Skóre: **130/130** (kolo 147, 2026-12-14)
+- Skóre: **130/130** (kolo 154, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-147.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-154.css` (neupravená odpověď modelu)
 
 ```css
 *,
@@ -142,9 +142,10 @@ html {
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #16182b;
+  min-height: 100%;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1b1b22;
+  background: #fdfcfa;
   line-height: 1.5;
 }
 
@@ -162,38 +163,33 @@ main {
   padding: 24px;
   align-items: center;
   justify-items: start;
-  background: #f7f8fc;
+  background: #ffffff;
+  border: 1px solid #e6e2dc;
   border-radius: 16px;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 6cqw, 3rem);
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
 .hero a {
+  justify-self: start;
   display: inline-block;
-  max-width: 100%;
-  padding: 12px 20px;
+  padding: 10px 18px;
   border-radius: 999px;
-  background: #16182b;
+  background: #1b1b22;
   color: #ffffff;
   font-weight: 600;
   text-decoration: none;
-  overflow-wrap: anywhere;
 }
 
-.hero a:hover {
-  background: #2b2f52;
-}
-
-.hero a:focus-visible,
-.hero a:focus {
-  outline: 3px solid #1f6feb;
+.hero a:focus,
+.hero a:focus-visible {
+  outline: 3px solid #8a2f5c;
   outline-offset: 3px;
 }
 
@@ -201,21 +197,23 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  margin-top: 16px;
+  margin: 0;
+  padding: 0;
+  margin-block-start: 16px;
 }
 
 .card {
   min-width: 0;
   aspect-ratio: 4 / 3;
-  display: flex;
-  align-items: flex-end;
-  padding: 20px;
+  display: grid;
+  place-items: center;
+  padding: 16px;
   border-radius: 14px;
   background: rgb(216, 226, 249);
   font-weight: 600;
+  text-align: center;
   overflow-wrap: anywhere;
   word-break: break-word;
-  hyphens: auto;
 }
 
 .card.featured {
@@ -229,10 +227,13 @@ main {
     padding: 48px;
   }
 
+  .hero a {
+    justify-self: end;
+  }
+
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    margin-top: 24px;
   }
 }
 

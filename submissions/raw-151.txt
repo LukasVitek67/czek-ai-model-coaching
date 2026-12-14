@@ -1,0 +1,119 @@
+finish_reason: stop attempts: 1
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #171a21;
+  background: #f7f7fa;
+  overflow-x: hidden;
+}
+
+main {
+  container-type: inline-size;
+  container-name: page;
+  width: clamp(0px, calc(100vw - 71px), 1180px);
+  margin-inline: auto;
+  margin-block: 32px 72px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+  padding: 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eef1fb 0%, #f6eef3 100%);
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0;
+  min-width: 0;
+  font-size: clamp(1.75rem, 6cqi, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.hero a {
+  justify-self: start;
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #171a21;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero a:hover {
+  background: #2c3140;
+}
+
+.hero a:focus,
+.hero a:focus-visible {
+  outline: 3px solid #171a21;
+  outline-offset: 3px;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+  padding: 0;
+}
+
+.card {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgb(216, 226, 249);
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.featured {
+  background: rgb(244, 211, 224);
+}
+
+@container page (min-width: 600px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@container page (min-width: 900px) {
+  .projects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}

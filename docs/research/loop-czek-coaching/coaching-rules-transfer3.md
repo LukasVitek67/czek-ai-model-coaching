@@ -86,3 +86,32 @@ Poznámka k měření: kola 112–118 běží po opravě graderu na ozone headle
 headless`, grade.cjs) – headless publicRows jsou bajtove identické s headed evidence pro všech
 4 fixture variant a přegrádování best CSS dává stejná skóra (130/130), takže série je srovnatelná
 s kolou 105–111 (headed).
+## v5 = v4 + middle 2-track stav eksplicitně pro projektovou mřížku + zákaz horizontálního paddingu projects (iterace 15)
+
+Cílené failure modes z kol 137/145/146 (preset transfer, v4):
+- kolo 137 (t=0.2, 110/130): model dal `.projects { padding: 0 24px 48px }` → všech 20 width chyb
+  o 48 px (2×24). Ve veřejných pozorováních ale cardWidth == mainWidth v řádku s jednou kartou
+  (349 = 349 pri width 420), takže projects mřížka nemá horizontální odsazení.
+- kola 145/146 (t=0.7, 121/130): middle 2-track stav model nasadil jen pro `.hero`, projektová
+  mřížka přeskočila 1→3 sloupce (projectTracks errors na 671/672/970). Container queries samotné
+  fungovaly (hrany 600/900 seděly) – chyběl střední stav přímo pro `.projects`.
+
+Nové body oproti v4 (zbytek znění beze změny):
+> (6) The middle two-column state belongs to the project grid itself: in the public samples
+> projectTracks goes 1, then 2, then 3 as the container grows, and between the two thresholds
+> the two project cards sit side by side. Declare that step explicitly for the project grid -
+> giving the middle state only to the hero is not enough. (7) Do not add horizontal padding or
+> margin to the project grid: in the one-card-per-row sample cardWidth equals mainWidth, so the
+> grid spans the full inline size of the container.
+
+Výsledek (preset transfer, CZEK_COURSE_TRANSFER=1):
+- t=0.2, kola 148–151: **130 ×4 → 4/4 perfect, průměr 130,00** (v4 na transferu t=0.2: 7/8, průměr 127,5;
+  baseline 108,8). Obě cílené chyby (padding projects, middle stav) se neobjevily ani v jednom kole.
+- t=0.7, kola 152–154: **130 ×3 → 3/3 perfect, průměr 130,00** (v4 na transferu t=0.7: 121/121/130, průměr 124,0;
+  2 ze 3 kol ztratilo middle stav projects).
+- Všech 7 kol: finish=stop, attempts=1, 0 chyb, stejný hlášený model; CSS používá container queries
+  na `main` se třemi stavy pro obě mřížky.
+
+Poznámka: v5 se měřila jen tam, kde má co překonat (transfer, baseline 108,8). Na transfer3 už v4
+dávalo 18/18 perfect, takže v5 tam nemůže přidat; přínos na lehčích fixturech (normal/transfer2,
+baseline 130) není od šumu oddelititelný.
