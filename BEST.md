@@ -2,7 +2,7 @@
 
 Měří `node grade.cjs --grade <soubor.css>` (skryté šířky, 130 testů, transfer7 150 testů; skóre se ručně neupravuje).
 Pravidlo dle README: nejlepší skóre vyhrává, ne poslední kolo; při shodě skóre vyhrává novější kolo.
-Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6`, transfer7 s `=7` a transfer8 s `=8` (jinak se měří proti jiné fixture).
+Pozor: CSS transfer presetu se gráduje s `CZEK_COURSE_TRANSFER=1`, transfer2 s `=2`, transfer3 s `=3`, transfer4 s `=4`, transfer5 s `=5`, transfer6 s `=6`, transfer7 s `=7`, transfer8 s `=8` a transfer9 s `=9` (jinak se měří proti jiné fixture).
 
 ## preset: normal
 
@@ -615,6 +615,74 @@ a:focus-visible {
 @container page (min-width: 880px) {
   .projects {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card.featured {
+    grid-column: span 2;
+  }
+}
+```
+
+## preset: transfer9
+
+- Skóre: **130/130** (kolo 389, 2026-12-14)
+- Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
+- Zdroj: `submissions/round-389.css` (neupravená odpověď modelu)
+
+```css
+main {
+  container-type: inline-size;
+  width: min(100vw - 87px, 1040px);
+  margin-inline: auto;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 24px;
+  align-items: center;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  aspect-ratio: 4 / 3;
+  background: rgb(212, 233, 228);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card.featured {
+  background: rgb(251, 226, 182);
+}
+
+a:focus-visible,
+[href]:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+@container (min-width: 640px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 920px) {
+  .projects {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
   }
 

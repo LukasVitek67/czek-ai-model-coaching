@@ -107,7 +107,9 @@ if (caught !== Object.keys(mustCatch).length) {
 // Iterace 60: pridan transfer8 (varianta '8', novy gutter 64 - efektivne 79 kvuli scrollbaru -
 // + cap 940 lezici 60 px nad prahem T2 880, hrana capu strictne uvnitr 3-track pasma;
 // prahy 560/880) - perfect submise 339 (zive kolo t=0.2, prvni pokus).
-const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6'], ['7', 'transfer7'], ['8', 'transfer8']];
+// Iterace 70: pridan transfer9 (varianta '9', nova geometrie - gutter 72 efektivne 87, prahy
+// 640/920, cap 1040 = T2 + 120) - perfect submise 388 (zive kolo t=0.7, prvni pokus).
+const VARIANTS = [['0', 'normal'], ['1', 'transfer'], ['2', 'transfer2'], ['3', 'transfer3'], ['4', 'transfer4'], ['5', 'transfer5'], ['6', 'transfer6'], ['7', 'transfer7'], ['8', 'transfer8'], ['9', 'transfer9']];
 const covered = [];
 for (const [variant, preset] of VARIANTS) {
   let bestRound = 0;
