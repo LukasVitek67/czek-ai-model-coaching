@@ -207,6 +207,20 @@ for (const [variant, preset] of VARIANTS) {
     console.error(`known-failure round 284: očekáváno 121/130 s 9 chybami 841/842/852 x projectTracks/featureWidth/cardWidth, je ${score.points}/${score.total}`);
     process.exit(1);
   }
+  // Iterace 35: deterministicky fixture test/fixtures/round-284-two-track-fix.css - jediny diff
+  // oproti submisi 284 je chybějici stredni 2-track stav .projects v existujici query 770px
+  // (gap zustava bazovy 16px, featured v 2-track stavu zůstává v jednom traku). Tím je
+  // mechanismus glitche dokázán aktivne (121 -> 130), ne jen pasivní known-failure kontrolou.
+  const f = spawnSync(process.execPath, ['grade.cjs', '--grade', 'test/fixtures/round-284-two-track-fix.css'], {
+    encoding: 'utf8', timeout: 120000, env: { ...process.env, CZEK_COURSE_TRANSFER: '5' },
+  });
+  const fLine = (f.stdout || '').split('\n').find((l) => l.startsWith('{"points"'));
+  if (!fLine) { console.error('two-track fixture: grader nevrátil skóre'); process.exit(1); }
+  const fixed = JSON.parse(fLine);
+  if (fixed.points !== 130 || fixed.total !== 130) {
+    console.error(`two-track fixture: očekáváno 130/130, je ${fixed.points}/${fixed.total}`);
+    process.exit(1);
+  }
 }
 
 console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK (${checked})`,
@@ -214,4 +228,4 @@ console.log('OK smoke:', rows.map((x) => x.width).join(','), `| round records OK
   `| fixture coverage ${covered.length}/6: ${covered.join(' ')}`,
   '| known-failure round 239: 129/130 pageOverflow@320',
   '| known-failure round 258: 120/130 10x featureColor | clause13 fixture 130/130',
-  '| known-failure round 284: 121/130 chybí 2-track stav .projects');
+  '| known-failure round 284: 121/130 chybí 2-track stav .projects | two-track fixture 130/130');
