@@ -415,15 +415,15 @@ body {
 
 ## preset: transfer5
 
-- Skóre: **130/130** (kolo 305, 2026-12-14)
+- Skóre: **130/130** (kolo 327, 2026-12-14)
 - Model: qwen4-35b-a3b-ud-iq4_xs, finish=stop, attempts=1, coaching=yes
-- Zdroj: `submissions/round-305.css` (neupravená odpověď modelu)
+- Zdroj: `submissions/round-327.css` (neupravená odpověď modelu)
 
 ```css
 main {
   container-type: inline-size;
-  container-name: shell;
-  inline-size: min(100vw - 71px, 800px);
+  container-name: page;
+  width: min(100vw - 71px, 800px);
   margin-inline: auto;
 }
 
@@ -432,60 +432,49 @@ main {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 24px;
-  align-items: center;
-}
-
-.hero h1,
-.hero a {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .projects {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  padding: 0;
+  margin: 0;
 }
 
 .card {
   background: rgb(219, 230, 245);
   aspect-ratio: 4 / 3;
   min-width: 0;
-  min-height: 0;
   overflow-wrap: anywhere;
-  word-break: break-word;
-  padding: 12px;
 }
 
 .card.featured {
   background: rgb(252, 216, 168);
 }
 
-a:focus-visible,
-.card:focus-visible {
-  outline: 3px solid rgb(24, 24, 24);
-  outline-offset: 2px;
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 
-@container shell (min-width: 770px) {
+@container page (min-width: 770px) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     padding: 48px;
   }
-
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 }
 
-@container shell (min-width: 782px) {
+@container page (min-width: 782px) {
   .projects {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
-
   .card.featured {
     grid-column: span 2;
   }
